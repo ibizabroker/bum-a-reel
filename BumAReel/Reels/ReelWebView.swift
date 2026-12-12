@@ -66,6 +66,10 @@ struct ReelWebView: NSViewRepresentable {
             }
             return nil
         }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            ReelController.shared(for: source).applyStoredMute()
+        }
     }
 }
 

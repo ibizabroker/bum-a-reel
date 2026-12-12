@@ -26,6 +26,7 @@ final class ReelController: NSObject {
         self.webView = webView
         let cookieStore = webView.configuration.websiteDataStore.httpCookieStore
         cookieStore.add(self)
+        webView.configuration.userContentController.add(self, name: "bumAReel")
         refreshLoginState(from: cookieStore)
     }
 
@@ -43,6 +44,10 @@ final class ReelController: NSObject {
         webView.load(URLRequest(url: source.startURL))
     }
 
+    func applyStoredMute() {
+        send(.setMuted(MuteStore().isMuted))
+    }
+
     private func refreshLoginState(from cookieStore: WKHTTPCookieStore) {
         Task {
             loginState = source.loginState(cookies: await cookieStore.allCookies())
@@ -53,5 +58,13 @@ final class ReelController: NSObject {
 extension ReelController: WKHTTPCookieStoreObserver {
     func cookiesDidChange(in cookieStore: WKHTTPCookieStore) {
         refreshLoginState(from: cookieStore)
+    }
+}
+
+extension ReelController: WKScriptMessageHandler {
+    /// The page reports a mute toggled from the keyboard, so the choice outlives the page and the app.
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let muted = (message.body as? [String: Any])?["muted"] as? Bool else { return }
+        MuteStore().isMuted = muted
     }
 }

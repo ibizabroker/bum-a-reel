@@ -71,7 +71,10 @@
             video.paused ? video.play() : video.pause();
         },
         pause: () => videos().forEach((video) => video.pause()),
-        toggleMute: () => setMuted(!muted),
+        toggleMute: () => {
+            setMuted(!muted);
+            window.webkit?.messageHandlers?.bumAReel?.postMessage({ muted });
+        },
         setMuted,
     };
 
