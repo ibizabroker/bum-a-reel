@@ -43,7 +43,7 @@ final class StatusItemController: NSObject {
         statusItem.menu = nil
     }
 
-    @objc private func openSettings() {
+    @objc func openSettings() {
         settings.show()
     }
 }

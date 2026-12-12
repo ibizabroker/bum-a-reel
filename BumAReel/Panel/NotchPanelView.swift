@@ -89,8 +89,12 @@ private struct PanelHeader: View {
                 }
                 .help(model.isEnlarged ? "Shrink" : "Expand for login")
             }
-            Image(systemName: "gearshape.fill")
-                .foregroundStyle(.white.opacity(0.7))
+            Button(action: controller.openSettings) {
+                Image(systemName: "gearshape.fill")
+                    .foregroundStyle(.white.opacity(0.7))
+                    .frame(width: 24, height: 24)
+            }
+            .help("Settings")
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)

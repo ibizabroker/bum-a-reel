@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItemController = StatusItemController(updaterController: updaterController) { [panelController] screen in
             panelController.toggle(on: PanelScreen(screen))
         }
+        panelController.onOpenSettings = { [statusItemController] in statusItemController?.openSettings() }
         hotkeyController = HotkeyController { [panelController] screen in
             panelController.toggle(on: PanelScreen(screen))
         }
