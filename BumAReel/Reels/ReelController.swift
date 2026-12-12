@@ -8,6 +8,7 @@ final class ReelController: NSObject {
     private(set) var loginState: LoginState = .unknown
     @ObservationIgnored private weak var webView: WKWebView?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    @ObservationIgnored private var urlObservation: NSKeyValueObservation?
     /// Called when the session cookie appears after the user was logged out.
     @ObservationIgnored var onLoginFinished: (() -> Void)?
 
@@ -27,10 +28,13 @@ final class ReelController: NSObject {
 
     func attach(_ webView: WKWebView) {
         self.webView = webView
-        let cookieStore = webView.configuration.websiteDataStore.httpCookieStore
-        cookieStore.add(self)
+        webView.configuration.websiteDataStore.httpCookieStore.add(self)
         webView.configuration.userContentController.add(self, name: "bumAReel")
-        refreshLoginState(from: cookieStore)
+        // Instagram can leave the login form for the next page in script, so no page load finishes.
+        urlObservation = webView.observe(\.url) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.refreshLoginState() }
+        }
+        refreshLoginState()
     }
 
     func send(_ command: ReelCommand) {
@@ -62,7 +66,9 @@ final class ReelController: NSObject {
         send(.setMuted(MuteStore().isMuted))
     }
 
-    private func refreshLoginState(from cookieStore: WKHTTPCookieStore) {
+    /// WebKit on macOS 26 can skip the cookie change notice, so page loads and URL changes read the cookie too.
+    func refreshLoginState() {
+        guard let cookieStore = webView?.configuration.websiteDataStore.httpCookieStore else { return }
         // Instagram rewrites many cookies at once, so a burst of changes becomes one read.
         refreshTask?.cancel()
         refreshTask = Task {
@@ -78,7 +84,7 @@ final class ReelController: NSObject {
 
 extension ReelController: WKHTTPCookieStoreObserver {
     func cookiesDidChange(in cookieStore: WKHTTPCookieStore) {
-        refreshLoginState(from: cookieStore)
+        refreshLoginState()
     }
 }
 
