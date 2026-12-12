@@ -45,6 +45,11 @@ final class ReelController: NSObject {
         webView.load(URLRequest(url: source.startURL))
     }
 
+    /// Loads the feed again, so the page reflects cookies or site data that changed underneath it.
+    func reload() {
+        webView?.load(URLRequest(url: source.startURL))
+    }
+
     func applyStoredMute() {
         send(.setMuted(MuteStore().isMuted))
     }
