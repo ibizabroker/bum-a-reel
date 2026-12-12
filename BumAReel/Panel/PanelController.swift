@@ -49,7 +49,7 @@ final class PanelController {
     }
 
     func toggle(on screen: PanelScreen) {
-        if phase == .closed { place(on: screen) }
+        if phase.on(.toggle) == .opening { place(on: screen) }
         send(.toggle)
     }
 
