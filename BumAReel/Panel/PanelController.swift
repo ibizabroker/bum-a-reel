@@ -1,5 +1,7 @@
 import AppKit
+import OSLog
 import SwiftUI
+import WebKit
 
 @MainActor
 final class PanelController {
@@ -67,6 +69,7 @@ final class PanelController {
     private func show() {
         panel.orderFrontRegardless()
         panel.makeKey()
+        focusReel()
         guard monitors.isEmpty else { return }
         let clickOutside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated { self?.dismiss() }
@@ -79,9 +82,32 @@ final class PanelController {
         monitors = [clickOutside, escape].compactMap { $0 }
     }
 
+    /// Hands keyboard focus to the visible feed so keys reach the page without a click first.
+    private func focusReel() {
+        panel.contentView?.layoutSubtreeIfNeeded()
+        let source = model.selectedSource
+        guard let webView = panel.contentView?.firstDescendant(of: WKWebView.self, where: { $0.url.map(source.allows) ?? false }),
+              panel.makeFirstResponder(webView) else { return }
+        Logger.panel.debug("focused \(source.id, privacy: .public) at \(webView.url?.absoluteString ?? "", privacy: .public)")
+    }
+
     private func hide() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
         panel.orderOut(nil)
+    }
+}
+
+private extension Logger {
+    static let panel = Logger(subsystem: "com.ibizabroker.bumareel", category: "panel")
+}
+
+private extension NSView {
+    func firstDescendant<T: NSView>(of type: T.Type, where matches: (T) -> Bool) -> T? {
+        for subview in subviews {
+            if let match = subview as? T, matches(match) { return match }
+            if let match = subview.firstDescendant(of: type, where: matches) { return match }
+        }
+        return nil
     }
 }
