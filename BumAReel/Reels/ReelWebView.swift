@@ -1,0 +1,68 @@
+import AppKit
+import SwiftUI
+import WebKit
+
+struct ReelView: View {
+    let source: ReelSource
+
+    var body: some View {
+        ReelWebView(source: source)
+    }
+}
+
+struct ReelWebView: NSViewRepresentable {
+    let source: ReelSource
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(source: source)
+    }
+
+    func makeNSView(context: Context) -> WKWebView {
+        let webView = WKWebView(frame: .zero, configuration: source.makeWebViewConfiguration())
+        webView.customUserAgent = source.userAgent
+        webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
+        webView.underPageBackgroundColor = .black
+        webView.load(URLRequest(url: source.startURL))
+        return webView
+    }
+
+    func updateNSView(_ webView: WKWebView, context: Context) {}
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        let source: ReelSource
+
+        init(source: ReelSource) {
+            self.source = source
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationAction: WKNavigationAction
+        ) async -> WKNavigationActionPolicy {
+            guard let url = navigationAction.request.url else { return .cancel }
+            if url.scheme == "about" || source.allows(url) { return .allow }
+            if navigationAction.targetFrame?.isMainFrame == false { return .allow }
+            if url.scheme == "http" || url.scheme == "https" {
+                NSWorkspace.shared.open(url)
+            }
+            return .cancel
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            createWebViewWith configuration: WKWebViewConfiguration,
+            for navigationAction: WKNavigationAction,
+            windowFeatures: WKWindowFeatures
+        ) -> WKWebView? {
+            guard let url = navigationAction.request.url else { return nil }
+            if source.allows(url) {
+                webView.load(navigationAction.request)
+            } else {
+                NSWorkspace.shared.open(url)
+            }
+            return nil
+        }
+    }
+}
