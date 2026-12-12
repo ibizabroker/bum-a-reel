@@ -25,6 +25,7 @@ struct SourceDataRow: View {
     private func clear() async {
         let store = WKWebsiteDataStore(forIdentifier: source.dataStoreID)
         await store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
+        ReelController.shared(for: source).reload()
         message = "Cleared."
     }
 }
