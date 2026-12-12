@@ -8,6 +8,8 @@ final class ReelController: NSObject {
     private(set) var loginState: LoginState = .unknown
     @ObservationIgnored private weak var webView: WKWebView?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    /// Called when the session cookie appears after the user was logged out.
+    @ObservationIgnored var onLoginFinished: (() -> Void)?
 
     init(source: ReelSource) {
         self.source = source
@@ -66,7 +68,10 @@ final class ReelController: NSObject {
         refreshTask = Task {
             try? await Task.sleep(for: .milliseconds(100))
             guard !Task.isCancelled else { return }
-            loginState = source.loginState(cookies: await cookieStore.allCookies())
+            let state = source.loginState(cookies: await cookieStore.allCookies())
+            let finishedLogin = loginState == .loggedOut && state == .loggedIn
+            loginState = state
+            if finishedLogin { onLoginFinished?() }
         }
     }
 }
