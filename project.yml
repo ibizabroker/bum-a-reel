@@ -1,0 +1,55 @@
+name: BumAReel
+options:
+  bundleIdPrefix: com.gowda
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  BumAReel:
+    type: application
+    platform: macOS
+    sources: [BumAReel]
+    entitlements:
+      path: BumAReel/BumAReel.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+    info:
+      path: BumAReel/Info.plist
+      properties:
+        CFBundleDisplayName: Bum a Reel
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.entertainment
+        NSHumanReadableCopyright: Not affiliated with Instagram, YouTube or TikTok.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gowda.bumareel
+        PRODUCT_NAME: Bum a Reel
+  BumAReelTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [BumAReelTests]
+    dependencies:
+      - target: BumAReel
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Bum a Reel.app/Contents/MacOS/Bum a Reel"
+schemes:
+  BumAReel:
+    build:
+      targets:
+        BumAReel: all
+    test:
+      targets: [BumAReelTests]
