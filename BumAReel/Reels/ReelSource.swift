@@ -53,6 +53,8 @@ extension ReelSource {
 
     static let all: [ReelSource] = [.instagram]
 
+    static let feedJS = bundledText("feed", "js")
+
     private static func bundledText(_ name: String, _ fileExtension: String) -> String {
         guard let url = Bundle.main.url(forResource: name, withExtension: fileExtension),
               let text = try? String(contentsOf: url, encoding: .utf8)
