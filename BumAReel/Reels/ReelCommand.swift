@@ -3,6 +3,7 @@ enum ReelCommand: Hashable, Sendable {
     case previous
     case togglePlay
     case pause
+    case resume
     case toggleMute
     case setMuted(Bool)
 
@@ -12,6 +13,7 @@ enum ReelCommand: Hashable, Sendable {
         case .previous: "window.bumAReel?.previous()"
         case .togglePlay: "window.bumAReel?.togglePlay()"
         case .pause: "window.bumAReel?.pause()"
+        case .resume: "window.bumAReel?.resume()"
         case .toggleMute: "window.bumAReel?.toggleMute()"
         case .setMuted(let muted): "window.bumAReel?.setMuted(\(muted))"
         }

@@ -8,6 +8,7 @@ struct ReelCommandTests {
         (.previous, "window.bumAReel?.previous()"),
         (.togglePlay, "window.bumAReel?.togglePlay()"),
         (.pause, "window.bumAReel?.pause()"),
+        (.resume, "window.bumAReel?.resume()"),
         (.toggleMute, "window.bumAReel?.toggleMute()"),
         (.setMuted(true), "window.bumAReel?.setMuted(true)"),
         (.setMuted(false), "window.bumAReel?.setMuted(false)"),
@@ -17,7 +18,7 @@ struct ReelCommandTests {
     }
 
     @MainActor
-    @Test(arguments: [ReelCommand.next, .previous, .togglePlay, .pause, .toggleMute, .setMuted(true)])
+    @Test(arguments: [ReelCommand.next, .previous, .togglePlay, .pause, .resume, .toggleMute, .setMuted(true)])
     func feedScriptRunsCommandOnEmptyPage(_ command: ReelCommand) async throws {
         let webView = WKWebView()
         _ = try await webView.evaluateJavaScript(ReelSource.instagram.injectedJS + "; 0")
