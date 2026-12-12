@@ -4,6 +4,8 @@ if (window.bumAReel) return;
 const root = document.documentElement;
 let muted = true;
 let wasPlaying = false;
+// Set while the app has paused this feed. The page may start a reel by itself, which is paused again.
+let suspended = false;
 
 const isOnFeed = () => location.pathname.startsWith(feedPath);
 const videos = () => [...document.querySelectorAll('video')];
@@ -24,7 +26,7 @@ const feedScroller = () => {
 let held = null;
 document.addEventListener('play', (event) => {
     event.target.muted = muted;
-    if (event.target === held) event.target.pause();
+    if (event.target === held || suspended) event.target.pause();
 }, true);
 
 const step = (direction) => {
@@ -48,10 +50,13 @@ window.bumAReel = {
     },
     // Remembers whether a reel was playing, so resume only restarts what this pause stopped.
     pause: () => {
+        if (suspended) return;
+        suspended = true;
         wasPlaying = currentVideo()?.paused === false;
         videos().forEach((video) => video.pause());
     },
     resume: () => {
+        suspended = false;
         if (wasPlaying) currentVideo()?.play();
         wasPlaying = false;
     },

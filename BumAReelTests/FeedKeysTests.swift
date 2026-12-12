@@ -52,4 +52,21 @@ struct FeedKeysTests {
     @Test func letsThePagePlayAReelPlayedAgainWithSpace() async throws {
         #expect(try await isPausedAfterPagePlays(spacePresses: 3) == false)
     }
+
+    private func isPausedWhenThePagePlays(after commands: [ReelCommand]) async throws -> Bool {
+        let webView = try await pageWithFeedScript()
+        let script = commands.map(\.javaScript).joined(separator: ";")
+        _ = try await webView.evaluateJavaScript(script + "; document.querySelector('video').play().catch(() => {}); 0")
+        try await Task.sleep(for: .milliseconds(100))
+        return try await webView.evaluateJavaScript("document.querySelector('video').paused") as? Bool ?? false
+    }
+
+    @Test func keepsAPausedFeedPausedWhenThePagePlaysIt() async throws {
+        #expect(try await isPausedWhenThePagePlays(after: [.pause]))
+        #expect(try await isPausedWhenThePagePlays(after: [.pause, .pause]))
+    }
+
+    @Test func letsThePagePlayOnceTheFeedResumes() async throws {
+        #expect(try await isPausedWhenThePagePlays(after: [.pause, .resume]) == false)
+    }
 }
