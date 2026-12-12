@@ -166,7 +166,9 @@ final class PanelController {
             MainActor.assumeIsolated { self?.dismiss() }
         }
         let escape = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard event.keyCode == 53 else { return event }
+            let window = event.window
+            let isPanelEscape = event.keyCode == 53 && MainActor.assumeIsolated { window != nil && window === self?.panel }
+            guard isPanelEscape else { return event }
             MainActor.assumeIsolated { self?.dismiss() }
             return nil
         }
