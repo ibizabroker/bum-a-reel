@@ -4,6 +4,6 @@ import Testing
 
 struct AppLaunchTests {
     @Test func bundleIdentifierIsSet() {
-        #expect(Bundle(for: AppDelegate.self).bundleIdentifier == "com.gowda.bumareel")
+        #expect(Bundle(for: AppDelegate.self).bundleIdentifier == "com.ibizabroker.bumareel")
     }
 }
