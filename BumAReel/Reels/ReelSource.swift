@@ -24,9 +24,10 @@ struct ReelSource: Identifiable, Hashable, Sendable {
 }
 
 extension ReelSource {
+    // Safari froze the OS token at 18.x from iOS 26 on. Only the Version token tracks the release.
     static let iPhoneSafariUserAgent =
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 "
-        + "(KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1"
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 "
+        + "(KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1"
 
     static let instagram = ReelSource(
         id: "instagram",
