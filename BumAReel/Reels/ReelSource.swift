@@ -11,9 +11,15 @@ struct ReelSource: Identifiable, Hashable, Sendable {
     let injectedJS: String
     let allowedHosts: Set<String>
     let loginPathPrefixes: [String]
+    let sessionCookieName: String
 
     func allows(_ url: URL) -> Bool {
-        guard let host = url.host()?.lowercased() else { return false }
+        guard let host = url.host() else { return false }
+        return allows(host: host)
+    }
+
+    func allows(host: String) -> Bool {
+        let host = host.lowercased()
         return allowedHosts.contains { host == $0 || host.hasSuffix("." + $0) }
     }
 
@@ -39,7 +45,8 @@ extension ReelSource {
         injectedCSS: bundledText("instagram", "css"),
         injectedJS: bundledText("instagram", "js"),
         allowedHosts: ["instagram.com"],
-        loginPathPrefixes: ["/accounts/login", "/accounts/emailsignup"]
+        loginPathPrefixes: ["/accounts/login", "/accounts/emailsignup"],
+        sessionCookieName: "sessionid"
     )
 
     static let all: [ReelSource] = [.instagram]
