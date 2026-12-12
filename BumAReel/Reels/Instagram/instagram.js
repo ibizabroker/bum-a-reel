@@ -74,4 +74,24 @@
         toggleMute: () => setMuted(!muted),
         setMuted,
     };
+
+    const keyActions = {
+        arrowdown: window.bumAReel.next,
+        j: window.bumAReel.next,
+        arrowup: window.bumAReel.previous,
+        k: window.bumAReel.previous,
+        ' ': window.bumAReel.togglePlay,
+        m: window.bumAReel.toggleMute,
+    };
+    // Captured before Instagram sees the key. Typing into the login form passes through untouched.
+    document.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        const target = event.target;
+        if (target.isContentEditable || target.closest?.('input, textarea, select')) return;
+        const action = keyActions[event.key.toLowerCase()];
+        if (!action) return;
+        event.preventDefault();
+        event.stopPropagation();
+        action();
+    }, true);
 })();
