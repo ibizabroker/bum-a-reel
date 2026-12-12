@@ -55,6 +55,18 @@ struct ReelSourceTests {
     }
 
     @Test(arguments: ReelSource.all)
+    func startURLIsOnTheFeed(_ source: ReelSource) {
+        #expect(source.isFeed(source.startURL))
+        #expect(!source.isFeed(source.loginURL))
+    }
+
+    @Test func feedIsOnlyTheSourcesOwnFeedPath() {
+        #expect(ReelSource.instagram.isFeed(URL(string: "https://www.instagram.com/reels/abc/")!))
+        #expect(!ReelSource.instagram.isFeed(URL(string: "https://example.com/reels/")!))
+        #expect(!ReelSource.instagram.isFeed(URL(string: "https://www.instagram.com/explore/")!))
+    }
+
+    @Test(arguments: ReelSource.all)
     func loginURLStaysInsideTheSource(_ source: ReelSource) {
         #expect(source.allows(source.loginURL))
         #expect(source.isLoggedOut(url: source.loginURL))

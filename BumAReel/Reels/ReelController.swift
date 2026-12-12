@@ -40,7 +40,7 @@ final class ReelController: NSObject {
 
     /// Leaves the login page for the feed, and keeps the reel the user is already watching.
     func showFeed() {
-        guard let webView, !(webView.url.map { source.allows($0) && $0.path().hasPrefix("/reels") } ?? false) else { return }
+        guard let webView, !(webView.url.map(source.isFeed) ?? false) else { return }
         webView.load(URLRequest(url: source.startURL))
     }
 
