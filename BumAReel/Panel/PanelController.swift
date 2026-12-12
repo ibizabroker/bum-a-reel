@@ -13,7 +13,7 @@ final class PanelController {
     private var screen: NSScreen?
 
     init() {
-        let host = NSHostingView(rootView: NotchPanelView(model: model) { [weak self] in self?.toggleEnlarged() })
+        let host = NSHostingView(rootView: NotchPanelView(model: model, toggleEnlarged: { [weak self] in self?.toggleEnlarged() }, setEnlarged: { [weak self] in self?.setEnlarged($0) }))
         host.sizingOptions = []
         panel.contentView = host
     }
@@ -53,7 +53,11 @@ final class PanelController {
     }
 
     private func toggleEnlarged() {
-        model.isEnlarged.toggle()
+        setEnlarged(!model.isEnlarged)
+    }
+
+    private func setEnlarged(_ enlarged: Bool) {
+        model.isEnlarged = enlarged
         layOut()
     }
 
