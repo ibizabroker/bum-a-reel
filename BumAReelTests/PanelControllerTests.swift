@@ -199,4 +199,18 @@ struct PanelControllerTests {
 
         #expect(harness.controller.model.size == .large)
     }
+
+    @Test func theSettingsButtonClosesThePanelAndOpensSettings() {
+        let harness = PanelHarness()
+        var settingsOpened = false
+        harness.controller.onOpenSettings = { settingsOpened = true }
+        harness.controller.toggle(on: PanelHarness.laptop)
+        harness.finishAnimation(0)
+
+        harness.controller.openSettings()
+        harness.finishAnimation(1)
+
+        #expect(settingsOpened)
+        #expect(harness.unloadIsArmed)
+    }
 }

@@ -28,6 +28,8 @@ final class PanelController {
     private var transition = 0
     private var monitors: [Any] = []
     private var screen: PanelScreen?
+    /// Shows the Settings window, which the status item owns.
+    var onOpenSettings: () -> Void = {}
 
     /// `-BumAReelIdleUnloadSeconds` shortens the wait for manual testing.
     private static var idleTimeout: Duration {
@@ -60,6 +62,12 @@ final class PanelController {
 
     func dismiss() {
         send(.dismiss)
+    }
+
+    /// Closes the panel so it does not cover the Settings window.
+    func openSettings() {
+        dismiss()
+        onOpenSettings()
     }
 
     /// Pauses the shown feed and plays the chosen one in its place, loading it the first time.
