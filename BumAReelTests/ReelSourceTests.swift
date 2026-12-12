@@ -53,4 +53,14 @@ struct ReelSourceTests {
     func detectsLoggedIn(_ url: String) {
         #expect(!ReelSource.instagram.isLoggedOut(url: URL(string: url)!))
     }
+
+    @Test(arguments: ReelSource.all)
+    func loginURLStaysInsideTheSource(_ source: ReelSource) {
+        #expect(source.allows(source.loginURL))
+        #expect(source.isLoggedOut(url: source.loginURL))
+    }
+
+    @Test func instagramLoginReturnsToTheFeed() {
+        #expect(ReelSource.instagram.loginURL.query() == "next=/reels/")
+    }
 }

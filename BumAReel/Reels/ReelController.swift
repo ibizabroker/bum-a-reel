@@ -33,6 +33,16 @@ final class ReelController: NSObject {
         webView?.evaluateJavaScript(command.javaScript, completionHandler: nil)
     }
 
+    func showLogin() {
+        webView?.load(URLRequest(url: source.loginURL))
+    }
+
+    /// Leaves the login page for the feed, and keeps the reel the user is already watching.
+    func showFeed() {
+        guard let webView, !(webView.url.map { source.allows($0) && $0.path().hasPrefix("/reels") } ?? false) else { return }
+        webView.load(URLRequest(url: source.startURL))
+    }
+
     private func refreshLoginState(from cookieStore: WKHTTPCookieStore) {
         Task {
             loginState = source.loginState(cookies: await cookieStore.allCookies())

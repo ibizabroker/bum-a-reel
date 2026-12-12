@@ -5,6 +5,7 @@ struct ReelSource: Identifiable, Hashable, Sendable {
     let displayName: String
     let iconSystemName: String
     let startURL: URL
+    let loginURL: URL
     let userAgent: String
     let dataStoreID: UUID
     let injectedCSS: String
@@ -40,6 +41,7 @@ extension ReelSource {
         displayName: "Instagram Reels",
         iconSystemName: "film.stack",
         startURL: URL(string: "https://www.instagram.com/reels/")!,
+        loginURL: URL(string: "https://www.instagram.com/accounts/login/?next=/reels/")!,
         userAgent: iPhoneSafariUserAgent,
         dataStoreID: UUID(uuidString: "6B0F3C1E-5A4D-4E7B-9C2A-1D8E7F3A4B01")!,
         injectedCSS: bundledText("instagram", "css"),
