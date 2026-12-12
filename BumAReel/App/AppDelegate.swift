@@ -4,7 +4,7 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItemController: StatusItemController?
     private var hotkeyController: HotkeyController?
-    private let panelController = PanelController(video: PanelPlaceholder())
+    private let panelController = PanelController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItemController = StatusItemController { [panelController] screen in
