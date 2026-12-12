@@ -1,0 +1,28 @@
+import Testing
+import WebKit
+@testable import Bum_a_Reel
+
+struct ReelCommandTests {
+    @Test(arguments: [
+        (ReelCommand.next, "window.bumAReel?.next()"),
+        (.previous, "window.bumAReel?.previous()"),
+        (.togglePlay, "window.bumAReel?.togglePlay()"),
+        (.pause, "window.bumAReel?.pause()"),
+        (.toggleMute, "window.bumAReel?.toggleMute()"),
+        (.setMuted(true), "window.bumAReel?.setMuted(true)"),
+        (.setMuted(false), "window.bumAReel?.setMuted(false)"),
+    ])
+    func mapsToFeedScriptCall(_ command: ReelCommand, _ expected: String) {
+        #expect(command.javaScript == expected)
+    }
+
+    @MainActor
+    @Test(arguments: [ReelCommand.next, .previous, .togglePlay, .pause, .toggleMute, .setMuted(true)])
+    func feedScriptRunsCommandOnEmptyPage(_ command: ReelCommand) async throws {
+        let webView = WKWebView()
+        _ = try await webView.evaluateJavaScript(ReelSource.instagram.injectedJS + "; 0")
+        let apiType = try await webView.evaluateJavaScript("typeof window.bumAReel")
+        #expect(apiType as? String == "object")
+        _ = try await webView.evaluateJavaScript(command.javaScript + "; 0")
+    }
+}

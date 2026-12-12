@@ -2,7 +2,19 @@
     if (window.bumAReel) return;
 
     const root = document.documentElement;
+    let muted = true;
 
+    const isOnScreen = (element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.height > 0 && Math.abs(rect.top) < rect.height / 2;
+    };
+    const videos = () => [...document.querySelectorAll('video')];
+    const currentVideo = () => videos().find(isOnScreen);
+    const feedScroller = () => {
+        let node = currentVideo();
+        while (node && getComputedStyle(node).overflowY !== 'scroll') node = node.parentElement;
+        return node;
+    };
     const outermostFixedAncestor = (element) => {
         let found = null;
         for (let node = element; node && node !== document.body; node = node.parentElement) {
@@ -38,5 +50,28 @@
     }).observe(root, { childList: true, subtree: true });
     markChrome();
 
-    window.bumAReel = {};
+    // Instagram mutes every new reel, so the chosen state is applied as each one starts.
+    document.addEventListener('play', (event) => { event.target.muted = muted; }, true);
+
+    const step = (direction) => {
+        const scroller = feedScroller();
+        scroller?.scrollBy({ top: direction * scroller.clientHeight, behavior: 'smooth' });
+    };
+    const setMuted = (value) => {
+        muted = value;
+        for (const video of videos()) video.muted = value;
+    };
+
+    window.bumAReel = {
+        next: () => step(1),
+        previous: () => step(-1),
+        togglePlay: () => {
+            const video = currentVideo();
+            if (!video) return;
+            video.paused ? video.play() : video.pause();
+        },
+        pause: () => videos().forEach((video) => video.pause()),
+        toggleMute: () => setMuted(!muted),
+        setMuted,
+    };
 })();

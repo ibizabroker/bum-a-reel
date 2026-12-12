@@ -1,0 +1,19 @@
+enum ReelCommand: Hashable, Sendable {
+    case next
+    case previous
+    case togglePlay
+    case pause
+    case toggleMute
+    case setMuted(Bool)
+
+    var javaScript: String {
+        switch self {
+        case .next: "window.bumAReel?.next()"
+        case .previous: "window.bumAReel?.previous()"
+        case .togglePlay: "window.bumAReel?.togglePlay()"
+        case .pause: "window.bumAReel?.pause()"
+        case .toggleMute: "window.bumAReel?.toggleMute()"
+        case .setMuted(let muted): "window.bumAReel?.setMuted(\(muted))"
+        }
+    }
+}
