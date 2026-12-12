@@ -29,8 +29,10 @@ struct SettingsView: View {
 
             Toggle("Launch at login", isOn: $launchAtLogin)
                 .onChange(of: launchAtLogin) { _, enabled in
+                    // Resetting the toggle below fires this again, so skip a value that already matches.
+                    guard enabled != (SMAppService.mainApp.status == .enabled) else { return }
                     launchError = LaunchAtLogin.set(enabled)
-                    if launchError != nil { launchAtLogin = SMAppService.mainApp.status == .enabled }
+                    launchAtLogin = SMAppService.mainApp.status == .enabled
                 }
             if let launchError {
                 Text(launchError).font(.caption).foregroundStyle(.red)
