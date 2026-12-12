@@ -1,5 +1,13 @@
 import SwiftUI
 
+/// Why the panel shows the large preset instead of the stored size, if it does.
+enum Enlargement: Equatable {
+    case none
+    case manual
+    /// The login button of this source enlarged it, so its finished login shrinks it back.
+    case login(ReelSource.ID)
+}
+
 @MainActor @Observable
 final class NotchPanelModel {
     var layout = NotchGeometry.layout(screenFrame: .zero, notch: nil, size: .medium)
@@ -7,14 +15,11 @@ final class NotchPanelModel {
     var selectedSource = ReelSource.all[0]
     var storedSize = PanelSize.medium
     /// Temporarily shows the large preset, so login, 2FA and captcha pages fit.
-    var isEnlarged = false {
-        didSet { if !isEnlarged { enlargedForLogin = false } }
-    }
+    var enlargement = Enlargement.none
     /// Sources whose web view exists. A source loads the first time it is shown, and all unload after a long close.
     var loadedSources: Set<ReelSource.ID> = []
-    /// Set when the login button enlarged the panel, so a finished login can shrink it back.
-    var enlargedForLogin = false
 
+    var isEnlarged: Bool { enlargement != .none }
     var size: PanelSize { isEnlarged ? .large : storedSize }
     var canEnlarge: Bool { storedSize != .large }
 }
@@ -44,11 +49,6 @@ struct NotchPanelView: View {
         .frame(width: width, height: height, alignment: .top)
         .background(.black)
         .clipShape(shape)
-        .onChange(of: ReelController.shared(for: model.selectedSource).loginState) { _, state in
-            guard state == .loggedIn else { return }
-            ReelController.shared(for: model.selectedSource).showFeed()
-            if model.enlargedForLogin { controller.setEnlarged(false) }
-        }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
@@ -74,12 +74,7 @@ private struct PanelHeader: View {
             }
             Spacer()
             if reel.loginState == .loggedOut {
-                Button("Log in") {
-                    reel.showLogin()
-                    guard model.canEnlarge, !model.isEnlarged else { return }
-                    controller.setEnlarged(true)
-                    model.enlargedForLogin = true
-                }
+                Button("Log in", action: controller.logIn)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.black)
                 .padding(.horizontal, 10)

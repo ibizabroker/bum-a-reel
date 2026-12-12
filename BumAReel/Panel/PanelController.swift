@@ -5,9 +5,12 @@ import SwiftUI
 @MainActor
 protocol PanelReel: AnyObject {
     var source: ReelSource { get }
+    var onLoginFinished: (() -> Void)? { get set }
     func send(_ command: ReelCommand)
     func applyStoredMute()
     func focus()
+    func showLogin()
+    func showFeed()
 }
 
 extension ReelController: PanelReel {}
@@ -38,6 +41,9 @@ final class PanelController {
         self.animator = animator
         idleUnloader = IdleUnloader(timeout: Self.idleTimeout, sleep: sleep) { [model] in model.loadedSources = [] }
         model.selectedSource = reels[0].source
+        for reel in reels {
+            reel.onLoginFinished = { [weak self, source = reel.source] in self?.loginFinished(on: source) }
+        }
     }
 
     convenience init() {
@@ -98,16 +104,28 @@ final class PanelController {
     private func place(on screen: PanelScreen) {
         self.screen = screen
         model.storedSize = PanelSizeStore().current
-        model.isEnlarged = false
+        model.enlargement = .none
         layOut()
     }
 
     func toggleEnlarged() {
-        setEnlarged(!model.isEnlarged)
+        enlarge(model.isEnlarged ? .none : .manual)
     }
 
-    func setEnlarged(_ enlarged: Bool) {
-        model.isEnlarged = enlarged
+    /// Shows the selected source's login page, enlarged until that login finishes.
+    func logIn() {
+        let source = model.selectedSource
+        reels[source.id]?.showLogin()
+        if model.canEnlarge, !model.isEnlarged { enlarge(.login(source.id)) }
+    }
+
+    private func loginFinished(on source: ReelSource) {
+        reels[source.id]?.showFeed()
+        if model.enlargement == .login(source.id) { enlarge(.none) }
+    }
+
+    private func enlarge(_ enlargement: Enlargement) {
+        model.enlargement = enlargement
         layOut()
     }
 

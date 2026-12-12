@@ -8,6 +8,8 @@ final class FakeReel: PanelReel {
     let source: ReelSource
     private(set) var commands: [ReelCommand] = []
     private(set) var focusCount = 0
+    private(set) var pages: [String] = []
+    var onLoginFinished: (() -> Void)?
 
     init(source: ReelSource) {
         self.source = source
@@ -16,6 +18,8 @@ final class FakeReel: PanelReel {
     func send(_ command: ReelCommand) { commands.append(command) }
     func applyStoredMute() { commands.append(.setMuted(MuteStore().isMuted)) }
     func focus() { focusCount += 1 }
+    func showLogin() { pages.append("login") }
+    func showFeed() { pages.append("feed") }
 }
 
 extension ReelSource {
@@ -155,5 +159,44 @@ struct PanelControllerTests {
 
         #expect(harness.reels[0].commands == instagramCommands)
         #expect(harness.reels[1].commands.last == .resume)
+    }
+
+    private func openWithMediumSize(_ harness: PanelHarness) {
+        harness.controller.toggle(on: PanelHarness.laptop)
+        harness.controller.model.storedSize = .medium
+    }
+
+    @Test func shrinksBackWhenTheLoginThatEnlargedThePanelFinishes() {
+        let harness = PanelHarness()
+        openWithMediumSize(harness)
+        harness.controller.logIn()
+        #expect(harness.controller.model.size == .large)
+
+        harness.reels[0].onLoginFinished?()
+
+        #expect(harness.reels[0].pages == ["login", "feed"])
+        #expect(harness.controller.model.size == .medium)
+    }
+
+    @Test func staysEnlargedWhenAnotherSourceFinishesItsLogin() {
+        let harness = PanelHarness(sources: [.instagram, .second])
+        openWithMediumSize(harness)
+        harness.controller.logIn()
+
+        harness.reels[1].onLoginFinished?()
+
+        #expect(harness.reels[1].pages == ["feed"])
+        #expect(harness.controller.model.size == .large)
+    }
+
+    @Test func keepsAManualEnlargementWhenALoginFinishes() {
+        let harness = PanelHarness()
+        openWithMediumSize(harness)
+        harness.controller.toggleEnlarged()
+        harness.controller.logIn()
+
+        harness.reels[0].onLoginFinished?()
+
+        #expect(harness.controller.model.size == .large)
     }
 }
