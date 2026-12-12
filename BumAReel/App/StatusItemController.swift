@@ -3,9 +3,9 @@ import AppKit
 @MainActor
 final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-    private let onToggle: () -> Void
+    private let onToggle: (NSScreen) -> Void
 
-    init(onToggle: @escaping () -> Void) {
+    init(onToggle: @escaping (NSScreen) -> Void) {
         self.onToggle = onToggle
         super.init()
         guard let button = statusItem.button else { return }
@@ -18,8 +18,8 @@ final class StatusItemController: NSObject {
     @objc private func handleClick() {
         if NSApp.currentEvent?.type == .rightMouseUp {
             showMenu()
-        } else {
-            onToggle()
+        } else if let screen = statusItem.button?.window?.screen ?? NSScreen.main {
+            onToggle(screen)
         }
     }
 
