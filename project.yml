@@ -9,7 +9,6 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     DEVELOPMENT_TEAM: ""
@@ -34,6 +33,8 @@ targets:
       path: BumAReel/Info.plist
       properties:
         CFBundleDisplayName: Bum a Reel
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(MARKETING_VERSION)
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.entertainment
         NSHumanReadableCopyright: Not affiliated with Instagram, YouTube or TikTok.
