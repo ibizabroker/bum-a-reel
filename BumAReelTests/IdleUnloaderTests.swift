@@ -3,35 +3,49 @@ import Testing
 
 @MainActor
 struct IdleUnloaderTests {
-    @Test func unloadsOnceClosedForTheTimeout() async throws {
-        var unloads = 0
-        let unloader = IdleUnloader(timeout: .milliseconds(50)) { unloads += 1 }
-        unloader.panelClosed()
-        for _ in 0..<50 where unloads == 0 {
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        #expect(unloads == 1)
+    private var unloads = Counter()
+    private var waits = Recorder<Duration>()
+
+    private func makeUnloader() -> IdleUnloader {
+        IdleUnloader(timeout: .seconds(900), sleep: { [waits] in await waits.append($0) }) { [unloads] in unloads.value += 1 }
     }
 
-    @Test func reopeningBeforeTheTimeoutKeepsTheFeeds() async throws {
-        var unloads = 0
-        let unloader = IdleUnloader(timeout: .milliseconds(200)) { unloads += 1 }
+    @Test func unloadsOnceClosedForTheTimeout() async {
+        let unloader = makeUnloader()
         unloader.panelClosed()
-        try await Task.sleep(for: .milliseconds(50))
+        await unloader.pending?.value
+        #expect(waits.values == [.seconds(900)])
+        #expect(unloads.value == 1)
+    }
+
+    @Test func reopeningBeforeTheTimeoutKeepsTheFeeds() async {
+        let unloader = makeUnloader()
+        unloader.panelClosed()
+        let wait = unloader.pending
         unloader.panelOpening()
-        try await Task.sleep(for: .milliseconds(400))
-        #expect(unloads == 0)
+        await wait?.value
+        #expect(unloads.value == 0)
     }
 
-    @Test func closingAgainRestartsTheTimeout() async throws {
-        var unloads = 0
-        let unloader = IdleUnloader(timeout: .milliseconds(200)) { unloads += 1 }
+    @Test func closingAgainRestartsTheTimeout() async {
+        let unloader = makeUnloader()
         unloader.panelClosed()
-        try await Task.sleep(for: .milliseconds(120))
+        let first = unloader.pending
         unloader.panelClosed()
-        try await Task.sleep(for: .milliseconds(120))
-        #expect(unloads == 0)
-        try await Task.sleep(for: .milliseconds(300))
-        #expect(unloads == 1)
+        await first?.value
+        await unloader.pending?.value
+        #expect(waits.values == [.seconds(900), .seconds(900)])
+        #expect(unloads.value == 1)
     }
+}
+
+@MainActor
+final class Counter {
+    var value = 0
+}
+
+@MainActor
+final class Recorder<Value> {
+    private(set) var values: [Value] = []
+    func append(_ value: Value) { values.append(value) }
 }
