@@ -21,7 +21,7 @@ struct ReelCommandTests {
     @Test(arguments: [ReelCommand.next, .previous, .togglePlay, .pause, .resume, .toggleMute, .setMuted(true)])
     func feedScriptRunsCommandOnEmptyPage(_ command: ReelCommand) async throws {
         let webView = WKWebView()
-        _ = try await webView.evaluateJavaScript(ReelSource.instagram.injectedJS + "; 0")
+        for script in ReelSource.instagram.pageScripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
         let apiType = try await webView.evaluateJavaScript("typeof window.bumAReel")
         #expect(apiType as? String == "object")
         _ = try await webView.evaluateJavaScript(command.javaScript + "; 0")

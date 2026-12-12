@@ -15,7 +15,7 @@ struct ReelSourceTests {
     @Test(arguments: ReelSource.all)
     func feedScriptsAreBundled(_ source: ReelSource) {
         #expect(source.injectedCSS.contains("display: none"))
-        #expect(source.injectedJS.contains("window.bumAReel"))
+        #expect(source.pageScripts.joined().contains("window.bumAReel"))
     }
 
     @Test(arguments: [

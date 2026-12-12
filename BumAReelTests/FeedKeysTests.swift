@@ -4,11 +4,12 @@ import WebKit
 
 @MainActor
 struct FeedKeysTests {
-    private func pageWithFeedScript() async throws -> WKWebView {
+    private func pageWithFeedScript(baseURL: URL = ReelSource.instagram.startURL) async throws -> WKWebView {
         let webView = WKWebView()
-        webView.loadHTMLString("<body><video></video><input id='field'></body>", baseURL: nil)
-        while webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
-        _ = try await webView.evaluateJavaScript(ReelSource.instagram.injectedJS + "; 0")
+        webView.loadHTMLString("<body><video></video><input id='field'></body>", baseURL: baseURL)
+        for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
+        try #require(!webView.isLoading, "the test page never finished loading")
+        for script in ReelSource.instagram.pageScripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
         return webView
     }
 
@@ -29,6 +30,11 @@ struct FeedKeysTests {
     @Test func leavesTypingInATextFieldAlone() async throws {
         let webView = try await pageWithFeedScript()
         #expect(try await press("m", on: "document.getElementById('field')", in: webView) == false)
+    }
+
+    @Test func leavesTheKeysAloneOffTheFeed() async throws {
+        let webView = try await pageWithFeedScript(baseURL: ReelSource.instagram.loginURL)
+        #expect(try await press("m", on: "document.body", in: webView) == false)
     }
 
     private func isPausedAfterPagePlays(spacePresses: Int) async throws -> Bool {
