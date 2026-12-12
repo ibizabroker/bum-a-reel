@@ -6,24 +6,26 @@ struct ReelView: View {
     let source: ReelSource
 
     var body: some View {
-        ReelWebView(source: source)
+        ReelWebView(controller: .shared(for: source))
     }
 }
 
 struct ReelWebView: NSViewRepresentable {
-    let source: ReelSource
+    let controller: ReelController
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(source: source)
+        Coordinator(source: controller.source)
     }
 
     func makeNSView(context: Context) -> WKWebView {
+        let source = controller.source
         let webView = WKWebView(frame: .zero, configuration: source.makeWebViewConfiguration())
         webView.customUserAgent = source.userAgent
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.underPageBackgroundColor = .black
         webView.load(URLRequest(url: source.startURL))
+        controller.attach(webView)
         return webView
     }
 
