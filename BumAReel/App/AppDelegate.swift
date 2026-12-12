@@ -12,14 +12,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItemController = StatusItemController(updaterController: updaterController) { [panelController] screen in
-            panelController.toggle(on: screen)
+            panelController.toggle(on: PanelScreen(screen))
         }
         hotkeyController = HotkeyController { [panelController] screen in
-            panelController.toggle(on: screen)
+            panelController.toggle(on: PanelScreen(screen))
         }
         if UserDefaults.standard.bool(forKey: "BumAReelOpenOnLaunch"),
            let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main {
-            panelController.toggle(on: screen)
+            panelController.toggle(on: PanelScreen(screen))
         }
     }
 }
