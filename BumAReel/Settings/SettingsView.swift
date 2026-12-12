@@ -1,11 +1,19 @@
 import KeyboardShortcuts
 import ServiceManagement
+import Sparkle
 import SwiftUI
 
 struct SettingsView: View {
+    let updater: SPUUpdater
     @AppStorage(PanelSizeStore.key) private var size = PanelSize.medium
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var launchError: String?
+    @State private var checksForUpdates: Bool
+
+    init(updater: SPUUpdater) {
+        self.updater = updater
+        _checksForUpdates = State(initialValue: updater.automaticallyChecksForUpdates)
+    }
 
     var body: some View {
         Form {
@@ -27,6 +35,11 @@ struct SettingsView: View {
             if let launchError {
                 Text(launchError).font(.caption).foregroundStyle(.red)
             }
+
+            Toggle("Check for updates automatically", isOn: $checksForUpdates)
+                .onChange(of: checksForUpdates) { _, enabled in
+                    updater.automaticallyChecksForUpdates = enabled
+                }
 
             ForEach(ReelSource.all) { SourceDataRow(source: $0) }
 
