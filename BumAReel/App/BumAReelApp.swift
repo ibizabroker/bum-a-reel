@@ -6,8 +6,7 @@ struct BumAReelApp: App {
 
     var body: some Scene {
         Settings {
-            Text("Settings")
-                .padding()
+            EmptyView()
         }
     }
 }
