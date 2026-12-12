@@ -11,6 +11,13 @@ final class PanelController {
     private var transition = 0
     private var monitors: [Any] = []
     private var screen: NSScreen?
+    private lazy var idleUnloader = IdleUnloader(timeout: Self.idleTimeout) { [model] in model.feedsLoaded = false }
+
+    /// `-BumAReelIdleUnloadSeconds` shortens the wait for manual testing.
+    private static var idleTimeout: Duration {
+        let seconds = UserDefaults.standard.double(forKey: "BumAReelIdleUnloadSeconds")
+        return seconds > 0 ? .seconds(seconds) : IdleUnloader.defaultTimeout
+    }
 
     init() {
         let host = NSHostingView(rootView: NotchPanelView(model: model, toggleEnlarged: { [weak self] in self?.toggleEnlarged() }, setEnlarged: { [weak self] in self?.setEnlarged($0) }))
@@ -34,6 +41,8 @@ final class PanelController {
         transition += 1
         switch next {
         case .opening:
+            idleUnloader.panelOpening()
+            model.feedsLoaded = true
             show()
             animate(expanded: true)
             let reel = ReelController.shared(for: model.selectedSource)
@@ -44,6 +53,7 @@ final class PanelController {
             animate(expanded: false)
         case .closed:
             hide()
+            idleUnloader.panelClosed()
         case .open:
             break
         }
