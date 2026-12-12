@@ -1,4 +1,5 @@
 import Foundation
+import WebKit
 import Testing
 @testable import Bum_a_Reel
 
@@ -56,5 +57,20 @@ struct ReelSourceTests {
 
     @Test func instagramLoginReturnsToTheFeed() {
         #expect(ReelSource.instagram.loginURL.query() == "next=/reels/")
+    }
+}
+
+@MainActor
+struct StyleScriptTests {
+    @Test func injectsCSSVerbatimWhateverItContains() async throws {
+        let css = "a::after { content: \"${1 + 1} `tick` \\\\ \\n\" }"
+        let source = ReelSource(
+            id: "t", displayName: "", iconSystemName: "", startURL: URL(string: "https://a.test/")!,
+            feedPath: "/", loginURL: URL(string: "https://a.test/")!, userAgent: "", dataStoreID: UUID(),
+            injectedCSS: css, injectedJS: "", allowedHosts: [], sessionCookieName: ""
+        )
+        let webView = WKWebView()
+        let injected = try await webView.evaluateJavaScript(source.styleScript + "; document.querySelector('style').textContent")
+        #expect(injected as? String == css)
     }
 }
