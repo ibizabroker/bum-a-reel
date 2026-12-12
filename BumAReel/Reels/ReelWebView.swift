@@ -14,7 +14,7 @@ struct ReelWebView: NSViewRepresentable {
     let controller: ReelController
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(source: controller.source)
+        Coordinator(controller: controller)
     }
 
     func makeNSView(context: Context) -> WKWebView {
@@ -33,10 +33,10 @@ struct ReelWebView: NSViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-        let source: ReelSource
+        let controller: ReelController
 
-        init(source: ReelSource) {
-            self.source = source
+        init(controller: ReelController) {
+            self.controller = controller
         }
 
         func webView(
@@ -45,7 +45,7 @@ struct ReelWebView: NSViewRepresentable {
         ) async -> WKNavigationActionPolicy {
             guard let url = navigationAction.request.url else { return .cancel }
             let inMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
-            switch source.navigationDecision(for: url, inMainFrame: inMainFrame) {
+            switch controller.source.navigationDecision(for: url, inMainFrame: inMainFrame) {
             case .allow: return .allow
             case .openExternally:
                 openExternally(url)
@@ -61,7 +61,7 @@ struct ReelWebView: NSViewRepresentable {
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
             guard let url = navigationAction.request.url else { return nil }
-            switch source.navigationDecision(for: url, inMainFrame: true) {
+            switch controller.source.navigationDecision(for: url, inMainFrame: true) {
             case .allow: webView.load(navigationAction.request)
             case .openExternally: openExternally(url)
             case .cancel: break
@@ -75,7 +75,8 @@ struct ReelWebView: NSViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            ReelController.shared(for: source).applyStoredMute()
+            controller.applyStoredMute()
+            controller.refreshLoginState()
         }
     }
 }
