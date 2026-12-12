@@ -10,6 +10,7 @@ final class NotchPanelModel {
     var isEnlarged = false {
         didSet { if !isEnlarged { enlargedForLogin = false } }
     }
+    var feedsLoaded = true
     /// Set when the login button enlarged the panel, so a finished login can shrink it back.
     var enlargedForLogin = false
 
@@ -35,7 +36,7 @@ struct NotchPanelView: View {
         VStack(spacing: 0) {
             Color.clear.frame(height: layout.topInset)
             PanelHeader(model: model, toggleEnlarged: toggleEnlarged, setEnlarged: setEnlarged).frame(height: NotchGeometry.headerHeight)
-            ReelStack(selected: model.selectedSource).frame(width: layout.frame.width - 2 * shoulder, height: layout.frame.height - layout.topInset - NotchGeometry.headerHeight)
+            ReelStack(selected: model.selectedSource, isLoaded: model.feedsLoaded).frame(width: layout.frame.width - 2 * shoulder, height: layout.frame.height - layout.topInset - NotchGeometry.headerHeight)
         }
         .padding(.horizontal, shoulder)
         .frame(width: layout.frame.width, height: layout.frame.height)
@@ -102,13 +103,14 @@ private struct PanelHeader: View {
     }
 }
 
-/// One web view per source, all kept alive so switching or closing never reloads a feed.
+/// One web view per source, all kept alive while loaded so switching or closing never reloads a feed.
 private struct ReelStack: View {
     let selected: ReelSource
+    let isLoaded: Bool
 
     var body: some View {
         ZStack {
-            ForEach(ReelSource.all) { source in
+            ForEach(isLoaded ? ReelSource.all : []) { source in
                 let isSelected = source == selected
                 ReelView(source: source)
                     .opacity(isSelected ? 1 : 0)
