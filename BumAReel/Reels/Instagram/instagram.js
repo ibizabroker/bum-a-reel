@@ -3,6 +3,7 @@
 
     const root = document.documentElement;
     let muted = true;
+    let wasPlaying = false;
 
     const isOnScreen = (element) => {
         const rect = element.getBoundingClientRect();
@@ -51,7 +52,13 @@
     markChrome();
 
     // Instagram mutes every new reel, so the chosen state is applied as each one starts.
-    document.addEventListener('play', (event) => { event.target.muted = muted; }, true);
+    // It also replays the current reel whenever the page regains focus, so a reel
+    // paused with Space is paused again until Space plays it.
+    let held = null;
+    document.addEventListener('play', (event) => {
+        event.target.muted = muted;
+        if (event.target === held) event.target.pause();
+    }, true);
 
     const step = (direction) => {
         const scroller = feedScroller();
@@ -68,9 +75,18 @@
         togglePlay: () => {
             const video = currentVideo();
             if (!video) return;
+            held = video.paused ? null : video;
             video.paused ? video.play() : video.pause();
         },
-        pause: () => videos().forEach((video) => video.pause()),
+        // Remembers whether a reel was playing, so resume only restarts what this pause stopped.
+        pause: () => {
+            wasPlaying = currentVideo()?.paused === false;
+            videos().forEach((video) => video.pause());
+        },
+        resume: () => {
+            if (wasPlaying) currentVideo()?.play();
+            wasPlaying = false;
+        },
         toggleMute: () => {
             setMuted(!muted);
             window.webkit?.messageHandlers?.bumAReel?.postMessage({ muted });

@@ -36,7 +36,11 @@ final class PanelController {
         case .opening:
             show()
             animate(expanded: true)
+            let reel = ReelController.shared(for: model.selectedSource)
+            reel.applyStoredMute()
+            reel.send(.resume)
         case .closing:
+            ReelSource.all.forEach { ReelController.shared(for: $0).send(.pause) }
             animate(expanded: false)
         case .closed:
             hide()
