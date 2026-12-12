@@ -1,6 +1,6 @@
 import CoreGraphics
 
-enum PanelSize: CaseIterable, Sendable {
+enum PanelSize: String, CaseIterable, Sendable {
     case small, medium, large
 
     var videoSize: CGSize {
