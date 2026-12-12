@@ -22,4 +22,10 @@ xcodegen generate
 open BumAReel.xcodeproj
 ```
 
-Or build the DMG with `scripts/build-release.sh`. It writes `build/BumAReel-<version>.dmg`.
+Or build a release with `scripts/build-release.sh`. It writes `build/BumAReel-<version>.dmg`, `build/BumAReel-<version>.zip` and `build/appcast.xml`.
+
+## Release
+
+1. Raise `MARKETING_VERSION` in `project.yml`. Sparkle compares this version.
+2. Run `scripts/build-release.sh`. It signs the zip with the Sparkle EdDSA key in your login keychain, so macOS may ask once for keychain access.
+3. Create a GitHub release tagged `v<version>` and attach the DMG, the zip and `appcast.xml`. The app reads the feed from the latest release.
