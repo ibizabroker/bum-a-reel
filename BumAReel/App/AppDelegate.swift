@@ -1,13 +1,17 @@
 import AppKit
+import Sparkle
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItemController: StatusItemController?
     private var hotkeyController: HotkeyController?
     private let panelController = PanelController()
+    private let updaterController = SPUStandardUpdaterController(
+        startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil
+    )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        statusItemController = StatusItemController { [panelController] screen in
+        statusItemController = StatusItemController(updaterController: updaterController) { [panelController] screen in
             panelController.toggle(on: screen)
         }
         hotkeyController = HotkeyController { [panelController] screen in

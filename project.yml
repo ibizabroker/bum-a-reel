@@ -17,6 +17,9 @@ packages:
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
     from: 3.1.0
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.10.1
 targets:
   BumAReel:
     type: application
@@ -24,11 +27,18 @@ targets:
     sources: [BumAReel]
     dependencies:
       - package: KeyboardShortcuts
+      - package: Sparkle
     entitlements:
       path: BumAReel/BumAReel.entitlements
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
+        # Sparkle's installer runs outside the sandbox and is reached over these Mach services.
+        com.apple.security.temporary-exception.mach-lookup.global-name:
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spks
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spki
+        # An ad-hoc signed app counts as a different team from its ad-hoc signed Sparkle.framework.
+        com.apple.security.cs.disable-library-validation: true
     info:
       path: BumAReel/Info.plist
       properties:
@@ -38,10 +48,16 @@ targets:
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.entertainment
         NSHumanReadableCopyright: Not affiliated with Instagram, YouTube or TikTok.
+        SUFeedURL: $(SPARKLE_FEED_URL)
+        SUPublicEDKey: $(SPARKLE_PUBLIC_ED_KEY)
+        SUEnableInstallerLauncherService: true
+        SUEnableAutomaticChecks: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ibizabroker.bumareel
         PRODUCT_NAME: Bum a Reel
+        SPARKLE_FEED_URL: https://github.com/ibizabroker/bum-a-reel/releases/latest/download/appcast.xml
+        SPARKLE_PUBLIC_ED_KEY: F6edEzvrzJLoZmQaabtSXpgs9JV2e13rtaZtbTqMR0Y=
   BumAReelTests:
     type: bundle.unit-test
     platform: macOS
