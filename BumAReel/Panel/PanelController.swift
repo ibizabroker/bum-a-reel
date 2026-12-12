@@ -10,9 +10,10 @@ final class PanelController {
     private var phase = PanelPhase.closed
     private var transition = 0
     private var monitors: [Any] = []
+    private var screen: NSScreen?
 
     init() {
-        let host = NSHostingView(rootView: NotchPanelView(model: model))
+        let host = NSHostingView(rootView: NotchPanelView(model: model) { [weak self] in self?.toggleEnlarged() })
         host.sizingOptions = []
         panel.contentView = host
     }
@@ -45,14 +46,27 @@ final class PanelController {
     }
 
     private func place(on screen: NSScreen) {
+        self.screen = screen
+        model.storedSize = PanelSizeStore().current
+        model.isEnlarged = false
+        layOut()
+    }
+
+    private func toggleEnlarged() {
+        model.isEnlarged.toggle()
+        layOut()
+    }
+
+    private func layOut() {
+        guard let screen else { return }
         let notch = NotchGeometry.notchRect(
             screenFrame: screen.frame,
             safeAreaTop: screen.safeAreaInsets.top,
             auxiliaryTopLeft: screen.auxiliaryTopLeftArea,
             auxiliaryTopRight: screen.auxiliaryTopRightArea
         )
-        model.layout = NotchGeometry.layout(screenFrame: screen.frame, notch: notch, size: PanelSizeStore().current)
-        panel.setFrame(model.layout.frame, display: false)
+        model.layout = NotchGeometry.layout(screenFrame: screen.frame, notch: notch, size: model.size)
+        panel.setFrame(model.layout.frame, display: phase != .closed)
     }
 
     private func animate(expanded: Bool) {
