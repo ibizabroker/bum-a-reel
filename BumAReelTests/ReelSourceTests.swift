@@ -12,6 +12,12 @@ struct ReelSourceTests {
         #expect(ReelSource.instagram.dataStoreID.uuidString == "6B0F3C1E-5A4D-4E7B-9C2A-1D8E7F3A4B01")
     }
 
+    @Test(arguments: ReelSource.all)
+    func feedScriptsAreBundled(_ source: ReelSource) {
+        #expect(source.injectedCSS.contains("display: none"))
+        #expect(source.injectedJS.contains("window.bumAReel"))
+    }
+
     @Test(arguments: [
         "https://www.instagram.com/reels/",
         "https://instagram.com/accounts/login/",
