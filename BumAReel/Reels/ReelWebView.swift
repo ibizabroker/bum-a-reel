@@ -44,12 +44,14 @@ struct ReelWebView: NSViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction
         ) async -> WKNavigationActionPolicy {
             guard let url = navigationAction.request.url else { return .cancel }
-            if url.scheme == "about" || source.allows(url) { return .allow }
-            if navigationAction.targetFrame?.isMainFrame == false { return .allow }
-            if url.scheme == "http" || url.scheme == "https" {
-                NSWorkspace.shared.open(url)
+            let inMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
+            switch source.navigationDecision(for: url, inMainFrame: inMainFrame) {
+            case .allow: return .allow
+            case .openExternally:
+                openExternally(url)
+                return .cancel
+            case .cancel: return .cancel
             }
-            return .cancel
         }
 
         func webView(
@@ -59,12 +61,17 @@ struct ReelWebView: NSViewRepresentable {
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
             guard let url = navigationAction.request.url else { return nil }
-            if source.allows(url) {
-                webView.load(navigationAction.request)
-            } else {
-                NSWorkspace.shared.open(url)
+            switch source.navigationDecision(for: url, inMainFrame: true) {
+            case .allow: webView.load(navigationAction.request)
+            case .openExternally: openExternally(url)
+            case .cancel: break
             }
             return nil
+        }
+
+        private func openExternally(_ url: URL) {
+            guard url.isWebURL else { return }
+            NSWorkspace.shared.open(url)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
