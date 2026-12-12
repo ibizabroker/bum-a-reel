@@ -4,6 +4,7 @@ import AppKit
 final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let onToggle: (NSScreen) -> Void
+    private let settings = SettingsWindowController()
 
     init(onToggle: @escaping (NSScreen) -> Void) {
         self.onToggle = onToggle
@@ -34,7 +35,6 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func openSettings() {
-        NSApp.activate()
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        settings.show()
     }
 }
