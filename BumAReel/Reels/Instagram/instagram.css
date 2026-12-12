@@ -1,0 +1,9 @@
+html[data-bum-a-reel-feed] {
+    --mobile-nav-height: 0px !important;
+}
+
+html[data-bum-a-reel-feed] header,
+html[data-bum-a-reel-feed] [data-bum-a-reel="tab-bar"],
+[data-bum-a-reel="app-prompt"] {
+    display: none !important;
+}

@@ -36,11 +36,18 @@ extension ReelSource {
         startURL: URL(string: "https://www.instagram.com/reels/")!,
         userAgent: iPhoneSafariUserAgent,
         dataStoreID: UUID(uuidString: "6B0F3C1E-5A4D-4E7B-9C2A-1D8E7F3A4B01")!,
-        injectedCSS: "",
-        injectedJS: "",
+        injectedCSS: bundledText("instagram", "css"),
+        injectedJS: bundledText("instagram", "js"),
         allowedHosts: ["instagram.com"],
         loginPathPrefixes: ["/accounts/login", "/accounts/emailsignup"]
     )
 
     static let all: [ReelSource] = [.instagram]
+
+    private static func bundledText(_ name: String, _ fileExtension: String) -> String {
+        guard let url = Bundle.main.url(forResource: name, withExtension: fileExtension),
+              let text = try? String(contentsOf: url, encoding: .utf8)
+        else { preconditionFailure("Missing bundled resource \(name).\(fileExtension)") }
+        return text
+    }
 }
