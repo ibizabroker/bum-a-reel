@@ -5,10 +5,17 @@ final class NotchPanelModel {
     var layout = NotchGeometry.layout(screenFrame: .zero, notch: nil, size: .medium)
     var isExpanded = false
     var selectedSource = ReelSource.all[0]
+    var storedSize = PanelSize.medium
+    /// Temporarily shows the large preset, so login, 2FA and captcha pages fit.
+    var isEnlarged = false
+
+    var size: PanelSize { isEnlarged ? .large : storedSize }
+    var canEnlarge: Bool { storedSize != .large }
 }
 
 struct NotchPanelView: View {
     let model: NotchPanelModel
+    let toggleEnlarged: () -> Void
 
     var body: some View {
         let layout = model.layout
@@ -22,7 +29,7 @@ struct NotchPanelView: View {
 
         VStack(spacing: 0) {
             Color.clear.frame(height: layout.topInset)
-            PanelHeader(model: model).frame(height: NotchGeometry.headerHeight)
+            PanelHeader(model: model, toggleEnlarged: toggleEnlarged).frame(height: NotchGeometry.headerHeight)
             ReelStack(selected: model.selectedSource).frame(width: layout.frame.width - 2 * shoulder, height: layout.frame.height - layout.topInset - NotchGeometry.headerHeight)
         }
         .padding(.horizontal, shoulder)
@@ -37,6 +44,7 @@ struct NotchPanelView: View {
 
 private struct PanelHeader: View {
     @Bindable var model: NotchPanelModel
+    let toggleEnlarged: () -> Void
 
     var body: some View {
         HStack {
@@ -53,6 +61,14 @@ private struct PanelHeader: View {
                 }
             }
             Spacer()
+            if model.canEnlarge {
+                Button(action: toggleEnlarged) {
+                    Image(systemName: model.isEnlarged ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                        .foregroundStyle(.white.opacity(0.7))
+                        .frame(width: 24, height: 24)
+                }
+                .help(model.isEnlarged ? "Shrink" : "Expand for login")
+            }
             Image(systemName: "gearshape.fill")
                 .foregroundStyle(.white.opacity(0.7))
         }
