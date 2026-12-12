@@ -50,6 +50,12 @@ final class ReelController: NSObject {
         webView?.load(URLRequest(url: source.startURL))
     }
 
+    /// Gives the page keyboard focus. Instagram pauses the reel while its document is unfocused.
+    func focus() {
+        guard let webView else { return }
+        webView.window?.makeFirstResponder(webView)
+    }
+
     func applyStoredMute() {
         send(.setMuted(MuteStore().isMuted))
     }

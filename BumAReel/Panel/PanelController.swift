@@ -1,7 +1,5 @@
 import AppKit
-import OSLog
 import SwiftUI
-import WebKit
 
 /// What the panel needs from a source's feed.
 @MainActor
@@ -9,6 +7,7 @@ protocol PanelReel: AnyObject {
     var source: ReelSource { get }
     func send(_ command: ReelCommand)
     func applyStoredMute()
+    func focus()
 }
 
 extension ReelController: PanelReel {}
@@ -37,13 +36,13 @@ final class PanelController {
         self.reels = Dictionary(uniqueKeysWithValues: reels.map { ($0.source.id, $0) })
         self.panel = panel
         self.animator = animator
-        idleUnloader = IdleUnloader(timeout: Self.idleTimeout, sleep: sleep) { [model] in model.feedsLoaded = false }
+        idleUnloader = IdleUnloader(timeout: Self.idleTimeout, sleep: sleep) { [model] in model.loadedSources = [] }
         model.selectedSource = reels[0].source
     }
 
     convenience init() {
         self.init(reels: ReelSource.all.map { ReelController.shared(for: $0) }, panel: NotchPanel())
-        let host = NSHostingView(rootView: NotchPanelView(model: model, toggleEnlarged: { [weak self] in self?.toggleEnlarged() }, setEnlarged: { [weak self] in self?.setEnlarged($0) }))
+        let host = NSHostingView(rootView: NotchPanelView(controller: self))
         host.sizingOptions = []
         panel.contentView = host
     }
@@ -57,6 +56,22 @@ final class PanelController {
         send(.dismiss)
     }
 
+    /// Pauses the shown feed and plays the chosen one in its place, loading it the first time.
+    func select(_ source: ReelSource) {
+        guard source != model.selectedSource else { return }
+        reels[model.selectedSource.id]?.send(.pause)
+        model.selectedSource = source
+        model.loadedSources.insert(source.id)
+        playSelected()
+    }
+
+    private func playSelected() {
+        guard let reel = reels[model.selectedSource.id] else { return }
+        reel.applyStoredMute()
+        reel.send(.resume)
+        reel.focus()
+    }
+
     private func send(_ event: PanelEvent) {
         let next = phase.on(event)
         guard next != phase else { return }
@@ -65,12 +80,10 @@ final class PanelController {
         switch next {
         case .opening:
             idleUnloader.panelOpening()
-            model.feedsLoaded = true
+            model.loadedSources.insert(model.selectedSource.id)
             show()
             animate(expanded: true)
-            let reel = reels[model.selectedSource.id]
-            reel?.applyStoredMute()
-            reel?.send(.resume)
+            playSelected()
         case .closing:
             reels.values.forEach { $0.send(.pause) }
             animate(expanded: false)
@@ -89,11 +102,11 @@ final class PanelController {
         layOut()
     }
 
-    private func toggleEnlarged() {
+    func toggleEnlarged() {
         setEnlarged(!model.isEnlarged)
     }
 
-    private func setEnlarged(_ enlarged: Bool) {
+    func setEnlarged(_ enlarged: Bool) {
         model.isEnlarged = enlarged
         layOut()
     }
@@ -122,7 +135,6 @@ final class PanelController {
     private func show() {
         panel.orderFrontRegardless()
         panel.makeKey()
-        focusReel()
         guard monitors.isEmpty else { return }
         let clickOutside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated { self?.dismiss() }
@@ -135,15 +147,6 @@ final class PanelController {
         monitors = [clickOutside, escape].compactMap { $0 }
     }
 
-    /// Hands keyboard focus to the visible feed so keys reach the page without a click first.
-    private func focusReel() {
-        panel.contentView?.layoutSubtreeIfNeeded()
-        let source = model.selectedSource
-        guard let webView = panel.contentView?.firstDescendant(of: WKWebView.self, where: { $0.url.map(source.allows) ?? false }),
-              panel.makeFirstResponder(webView) else { return }
-        Logger.panel.debug("focused \(source.id, privacy: .public) at \(webView.url?.absoluteString ?? "", privacy: .public)")
-    }
-
     private func hide() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
@@ -151,16 +154,3 @@ final class PanelController {
     }
 }
 
-private extension Logger {
-    static let panel = Logger(subsystem: "com.ibizabroker.bumareel", category: "panel")
-}
-
-private extension NSView {
-    func firstDescendant<T: NSView>(of type: T.Type, where matches: (T) -> Bool) -> T? {
-        for subview in subviews {
-            if let match = subview as? T, matches(match) { return match }
-            if let match = subview.firstDescendant(of: type, where: matches) { return match }
-        }
-        return nil
-    }
-}
