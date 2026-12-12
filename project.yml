@@ -1,6 +1,6 @@
 name: BumAReel
 options:
-  bundleIdPrefix: com.gowda
+  bundleIdPrefix: com.ibizabroker
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
@@ -33,7 +33,7 @@ targets:
         NSHumanReadableCopyright: Not affiliated with Instagram, YouTube or TikTok.
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.gowda.bumareel
+        PRODUCT_BUNDLE_IDENTIFIER: com.ibizabroker.bumareel
         PRODUCT_NAME: Bum a Reel
   BumAReelTests:
     type: bundle.unit-test
