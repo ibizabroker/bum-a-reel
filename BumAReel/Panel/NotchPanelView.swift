@@ -7,7 +7,11 @@ final class NotchPanelModel {
     var selectedSource = ReelSource.all[0]
     var storedSize = PanelSize.medium
     /// Temporarily shows the large preset, so login, 2FA and captcha pages fit.
-    var isEnlarged = false
+    var isEnlarged = false {
+        didSet { if !isEnlarged { enlargedForLogin = false } }
+    }
+    /// Set when the login button enlarged the panel, so a finished login can shrink it back.
+    var enlargedForLogin = false
 
     var size: PanelSize { isEnlarged ? .large : storedSize }
     var canEnlarge: Bool { storedSize != .large }
@@ -16,6 +20,7 @@ final class NotchPanelModel {
 struct NotchPanelView: View {
     let model: NotchPanelModel
     let toggleEnlarged: () -> Void
+    let setEnlarged: (Bool) -> Void
 
     var body: some View {
         let layout = model.layout
@@ -29,7 +34,7 @@ struct NotchPanelView: View {
 
         VStack(spacing: 0) {
             Color.clear.frame(height: layout.topInset)
-            PanelHeader(model: model, toggleEnlarged: toggleEnlarged).frame(height: NotchGeometry.headerHeight)
+            PanelHeader(model: model, toggleEnlarged: toggleEnlarged, setEnlarged: setEnlarged).frame(height: NotchGeometry.headerHeight)
             ReelStack(selected: model.selectedSource).frame(width: layout.frame.width - 2 * shoulder, height: layout.frame.height - layout.topInset - NotchGeometry.headerHeight)
         }
         .padding(.horizontal, shoulder)
@@ -38,6 +43,11 @@ struct NotchPanelView: View {
         .frame(width: width, height: height, alignment: .top)
         .background(.black)
         .clipShape(shape)
+        .onChange(of: ReelController.shared(for: model.selectedSource).loginState) { _, state in
+            guard state == .loggedIn else { return }
+            ReelController.shared(for: model.selectedSource).showFeed()
+            if model.enlargedForLogin { setEnlarged(false) }
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
@@ -45,8 +55,10 @@ struct NotchPanelView: View {
 private struct PanelHeader: View {
     @Bindable var model: NotchPanelModel
     let toggleEnlarged: () -> Void
+    let setEnlarged: (Bool) -> Void
 
     var body: some View {
+        let reel = ReelController.shared(for: model.selectedSource)
         HStack {
             HStack(spacing: 4) {
                 ForEach(ReelSource.all) { source in
@@ -61,6 +73,19 @@ private struct PanelHeader: View {
                 }
             }
             Spacer()
+            if reel.loginState == .loggedOut {
+                Button("Log in") {
+                    reel.showLogin()
+                    guard model.canEnlarge, !model.isEnlarged else { return }
+                    setEnlarged(true)
+                    model.enlargedForLogin = true
+                }
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.black)
+                .padding(.horizontal, 10)
+                .frame(height: 22)
+                .background(.white, in: Capsule())
+            }
             if model.canEnlarge {
                 Button(action: toggleEnlarged) {
                     Image(systemName: model.isEnlarged ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
