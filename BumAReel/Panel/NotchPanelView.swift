@@ -4,11 +4,11 @@ import SwiftUI
 final class NotchPanelModel {
     var layout = NotchGeometry.layout(screenFrame: .zero, notch: nil, size: .medium)
     var isExpanded = false
+    var selectedSource = ReelSource.all[0]
 }
 
-struct NotchPanelView<Video: View>: View {
+struct NotchPanelView: View {
     let model: NotchPanelModel
-    let video: Video
 
     var body: some View {
         let layout = model.layout
@@ -22,8 +22,8 @@ struct NotchPanelView<Video: View>: View {
 
         VStack(spacing: 0) {
             Color.clear.frame(height: layout.topInset)
-            PanelHeader().frame(height: NotchGeometry.headerHeight)
-            video.frame(width: layout.frame.width - 2 * shoulder, height: layout.frame.height - layout.topInset - NotchGeometry.headerHeight)
+            PanelHeader(model: model).frame(height: NotchGeometry.headerHeight)
+            ReelStack(selected: model.selectedSource).frame(width: layout.frame.width - 2 * shoulder, height: layout.frame.height - layout.topInset - NotchGeometry.headerHeight)
         }
         .padding(.horizontal, shoulder)
         .frame(width: layout.frame.width, height: layout.frame.height)
@@ -36,30 +36,43 @@ struct NotchPanelView<Video: View>: View {
 }
 
 private struct PanelHeader: View {
+    @Bindable var model: NotchPanelModel
+
     var body: some View {
         HStack {
-            HStack(spacing: 8) {
-                Circle().fill(.white).frame(width: 10, height: 10)
-                Circle().strokeBorder(.white.opacity(0.35)).frame(width: 10, height: 10)
-                Circle().strokeBorder(.white.opacity(0.35)).frame(width: 10, height: 10)
+            HStack(spacing: 4) {
+                ForEach(ReelSource.all) { source in
+                    Button {
+                        model.selectedSource = source
+                    } label: {
+                        Image(systemName: source.iconSystemName)
+                            .foregroundStyle(.white.opacity(source == model.selectedSource ? 1 : 0.4))
+                            .frame(width: 24, height: 24)
+                    }
+                    .help(source.displayName)
+                }
             }
             Spacer()
             Image(systemName: "gearshape.fill")
                 .foregroundStyle(.white.opacity(0.7))
         }
+        .buttonStyle(.plain)
         .padding(.horizontal, 16)
     }
 }
 
-struct PanelPlaceholder: View {
+/// One web view per source, all kept alive so switching or closing never reloads a feed.
+private struct ReelStack: View {
+    let selected: ReelSource
+
     var body: some View {
-        RoundedRectangle(cornerRadius: 18)
-            .fill(.white.opacity(0.06))
-            .overlay {
-                Image(systemName: "play.rectangle.on.rectangle")
-                    .font(.system(size: 40))
-                    .foregroundStyle(.white.opacity(0.4))
+        ZStack {
+            ForEach(ReelSource.all) { source in
+                let isSelected = source == selected
+                ReelView(source: source)
+                    .opacity(isSelected ? 1 : 0)
+                    .allowsHitTesting(isSelected)
             }
-            .padding([.horizontal, .bottom], 8)
+        }
     }
 }

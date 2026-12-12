@@ -9,8 +9,8 @@ final class PanelController {
     private var transition = 0
     private var monitors: [Any] = []
 
-    init(video: some View) {
-        let host = NSHostingView(rootView: NotchPanelView(model: model, video: video))
+    init() {
+        let host = NSHostingView(rootView: NotchPanelView(model: model))
         host.sizingOptions = []
         panel.contentView = host
     }
