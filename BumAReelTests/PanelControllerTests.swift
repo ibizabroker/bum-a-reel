@@ -1,4 +1,5 @@
 import AppKit
+import Foundation
 import Testing
 @testable import Bum_a_Reel
 
@@ -6,6 +7,7 @@ import Testing
 final class FakeReel: PanelReel {
     let source: ReelSource
     private(set) var commands: [ReelCommand] = []
+    private(set) var focusCount = 0
 
     init(source: ReelSource) {
         self.source = source
@@ -13,6 +15,15 @@ final class FakeReel: PanelReel {
 
     func send(_ command: ReelCommand) { commands.append(command) }
     func applyStoredMute() { commands.append(.setMuted(MuteStore().isMuted)) }
+    func focus() { focusCount += 1 }
+}
+
+extension ReelSource {
+    static let second = ReelSource(
+        id: "second", displayName: "Second", iconSystemName: "film", startURL: URL(string: "https://example.com/feed/")!,
+        feedPath: "/feed", loginURL: URL(string: "https://example.com/login")!, userAgent: "", dataStoreID: UUID(),
+        injectedCSS: "", injectedJS: "", allowedHosts: ["example.com"], sessionCookieName: "session"
+    )
 }
 
 final class HeadlessPanel: NSPanel {
@@ -92,7 +103,7 @@ struct PanelControllerTests {
 
         harness.finishAnimation(1)
         await harness.controller.idleUnloader.pending?.value
-        #expect(!harness.controller.model.feedsLoaded)
+        #expect(harness.controller.model.loadedSources.isEmpty)
     }
 
     @Test func reopeningWhileClosingKeepsTheFeeds() {
@@ -105,6 +116,44 @@ struct PanelControllerTests {
         harness.finishAnimation(2)
 
         #expect(!harness.unloadIsArmed)
-        #expect(harness.controller.model.feedsLoaded)
+        #expect(harness.controller.model.loadedSources == ["instagram"])
+    }
+
+    @Test func loadsNoFeedUntilThePanelOpensAndThenOnlyTheSelectedOne() {
+        let harness = PanelHarness(sources: [.instagram, .second])
+        #expect(harness.controller.model.loadedSources.isEmpty)
+
+        harness.controller.toggle(on: PanelHarness.laptop)
+
+        #expect(harness.controller.model.loadedSources == ["instagram"])
+        #expect(harness.reels[0].focusCount == 1)
+        #expect(harness.reels[1].commands.isEmpty)
+    }
+
+    @Test func switchingSourcePausesTheOldFeedAndPlaysAndFocusesTheNewOne() {
+        let harness = PanelHarness(sources: [.instagram, .second])
+        harness.controller.toggle(on: PanelHarness.laptop)
+        let (instagram, second) = (harness.reels[0], harness.reels[1])
+
+        harness.controller.select(.second)
+
+        #expect(instagram.commands.last == .pause)
+        #expect(second.commands == [.setMuted(MuteStore().isMuted), .resume])
+        #expect(second.focusCount == 1)
+        #expect(harness.controller.model.loadedSources == ["instagram", "second"])
+    }
+
+    @Test func reopeningPlaysOnlyTheSelectedFeed() {
+        let harness = PanelHarness(sources: [.instagram, .second])
+        harness.controller.toggle(on: PanelHarness.laptop)
+        harness.controller.select(.second)
+        harness.controller.dismiss()
+        harness.finishAnimation(1)
+        let instagramCommands = harness.reels[0].commands
+
+        harness.controller.toggle(on: PanelHarness.laptop)
+
+        #expect(harness.reels[0].commands == instagramCommands)
+        #expect(harness.reels[1].commands.last == .resume)
     }
 }

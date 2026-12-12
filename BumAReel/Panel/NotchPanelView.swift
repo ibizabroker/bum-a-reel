@@ -10,7 +10,8 @@ final class NotchPanelModel {
     var isEnlarged = false {
         didSet { if !isEnlarged { enlargedForLogin = false } }
     }
-    var feedsLoaded = true
+    /// Sources whose web view exists. A source loads the first time it is shown, and all unload after a long close.
+    var loadedSources: Set<ReelSource.ID> = []
     /// Set when the login button enlarged the panel, so a finished login can shrink it back.
     var enlargedForLogin = false
 
@@ -19,11 +20,10 @@ final class NotchPanelModel {
 }
 
 struct NotchPanelView: View {
-    let model: NotchPanelModel
-    let toggleEnlarged: () -> Void
-    let setEnlarged: (Bool) -> Void
+    let controller: PanelController
 
     var body: some View {
+        let model = controller.model
         let layout = model.layout
         let shoulder = NotchGeometry.shoulderRadius
         let width = model.isExpanded ? layout.frame.width : layout.collapsedSize.width + 2 * shoulder
@@ -35,8 +35,8 @@ struct NotchPanelView: View {
 
         VStack(spacing: 0) {
             Color.clear.frame(height: layout.topInset)
-            PanelHeader(model: model, toggleEnlarged: toggleEnlarged, setEnlarged: setEnlarged).frame(height: NotchGeometry.headerHeight)
-            ReelStack(selected: model.selectedSource, isLoaded: model.feedsLoaded).frame(width: layout.frame.width - 2 * shoulder, height: layout.frame.height - layout.topInset - NotchGeometry.headerHeight)
+            PanelHeader(controller: controller).frame(height: NotchGeometry.headerHeight)
+            ReelStack(selected: model.selectedSource, loaded: model.loadedSources).frame(width: layout.frame.width - 2 * shoulder, height: layout.frame.height - layout.topInset - NotchGeometry.headerHeight)
         }
         .padding(.horizontal, shoulder)
         .frame(width: layout.frame.width, height: layout.frame.height)
@@ -47,24 +47,23 @@ struct NotchPanelView: View {
         .onChange(of: ReelController.shared(for: model.selectedSource).loginState) { _, state in
             guard state == .loggedIn else { return }
             ReelController.shared(for: model.selectedSource).showFeed()
-            if model.enlargedForLogin { setEnlarged(false) }
+            if model.enlargedForLogin { controller.setEnlarged(false) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 
 private struct PanelHeader: View {
-    @Bindable var model: NotchPanelModel
-    let toggleEnlarged: () -> Void
-    let setEnlarged: (Bool) -> Void
+    let controller: PanelController
 
     var body: some View {
+        let model = controller.model
         let reel = ReelController.shared(for: model.selectedSource)
         HStack {
             HStack(spacing: 4) {
                 ForEach(ReelSource.all) { source in
                     Button {
-                        model.selectedSource = source
+                        controller.select(source)
                     } label: {
                         Image(systemName: source.iconSystemName)
                             .foregroundStyle(.white.opacity(source == model.selectedSource ? 1 : 0.4))
@@ -78,7 +77,7 @@ private struct PanelHeader: View {
                 Button("Log in") {
                     reel.showLogin()
                     guard model.canEnlarge, !model.isEnlarged else { return }
-                    setEnlarged(true)
+                    controller.setEnlarged(true)
                     model.enlargedForLogin = true
                 }
                 .font(.system(size: 12, weight: .semibold))
@@ -88,7 +87,7 @@ private struct PanelHeader: View {
                 .background(.white, in: Capsule())
             }
             if model.canEnlarge {
-                Button(action: toggleEnlarged) {
+                Button(action: controller.toggleEnlarged) {
                     Image(systemName: model.isEnlarged ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
                         .foregroundStyle(.white.opacity(0.7))
                         .frame(width: 24, height: 24)
@@ -103,14 +102,14 @@ private struct PanelHeader: View {
     }
 }
 
-/// One web view per source, all kept alive while loaded so switching or closing never reloads a feed.
+/// One web view per loaded source, kept alive so switching or closing never reloads a feed.
 private struct ReelStack: View {
     let selected: ReelSource
-    let isLoaded: Bool
+    let loaded: Set<ReelSource.ID>
 
     var body: some View {
         ZStack {
-            ForEach(isLoaded ? ReelSource.all : []) { source in
+            ForEach(ReelSource.all.filter { loaded.contains($0.id) }) { source in
                 let isSelected = source == selected
                 ReelView(source: source)
                     .opacity(isSelected ? 1 : 0)
