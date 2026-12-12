@@ -6,10 +6,11 @@ final class StatusItemController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let onToggle: (NSScreen) -> Void
     private let updaterController: SPUStandardUpdaterController
-    private let settings = SettingsWindowController()
+    private let settings: SettingsWindowController
 
     init(updaterController: SPUStandardUpdaterController, onToggle: @escaping (NSScreen) -> Void) {
         self.updaterController = updaterController
+        settings = SettingsWindowController(updater: updaterController.updater)
         self.onToggle = onToggle
         super.init()
         guard let button = statusItem.button else { return }
