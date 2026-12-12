@@ -3,15 +3,29 @@ import OSLog
 import SwiftUI
 import WebKit
 
+/// What the panel needs from a source's feed.
+@MainActor
+protocol PanelReel: AnyObject {
+    var source: ReelSource { get }
+    func send(_ command: ReelCommand)
+    func applyStoredMute()
+}
+
+extension ReelController: PanelReel {}
+
 @MainActor
 final class PanelController {
-    private let panel = NotchPanel()
-    private let model = NotchPanelModel()
+    typealias Animator = @MainActor (_ expanded: Bool, _ change: @escaping () -> Void, _ completion: @escaping () -> Void) -> Void
+
+    let model = NotchPanelModel()
+    let idleUnloader: IdleUnloader
+    private let panel: NSPanel
+    private let reels: [ReelSource.ID: any PanelReel]
+    private let animator: Animator
     private var phase = PanelPhase.closed
     private var transition = 0
     private var monitors: [Any] = []
-    private var screen: NSScreen?
-    private lazy var idleUnloader = IdleUnloader(timeout: Self.idleTimeout) { [model] in model.feedsLoaded = false }
+    private var screen: PanelScreen?
 
     /// `-BumAReelIdleUnloadSeconds` shortens the wait for manual testing.
     private static var idleTimeout: Duration {
@@ -19,13 +33,22 @@ final class PanelController {
         return seconds > 0 ? .seconds(seconds) : IdleUnloader.defaultTimeout
     }
 
-    init() {
+    init(reels: [any PanelReel], panel: NSPanel, animator: @escaping Animator = PanelController.spring, sleep: @escaping IdleUnloader.Sleep = { try await Task.sleep(for: $0) }) {
+        self.reels = Dictionary(uniqueKeysWithValues: reels.map { ($0.source.id, $0) })
+        self.panel = panel
+        self.animator = animator
+        idleUnloader = IdleUnloader(timeout: Self.idleTimeout, sleep: sleep) { [model] in model.feedsLoaded = false }
+        model.selectedSource = reels[0].source
+    }
+
+    convenience init() {
+        self.init(reels: ReelSource.all.map { ReelController.shared(for: $0) }, panel: NotchPanel())
         let host = NSHostingView(rootView: NotchPanelView(model: model, toggleEnlarged: { [weak self] in self?.toggleEnlarged() }, setEnlarged: { [weak self] in self?.setEnlarged($0) }))
         host.sizingOptions = []
         panel.contentView = host
     }
 
-    func toggle(on screen: NSScreen) {
+    func toggle(on screen: PanelScreen) {
         if phase == .closed { place(on: screen) }
         send(.toggle)
     }
@@ -45,11 +68,11 @@ final class PanelController {
             model.feedsLoaded = true
             show()
             animate(expanded: true)
-            let reel = ReelController.shared(for: model.selectedSource)
-            reel.applyStoredMute()
-            reel.send(.resume)
+            let reel = reels[model.selectedSource.id]
+            reel?.applyStoredMute()
+            reel?.send(.resume)
         case .closing:
-            ReelSource.all.forEach { ReelController.shared(for: $0).send(.pause) }
+            reels.values.forEach { $0.send(.pause) }
             animate(expanded: false)
         case .closed:
             hide()
@@ -59,7 +82,7 @@ final class PanelController {
         }
     }
 
-    private func place(on screen: NSScreen) {
+    private func place(on screen: PanelScreen) {
         self.screen = screen
         model.storedSize = PanelSizeStore().current
         model.isEnlarged = false
@@ -77,25 +100,23 @@ final class PanelController {
 
     private func layOut() {
         guard let screen else { return }
-        let notch = NotchGeometry.notchRect(
-            screenFrame: screen.frame,
-            safeAreaTop: screen.safeAreaInsets.top,
-            auxiliaryTopLeft: screen.auxiliaryTopLeftArea,
-            auxiliaryTopRight: screen.auxiliaryTopRightArea
-        )
-        model.layout = NotchGeometry.layout(screenFrame: screen.frame, notch: notch, size: model.size)
+        model.layout = NotchGeometry.layout(screenFrame: screen.frame, notch: screen.notch, size: model.size)
         panel.setFrame(model.layout.frame, display: phase != .closed)
     }
 
     private func animate(expanded: Bool) {
         let id = transition
-        let spring = Animation.spring(duration: expanded ? 0.45 : 0.3, bounce: expanded ? 0.2 : 0)
-        withAnimation(spring, completionCriteria: .logicallyComplete) {
+        animator(expanded) { [model] in
             model.isExpanded = expanded
-        } completion: { [weak self] in
+        } _: { [weak self] in
             guard let self, self.transition == id else { return }
             self.send(.animationEnded)
         }
+    }
+
+    static func spring(expanded: Bool, change: @escaping () -> Void, completion: @escaping () -> Void) {
+        let spring = Animation.spring(duration: expanded ? 0.45 : 0.3, bounce: expanded ? 0.2 : 0)
+        withAnimation(spring, completionCriteria: .logicallyComplete, change, completion: completion)
     }
 
     private func show() {
