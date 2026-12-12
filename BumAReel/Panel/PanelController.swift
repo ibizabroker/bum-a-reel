@@ -49,7 +49,7 @@ final class PanelController {
             auxiliaryTopLeft: screen.auxiliaryTopLeftArea,
             auxiliaryTopRight: screen.auxiliaryTopRightArea
         )
-        model.layout = NotchGeometry.layout(screenFrame: screen.frame, notch: notch, size: .medium)
+        model.layout = NotchGeometry.layout(screenFrame: screen.frame, notch: notch, size: PanelSizeStore().current)
         panel.setFrame(model.layout.frame, display: false)
     }
 
