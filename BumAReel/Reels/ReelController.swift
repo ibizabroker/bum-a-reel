@@ -7,6 +7,7 @@ final class ReelController: NSObject {
     let source: ReelSource
     private(set) var loginState: LoginState = .unknown
     @ObservationIgnored private weak var webView: WKWebView?
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
 
     init(source: ReelSource) {
         self.source = source
@@ -49,7 +50,11 @@ final class ReelController: NSObject {
     }
 
     private func refreshLoginState(from cookieStore: WKHTTPCookieStore) {
-        Task {
+        // Instagram rewrites many cookies at once, so a burst of changes becomes one read.
+        refreshTask?.cancel()
+        refreshTask = Task {
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled else { return }
             loginState = source.loginState(cookies: await cookieStore.allCookies())
         }
     }
