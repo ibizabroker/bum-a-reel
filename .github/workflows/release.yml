@@ -1,0 +1,111 @@
+name: Release
+
+# A v* tag builds, publishes and opens a cask bump PR.
+# A pull request that touches the release path runs the build only, with a throwaway Sparkle key.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/build-release.sh
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Check the tag
+        if: github.event_name == 'push'
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$GITHUB_REF_NAME is not v<major>.<minor>.<patch>"; exit 1; }
+          marketing="$(awk -F'"' '/MARKETING_VERSION:/ { print $2; exit }' project.yml)"
+          [ "$version" = "$marketing" ] || { echo "::error::tag $version does not match MARKETING_VERSION $marketing"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+      - name: Test
+        if: github.event_name == 'push'
+        run: |
+          xcodegen generate
+          xcodebuild test -project BumAReel.xcodeproj -scheme BumAReel -destination 'platform=macOS'
+      - name: Build
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ github.event_name == 'push' && secrets.SPARKLE_ED_PRIVATE_KEY || '' }}
+        run: |
+          export SPARKLE_ED_KEY_FILE="$RUNNER_TEMP/sparkle_ed.key"
+          trap 'rm -f "$SPARKLE_ED_KEY_FILE" "$RUNNER_TEMP/dry_run.pem"' EXIT
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            [ -n "$SPARKLE_ED_PRIVATE_KEY" ] || { echo "::error::the SPARKLE_ED_PRIVATE_KEY secret is not set"; exit 1; }
+            printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$SPARKLE_ED_KEY_FILE"
+            scripts/build-release.sh
+          else
+            openssl genpkey -algorithm ed25519 -out "$RUNNER_TEMP/dry_run.pem"
+            openssl pkey -in "$RUNNER_TEMP/dry_run.pem" -outform DER | tail -c 32 | base64 > "$SPARKLE_ED_KEY_FILE"
+            public_key="$(openssl pkey -in "$RUNNER_TEMP/dry_run.pem" -pubout -outform DER | tail -c 32 | base64)"
+            scripts/build-release.sh SPARKLE_PUBLIC_ED_KEY="$public_key"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            build/BumAReel-*.dmg
+            build/BumAReel-*.zip
+            build/appcast.xml
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      # A draft keeps releases/latest/download/appcast.xml on the previous release until every asset is up.
+      - name: Create a draft release
+        run: gh release create "$GITHUB_REF_NAME" release/* --verify-tag --draft --generate-notes --title "Bum a Reel ${GITHUB_REF_NAME#v}"
+      - name: Publish
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+
+  bump-cask:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Open a pull request that bumps the cask
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          curl -fsSL -o "$RUNNER_TEMP/release.dmg" "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/BumAReel-$version.dmg"
+          sha256="$(sha256sum "$RUNNER_TEMP/release.dmg" | cut -d' ' -f1)"
+          sed -i -e "s/^  version \".*\"/  version \"$version\"/" -e "s/^  sha256 \".*\"/  sha256 \"$sha256\"/" Casks/bum-a-reel.rb
+          if git diff --quiet; then echo "cask is already at $version"; exit 0; fi
+          branch="chore/cask-$version"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "chore(cask): bump bum-a-reel to $version"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" --title "chore(cask): bump bum-a-reel to $version" \
+            --body "Sets the cask to the $GITHUB_REF_NAME release DMG."
