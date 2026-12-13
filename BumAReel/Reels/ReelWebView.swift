@@ -87,4 +87,12 @@ final class FeedWebView: WKWebView {
         super.viewDidMoveToWindow()
         window?.makeFirstResponder(self)
     }
+
+    // DOM wheel events carry no gesture phases, so the page hears when a trackpad gesture begins.
+    override func scrollWheel(with event: NSEvent) {
+        if event.phase == .began {
+            evaluateJavaScript(ReelCommand.beginWheelGesture.javaScript, completionHandler: nil)
+        }
+        super.scrollWheel(with: event)
+    }
 }

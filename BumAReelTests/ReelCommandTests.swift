@@ -12,13 +12,14 @@ struct ReelCommandTests {
         (.toggleMute, "window.bumAReel?.toggleMute()"),
         (.setMuted(true), "window.bumAReel?.setMuted(true)"),
         (.setMuted(false), "window.bumAReel?.setMuted(false)"),
+        (.beginWheelGesture, "window.bumAReel?.beginWheelGesture?.()"),
     ])
     func mapsToFeedScriptCall(_ command: ReelCommand, _ expected: String) {
         #expect(command.javaScript == expected)
     }
 
     @MainActor
-    @Test(arguments: [ReelCommand.next, .previous, .togglePlay, .pause, .resume, .toggleMute, .setMuted(true)])
+    @Test(arguments: [ReelCommand.next, .previous, .togglePlay, .pause, .resume, .toggleMute, .setMuted(true), .beginWheelGesture])
     func feedScriptRunsCommandOnEmptyPage(_ command: ReelCommand) async throws {
         let webView = WKWebView()
         for script in ReelSource.instagram.pageScripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
