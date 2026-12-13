@@ -1,0 +1,15 @@
+html[data-bum-a-reel-feed],
+html[data-bum-a-reel-feed] body {
+    background: #000 !important;
+}
+
+html[data-bum-a-reel-feed] div:has(> [data-e2e="view-nav-arrow"]),
+html[data-bum-a-reel-feed] footer:has([data-e2e="home-icon"]),
+[data-e2e="fyp-launch-popup"] {
+    display: none !important;
+}
+
+/* The feed column leaves room for the hidden tab bar. */
+html[data-bum-a-reel-feed] div:has(> [data-e2e="video-card"]) {
+    max-height: none !important;
+}
