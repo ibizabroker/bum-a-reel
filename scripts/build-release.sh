@@ -48,5 +48,7 @@ cp "$ZIP" "$FEED/"
   ${SPARKLE_ED_KEY_FILE:+--ed-key-file "$SPARKLE_ED_KEY_FILE"} \
   --download-url-prefix "$DOWNLOAD_URL_PREFIX" -o "$BUILD_DIR/appcast.xml" "$FEED"
 rm -rf "$FEED"
+# generate_appcast only warns when the key does not match SUPublicEDKey, and then leaves the update unsigned.
+grep -q 'sparkle:edSignature=' "$BUILD_DIR/appcast.xml" || { echo "appcast.xml is unsigned: the EdDSA key does not match SUPublicEDKey" >&2; exit 1; }
 
 echo "built $DMG, $ZIP and $BUILD_DIR/appcast.xml"
