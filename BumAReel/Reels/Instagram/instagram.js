@@ -54,36 +54,4 @@
         drag('pointerup', innerHeight * to);
     };
     window.bumAReel.step = swipe;
-
-    // The comments sheet and other lists scroll natively. The feed is the scroller holding the reels.
-    const inOtherScroller = (node) => {
-        for (; node && node !== document.body; node = node.parentElement) {
-            const scrolls = /auto|scroll/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight;
-            if (scrolls && !node.querySelector('video')) return true;
-        }
-        return false;
-    };
-
-    // One trackpad flick or wheel turn moves one reel, and the rest of it, momentum included, is swallowed.
-    // A flick often starts while the last one's momentum still streams, so the app reports where each
-    // trackpad gesture begins. A mouse wheel turn ends when the wheel has been quiet for a moment.
-    let wheelTravel = 0;
-    let wheelLocked = false;
-    let wheelUnlock = 0;
-    const beginWheelGesture = () => {
-        wheelLocked = false;
-        wheelTravel = 0;
-    };
-    window.bumAReel.beginWheelGesture = beginWheelGesture;
-    document.addEventListener('wheel', (event) => {
-        if (!window.bumAReel.isOnFeed() || inOtherScroller(event.target)) return;
-        event.preventDefault();
-        clearTimeout(wheelUnlock);
-        wheelUnlock = setTimeout(beginWheelGesture, 200);
-        if (wheelLocked) return;
-        wheelTravel += event.deltaY;
-        if (Math.abs(wheelTravel) < 30) return;
-        wheelLocked = true;
-        swipe(Math.sign(wheelTravel));
-    }, { capture: true, passive: false });
 })();
