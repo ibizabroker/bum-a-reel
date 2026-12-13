@@ -19,7 +19,7 @@ struct ReelWebView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> WKWebView {
         let source = controller.source
-        let webView = FocusingWebView(frame: .zero, configuration: source.makeWebViewConfiguration())
+        let webView = FeedWebView(frame: .zero, configuration: source.makeWebViewConfiguration())
         webView.customUserAgent = source.userAgent
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
@@ -81,7 +81,7 @@ struct ReelWebView: NSViewRepresentable {
     }
 }
 
-final class FocusingWebView: WKWebView {
+final class FeedWebView: WKWebView {
     // Instagram pauses the current reel whenever the document loses focus.
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
