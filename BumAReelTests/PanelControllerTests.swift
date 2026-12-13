@@ -40,7 +40,7 @@ final class PanelHarness {
     let controller: PanelController
     private var completions: [() -> Void] = []
 
-    init(sources: [ReelSource] = [.instagram], defaults: UserDefaults = UserDefaults(suiteName: "PanelHarness-\(UUID())")!) {
+    init(sources: [ReelSource] = [.instagram], defaults: UserDefaults = ScratchDefaults()) {
         let reels = sources.map(FakeReel.init)
         self.reels = reels
         var record: (@escaping () -> Void) -> Void = { _ in }
@@ -158,7 +158,7 @@ struct PanelControllerTests {
     }
 
     @Test func opensOnTheRememberedSource() {
-        let defaults = UserDefaults(suiteName: "remembered-\(UUID())")!
+        let defaults = ScratchDefaults()
         SelectedSourceStore(defaults: defaults).id = "second"
         let harness = PanelHarness(sources: [.instagram, .second], defaults: defaults)
 
@@ -170,7 +170,7 @@ struct PanelControllerTests {
     }
 
     @Test func fallsBackToTheFirstSourceWhenTheRememberedOneIsGone() {
-        let defaults = UserDefaults(suiteName: "unknown-\(UUID())")!
+        let defaults = ScratchDefaults()
         SelectedSourceStore(defaults: defaults).id = "removed"
         let harness = PanelHarness(sources: [.instagram, .second], defaults: defaults)
 
@@ -178,7 +178,7 @@ struct PanelControllerTests {
     }
 
     @Test func selectingASourceRemembersIt() {
-        let defaults = UserDefaults(suiteName: "select-\(UUID())")!
+        let defaults = ScratchDefaults()
         let harness = PanelHarness(sources: [.instagram, .second], defaults: defaults)
 
         harness.controller.select(.second)

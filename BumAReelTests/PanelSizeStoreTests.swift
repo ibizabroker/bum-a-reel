@@ -4,10 +4,10 @@ import Testing
 @testable import Bum_a_Reel
 
 struct PanelSizeStoreTests {
-    let defaults: UserDefaults
+    let defaults: ScratchDefaults
 
     init() {
-        defaults = UserDefaults(suiteName: "PanelSizeStoreTests-\(UUID())")!
+        defaults = ScratchDefaults()
     }
 
     @Test func defaultsToMedium() {

@@ -3,7 +3,7 @@ import Testing
 @testable import Bum_a_Reel
 
 struct SelectedSourceStoreTests {
-    let defaults = UserDefaults(suiteName: "SelectedSourceStoreTests-\(UUID())")!
+    let defaults = ScratchDefaults()
 
     @Test func startsEmpty() {
         #expect(SelectedSourceStore(defaults: defaults).id == nil)
