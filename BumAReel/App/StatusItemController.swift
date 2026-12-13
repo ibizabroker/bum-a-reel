@@ -14,7 +14,11 @@ final class StatusItemController: NSObject {
         self.onToggle = onToggle
         super.init()
         guard let button = statusItem.button else { return }
-        button.image = NSImage(systemSymbolName: "play.rectangle.on.rectangle", accessibilityDescription: "Bum a Reel")
+        let image = NSImage(named: "MenuBarIcon")
+        image?.isTemplate = true
+        image?.size = NSSize(width: 18, height: 18)
+        image?.accessibilityDescription = "Bum a Reel"
+        button.image = image
         button.target = self
         button.action = #selector(handleClick)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
