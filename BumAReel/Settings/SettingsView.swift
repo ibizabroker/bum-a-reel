@@ -43,7 +43,9 @@ struct SettingsView: View {
                     updater.automaticallyChecksForUpdates = enabled
                 }
 
-            ForEach(ReelSource.all) { SourceDataRow(source: $0) }
+            Section("Sources") {
+                ForEach(ReelSource.all) { SourceDataRow(source: $0) }
+            }
         }
         .formStyle(.grouped)
         .frame(width: 420)
