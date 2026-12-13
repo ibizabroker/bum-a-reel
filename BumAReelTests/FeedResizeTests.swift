@@ -3,7 +3,8 @@ import Testing
 import WebKit
 @testable import Bum_a_Reel
 
-/// Instagram places each reel at a pixel offset and has no CSS scroll snap, like this page.
+/// A feed that scrolls natively, with each reel at a pixel offset and no CSS scroll snap.
+/// Instagram's own feed moves by drag gestures instead, so only the shared feed script runs here.
 @MainActor
 struct FeedResizeTests {
     private static let page = """
@@ -29,7 +30,7 @@ struct FeedResizeTests {
         webView.loadHTMLString(Self.page, baseURL: ReelSource.instagram.startURL)
         for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!webView.isLoading, "the test page never finished loading")
-        for script in ReelSource.instagram.pageScripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
+        _ = try await webView.evaluateJavaScript(ReelSource.instagram.pageScripts[0] + "; 0")
         return (webView, window)
     }
 

@@ -31,7 +31,7 @@ document.addEventListener('play', (event) => {
 }, true);
 
 const nearestReel = (scroller) => Math.round(scroller.scrollTop / scroller.clientHeight);
-const step = (direction) => {
+const scrollStep = (direction) => {
     const scroller = feedScroller();
     if (!scroller) return;
     scroller.scrollTo({ top: (nearestReel(scroller) + direction) * scroller.clientHeight, behavior: 'smooth' });
@@ -54,8 +54,10 @@ const setMuted = (value) => {
 
 window.bumAReel = {
     isOnFeed,
-    next: () => step(1),
-    previous: () => step(-1),
+    // A source whose feed only moves on swipe gestures replaces this.
+    step: scrollStep,
+    next: () => window.bumAReel.step(1),
+    previous: () => window.bumAReel.step(-1),
     togglePlay: () => {
         const video = currentVideo();
         if (!video) return;

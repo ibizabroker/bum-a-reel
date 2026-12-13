@@ -35,4 +35,52 @@
         });
     }).observe(root, { childList: true, subtree: true });
     markChrome();
+
+    // The mobile reels viewer moves only on drag gestures and loads the next page
+    // as the drags near the end. Scrolling its container natively stops after the first page.
+    const swipe = (direction) => {
+        const x = innerWidth / 2;
+        const target = document.elementFromPoint(x, innerHeight / 2);
+        if (!target) return;
+        const drag = (type, y) => target.dispatchEvent(new PointerEvent(type, {
+            bubbles: true, cancelable: true, composed: true, view: window,
+            pointerId: 1, pointerType: 'mouse', isPrimary: true,
+            clientX: x, clientY: y, buttons: type === 'pointerup' ? 0 : 1,
+        }));
+        const [from, to] = direction > 0 ? [0.8, 0.1] : [0.1, 0.8];
+        drag('pointerdown', innerHeight * from);
+        drag('pointermove', innerHeight * (from + to) / 2);
+        drag('pointermove', innerHeight * to);
+        drag('pointerup', innerHeight * to);
+    };
+    window.bumAReel.step = swipe;
+
+    // The comments sheet and other lists scroll natively. The feed is the scroller holding the reels.
+    const inOtherScroller = (node) => {
+        for (; node && node !== document.body; node = node.parentElement) {
+            const scrolls = /auto|scroll/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight;
+            if (scrolls && !node.querySelector('video')) return true;
+        }
+        return false;
+    };
+
+    // One trackpad flick or wheel turn moves one reel. Its momentum events are swallowed
+    // until the wheel has been quiet for a moment.
+    let wheelTravel = 0;
+    let wheelLocked = false;
+    let wheelUnlock = 0;
+    document.addEventListener('wheel', (event) => {
+        if (!window.bumAReel.isOnFeed() || inOtherScroller(event.target)) return;
+        event.preventDefault();
+        clearTimeout(wheelUnlock);
+        wheelUnlock = setTimeout(() => {
+            wheelLocked = false;
+            wheelTravel = 0;
+        }, 200);
+        if (wheelLocked) return;
+        wheelTravel += event.deltaY;
+        if (Math.abs(wheelTravel) < 30) return;
+        wheelLocked = true;
+        swipe(Math.sign(wheelTravel));
+    }, { capture: true, passive: false });
 })();
