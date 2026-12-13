@@ -190,6 +190,45 @@ struct PanelControllerTests {
         #expect(SelectedSourceStore(defaults: defaults).id == "second")
     }
 
+    @Test(arguments: [("1", 0), ("2", 1), ("9", 8)])
+    func commandDigitNamesTheHeaderPosition(digit: String, index: Int) {
+        #expect(PanelController.sourceIndex(characters: digit, modifiers: .command) == index)
+    }
+
+    @Test(arguments: ["0", "a", "", "12"])
+    func commandWithAnyOtherKeyNamesNoSource(characters: String) {
+        #expect(PanelController.sourceIndex(characters: characters, modifiers: .command) == nil)
+    }
+
+    @Test(arguments: [[], .shift, .option, .control, [.command, .shift]] as [NSEvent.ModifierFlags])
+    func aDigitWithoutExactlyCommandNamesNoSource(modifiers: NSEvent.ModifierFlags) {
+        #expect(PanelController.sourceIndex(characters: "1", modifiers: modifiers) == nil)
+    }
+
+    @Test func commandDigitSwitchesThroughTheSameSelectPath() {
+        let harness = PanelHarness(sources: [.instagram, .second])
+        harness.controller.toggle(on: PanelHarness.laptop)
+        let (instagram, second) = (harness.reels[0], harness.reels[1])
+
+        let used = harness.controller.switchSource(characters: "2", modifiers: .command)
+
+        #expect(used)
+        #expect(instagram.commands.last == .pause)
+        #expect(second.commands == [.setMuted(MuteStore().isMuted), .resume])
+        #expect(second.focusCount == 1)
+        #expect(harness.controller.model.selectedSource == .second)
+    }
+
+    @Test func commandDigitPastTheLastSourceIsLeftToThePage() {
+        let harness = PanelHarness(sources: [.instagram, .second])
+        harness.controller.toggle(on: PanelHarness.laptop)
+
+        let used = harness.controller.switchSource(characters: "3", modifiers: .command)
+
+        #expect(!used)
+        #expect(harness.controller.model.selectedSource == .instagram)
+    }
+
     private func openWithMediumSize(_ harness: PanelHarness) {
         harness.controller.toggle(on: PanelHarness.laptop)
         harness.controller.model.storedSize = .medium
