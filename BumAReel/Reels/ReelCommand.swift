@@ -6,6 +6,7 @@ enum ReelCommand: Hashable, Sendable {
     case resume
     case toggleMute
     case setMuted(Bool)
+    case beginWheelGesture
 
     var javaScript: String {
         switch self {
@@ -16,6 +17,7 @@ enum ReelCommand: Hashable, Sendable {
         case .resume: "window.bumAReel?.resume()"
         case .toggleMute: "window.bumAReel?.toggleMute()"
         case .setMuted(let muted): "window.bumAReel?.setMuted(\(muted))"
+        case .beginWheelGesture: "window.bumAReel?.beginWheelGesture?.()"
         }
     }
 }
