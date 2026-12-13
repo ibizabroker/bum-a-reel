@@ -75,7 +75,7 @@ private struct PanelHeader: View {
             }
             Spacer()
             if reel.loginState == .loggedOut {
-                Button("Log in", action: controller.logIn)
+                Button("Log in") { controller.logIn(model.selectedSource.logins[0]) }
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.black)
                 .padding(.horizontal, 10)

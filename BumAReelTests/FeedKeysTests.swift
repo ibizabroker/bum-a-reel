@@ -36,7 +36,7 @@ struct FeedKeysTests {
 
     @Test(arguments: ReelSource.all)
     func leavesTheKeysAloneOffTheFeed(_ source: ReelSource) async throws {
-        let webView = try await pageWithFeedScript(of: source, at: source.loginURL)
+        let webView = try await pageWithFeedScript(of: source, at: source.logins[0].url)
         #expect(try await press("m", on: "document.body", in: webView) == false)
     }
 

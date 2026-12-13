@@ -18,7 +18,7 @@ final class FakeReel: PanelReel {
     func send(_ command: ReelCommand) { commands.append(command) }
     func applyStoredMute() { commands.append(.setMuted(MuteStore().isMuted)) }
     func focus() { focusCount += 1 }
-    func showLogin() { pages.append("login") }
+    func showLogin(_ login: LoginOption) { pages.append(login.url.path()) }
     func showFeed() { pages.append("feed") }
 }
 
@@ -233,19 +233,19 @@ struct PanelControllerTests {
     @Test func shrinksBackWhenTheLoginThatEnlargedThePanelFinishes() {
         let harness = PanelHarness()
         openWithMediumSize(harness)
-        harness.controller.logIn()
+        harness.controller.logIn(ReelSource.instagram.logins[0])
         #expect(harness.controller.model.size == .large)
 
         harness.reels[0].onLoginFinished?()
 
-        #expect(harness.reels[0].pages == ["login", "feed"])
+        #expect(harness.reels[0].pages == ["/accounts/login/", "feed"])
         #expect(harness.controller.model.size == .medium)
     }
 
     @Test func staysEnlargedWhenAnotherSourceFinishesItsLogin() {
         let harness = PanelHarness(sources: [.instagram, .second])
         openWithMediumSize(harness)
-        harness.controller.logIn()
+        harness.controller.logIn(ReelSource.instagram.logins[0])
 
         harness.reels[1].onLoginFinished?()
 
@@ -257,7 +257,7 @@ struct PanelControllerTests {
         let harness = PanelHarness()
         openWithMediumSize(harness)
         harness.controller.toggleEnlarged()
-        harness.controller.logIn()
+        harness.controller.logIn(ReelSource.instagram.logins[0])
 
         harness.reels[0].onLoginFinished?()
 

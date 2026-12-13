@@ -6,7 +6,7 @@ extension ReelSource {
     static func fixture(id: String = "fixture", injectedCSS: String = "") -> ReelSource {
         ReelSource(
             id: id, displayName: id, iconSystemName: "film", startURL: URL(string: "https://example.com/feed/")!,
-            feedPath: "/feed", loginURL: URL(string: "https://example.com/login")!, userAgent: "", dataStoreID: UUID(),
+            feedPath: "/feed", logins: [LoginOption(title: "Log in", url: URL(string: "https://example.com/login")!)], userAgent: "", dataStoreID: UUID(),
             injectedCSS: injectedCSS, injectedJS: "", allowedHosts: ["example.com"], sessionCookieName: "session"
         )
     }

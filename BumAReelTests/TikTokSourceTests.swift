@@ -13,17 +13,21 @@ struct TikTokSourceTests {
     @Test func feedIsTheForYouPageOnly() {
         #expect(tiktok.isFeed(tiktok.startURL))
         #expect(tiktok.isFeed(URL(string: "https://www.tiktok.com/foryou?lang=en")!))
-        #expect(!tiktok.isFeed(tiktok.loginURL))
+        #expect(tiktok.logins.allSatisfy { !tiktok.isFeed($0.url) })
         #expect(!tiktok.isFeed(URL(string: "https://www.tiktok.com/@someone")!))
         #expect(!tiktok.isFeed(URL(string: "https://www.instagram.com/foryou")!))
     }
 
-    @Test func loginStaysOnTikTokAndReturnsToTheFeed() throws {
-        #expect(tiktok.allows(tiktok.loginURL))
-        #expect(tiktok.loginURL.path == "/login/phone-or-email")
-        let query = try #require(URLComponents(url: tiktok.loginURL, resolvingAgainstBaseURL: false)?.queryItems)
-        let redirect = try #require(query.first { $0.name == "redirect_url" }?.value.flatMap(URL.init(string:)))
-        #expect(tiktok.isFeed(redirect))
+    @Test func offersPhoneOrEmailLogin() {
+        #expect(tiktok.logins.map(\.url.path) == ["/login/phone-or-email"])
+    }
+
+    @Test func everyLoginReturnsToTheFeed() throws {
+        for login in tiktok.logins {
+            let query = try #require(URLComponents(url: login.url, resolvingAgainstBaseURL: false)?.queryItems)
+            let redirect = try #require(query.first { $0.name == "redirect_url" }?.value.flatMap(URL.init(string:)))
+            #expect(tiktok.isFeed(redirect))
+        }
     }
 
     @Test(arguments: ["https://www.tiktok.com/login/phone-or-email", "https://tiktok.com/foryou"])

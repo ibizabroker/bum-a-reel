@@ -41,8 +41,8 @@ final class ReelController: NSObject {
         webView?.evaluateJavaScript(command.javaScript, completionHandler: nil)
     }
 
-    func showLogin() {
-        webView?.load(URLRequest(url: source.loginURL))
+    func showLogin(_ login: LoginOption) {
+        webView?.load(URLRequest(url: login.url))
     }
 
     /// Leaves the login page for the feed, and keeps the reel the user is already watching.

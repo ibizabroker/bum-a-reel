@@ -9,7 +9,7 @@ protocol PanelReel: AnyObject {
     func send(_ command: ReelCommand)
     func applyStoredMute()
     func focus()
-    func showLogin()
+    func showLogin(_ login: LoginOption)
     func showFeed()
 }
 
@@ -139,10 +139,10 @@ final class PanelController {
         enlarge(model.isEnlarged ? .none : .manual)
     }
 
-    /// Shows the selected source's login page, enlarged until that login finishes.
-    func logIn() {
+    /// Shows the selected source's login page for that option, enlarged until that login finishes.
+    func logIn(_ login: LoginOption) {
         let source = model.selectedSource
-        reels[source.id]?.showLogin()
+        reels[source.id]?.showLogin(login)
         if model.canEnlarge, !model.isEnlarged { enlarge(.login(source.id)) }
     }
 
