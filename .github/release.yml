@@ -1,5 +1,7 @@
 changelog:
   exclude:
+    labels:
+      - skip-release-notes
     authors:
       - github-actions
       - github-actions[bot]
