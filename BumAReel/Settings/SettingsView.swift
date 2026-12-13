@@ -50,15 +50,3 @@ struct SettingsView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 }
-
-enum LaunchAtLogin {
-    /// Returns an error message, or nil on success.
-    static func set(_ enabled: Bool) -> String? {
-        do {
-            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-            return nil
-        } catch {
-            return error.localizedDescription
-        }
-    }
-}
