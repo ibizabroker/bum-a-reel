@@ -24,6 +24,7 @@ final class PanelController {
     private let panel: NSPanel
     private let reels: [ReelSource.ID: any PanelReel]
     private let animator: Animator
+    private let selectedSourceStore: SelectedSourceStore
     private var phase = PanelPhase.closed
     private var transition = 0
     private var monitors: [Any] = []
@@ -37,12 +38,13 @@ final class PanelController {
         return seconds > 0 ? .seconds(seconds) : IdleUnloader.defaultTimeout
     }
 
-    init(reels: [any PanelReel], panel: NSPanel, animator: @escaping Animator = PanelController.spring, sleep: @escaping IdleUnloader.Sleep = { try await Task.sleep(for: $0) }) {
+    init(reels: [any PanelReel], panel: NSPanel, animator: @escaping Animator = PanelController.spring, sleep: @escaping IdleUnloader.Sleep = { try await Task.sleep(for: $0) }, defaults: UserDefaults = .standard) {
         self.reels = Dictionary(uniqueKeysWithValues: reels.map { ($0.source.id, $0) })
         self.panel = panel
         self.animator = animator
+        selectedSourceStore = SelectedSourceStore(defaults: defaults)
         idleUnloader = IdleUnloader(timeout: Self.idleTimeout, sleep: sleep) { [model] in model.loadedSources = [] }
-        model.selectedSource = reels[0].source
+        model.selectedSource = (reels.first { $0.source.id == selectedSourceStore.id } ?? reels[0]).source
         for reel in reels {
             reel.onLoginFinished = { [weak self, source = reel.source] in self?.loginFinished(on: source) }
         }
@@ -75,6 +77,7 @@ final class PanelController {
         guard source != model.selectedSource else { return }
         reels[model.selectedSource.id]?.send(.pause)
         model.selectedSource = source
+        selectedSourceStore.id = source.id
         model.loadedSources.insert(source.id)
         playSelected()
     }

@@ -44,14 +44,14 @@ final class PanelHarness {
     let controller: PanelController
     private var completions: [() -> Void] = []
 
-    init(sources: [ReelSource] = [.instagram]) {
+    init(sources: [ReelSource] = [.instagram], defaults: UserDefaults = UserDefaults(suiteName: "PanelHarness-\(UUID())")!) {
         let reels = sources.map(FakeReel.init)
         self.reels = reels
         var record: (@escaping () -> Void) -> Void = { _ in }
         controller = PanelController(reels: reels, panel: HeadlessPanel(), animator: { _, change, completion in
             change()
             record(completion)
-        }, sleep: { _ in })
+        }, sleep: { _ in }, defaults: defaults)
         record = { [unowned self] in completions.append($0) }
     }
 
@@ -159,6 +159,35 @@ struct PanelControllerTests {
 
         #expect(harness.reels[0].commands == instagramCommands)
         #expect(harness.reels[1].commands.last == .resume)
+    }
+
+    @Test func opensOnTheRememberedSource() {
+        let defaults = UserDefaults(suiteName: "remembered-\(UUID())")!
+        SelectedSourceStore(defaults: defaults).id = "second"
+        let harness = PanelHarness(sources: [.instagram, .second], defaults: defaults)
+
+        harness.controller.toggle(on: PanelHarness.laptop)
+
+        #expect(harness.controller.model.selectedSource == .second)
+        #expect(harness.controller.model.loadedSources == ["second"])
+        #expect(harness.reels[0].commands.isEmpty)
+    }
+
+    @Test func fallsBackToTheFirstSourceWhenTheRememberedOneIsGone() {
+        let defaults = UserDefaults(suiteName: "unknown-\(UUID())")!
+        SelectedSourceStore(defaults: defaults).id = "removed"
+        let harness = PanelHarness(sources: [.instagram, .second], defaults: defaults)
+
+        #expect(harness.controller.model.selectedSource == .instagram)
+    }
+
+    @Test func selectingASourceRemembersIt() {
+        let defaults = UserDefaults(suiteName: "select-\(UUID())")!
+        let harness = PanelHarness(sources: [.instagram, .second], defaults: defaults)
+
+        harness.controller.select(.second)
+
+        #expect(SelectedSourceStore(defaults: defaults).id == "second")
     }
 
     private func openWithMediumSize(_ harness: PanelHarness) {
