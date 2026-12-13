@@ -12,7 +12,7 @@ struct ReelCommandTests {
         (.toggleMute, "window.bumAReel?.toggleMute()"),
         (.setMuted(true), "window.bumAReel?.setMuted(true)"),
         (.setMuted(false), "window.bumAReel?.setMuted(false)"),
-        (.beginWheelGesture, "window.bumAReel?.beginWheelGesture?.()"),
+        (.beginWheelGesture, "window.bumAReel?.beginWheelGesture()"),
     ])
     func mapsToFeedScriptCall(_ command: ReelCommand, _ expected: String) {
         #expect(command.javaScript == expected)
