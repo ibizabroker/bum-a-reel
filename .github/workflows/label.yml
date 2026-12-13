@@ -1,0 +1,28 @@
+name: Label
+
+# Labels a pull request from its Conventional Commits title so release notes can group it.
+# pull_request_target runs this file from main and never checks out the pull request.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      - name: Label from the title prefix
+        run: |
+          type="$(printf '%s' "$TITLE" | sed -nE 's/^([a-z]+)(\([^)]*\))?!?:.*/\1/p')"
+          case "$type" in
+            feat|fix|docs|chore|refactor|test|style) ;;
+            *) exit 0 ;;
+          esac
+          gh pr edit "$PR" --add-label "$type"
