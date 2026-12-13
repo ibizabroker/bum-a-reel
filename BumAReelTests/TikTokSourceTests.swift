@@ -18,8 +18,9 @@ struct TikTokSourceTests {
         #expect(!tiktok.isFeed(URL(string: "https://www.instagram.com/foryou")!))
     }
 
-    @Test func offersPhoneOrEmailLogin() {
-        #expect(tiktok.logins.map(\.url.path) == ["/login/phone-or-email"])
+    @Test func offersPhoneOrEmailFirstAndTheQRCodeSecond() {
+        #expect(tiktok.logins.map(\.url.path) == ["/login/phone-or-email", "/login/qrcode"])
+        #expect(tiktok.logins.map(\.title) == ["Phone, email or username", "QR code (TikTok app)"])
     }
 
     @Test func everyLoginReturnsToTheFeed() throws {
@@ -30,7 +31,7 @@ struct TikTokSourceTests {
         }
     }
 
-    @Test(arguments: ["https://www.tiktok.com/login/phone-or-email", "https://tiktok.com/foryou"])
+    @Test(arguments: ["https://www.tiktok.com/login/phone-or-email", "https://www.tiktok.com/login/qrcode", "https://tiktok.com/foryou"])
     func loadsTikTokPagesInThePanel(_ url: String) {
         #expect(tiktok.navigationDecision(for: URL(string: url)!, inMainFrame: true) == .allow)
     }

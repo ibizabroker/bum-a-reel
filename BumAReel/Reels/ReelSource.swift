@@ -65,7 +65,11 @@ extension ReelSource {
         startURL: URL(string: "https://www.tiktok.com/foryou")!,
         feedPath: "/foryou",
         // TikTok sends the finished login to redirect_url.
-        logins: [LoginOption(title: "Phone, email or username", url: URL(string: "https://www.tiktok.com/login/phone-or-email?redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fforyou")!)],
+        logins: [
+            LoginOption(title: "Phone, email or username", url: URL(string: "https://www.tiktok.com/login/phone-or-email?redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fforyou")!),
+            // Only the TikTok app's own scanner logs in. A phone camera opens a broken TikTok page.
+            LoginOption(title: "QR code (TikTok app)", url: URL(string: "https://www.tiktok.com/login/qrcode?redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fforyou")!),
+        ],
         userAgent: iPhoneSafariUserAgent,
         dataStoreID: UUID(uuidString: "0FCCCB8C-AFCF-4BF4-B6B7-BF4C85FEC342")!,
         injectedCSS: bundledText("tiktok", "css"),
