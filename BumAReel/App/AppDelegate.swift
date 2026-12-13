@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import Sparkle
 
 @MainActor
@@ -11,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        LaunchAtLoginDefault(item: SMAppService.mainApp, defaults: .standard, appURL: Bundle.main.bundleURL).apply()
         statusItemController = StatusItemController(updaterController: updaterController) { [panelController] screen in
             panelController.toggle(on: PanelScreen(screen))
         }
