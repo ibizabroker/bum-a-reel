@@ -44,10 +44,6 @@ struct SettingsView: View {
                 }
 
             ForEach(ReelSource.all) { SourceDataRow(source: $0) }
-
-            Text("Not affiliated with Instagram, YouTube or TikTok.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
         .formStyle(.grouped)
         .frame(width: 420)
