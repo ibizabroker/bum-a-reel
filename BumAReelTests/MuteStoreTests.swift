@@ -3,7 +3,7 @@ import Testing
 @testable import Bum_a_Reel
 
 struct MuteStoreTests {
-    let defaults = UserDefaults(suiteName: "MuteStoreTests-\(UUID())")!
+    let defaults = ScratchDefaults()
 
     @Test func startsUnmuted() {
         #expect(MuteStore(defaults: defaults).isMuted == false)

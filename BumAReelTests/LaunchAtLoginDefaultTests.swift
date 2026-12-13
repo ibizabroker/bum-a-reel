@@ -18,7 +18,7 @@ final class FakeLoginItem: LoginItem {
 }
 
 struct LaunchAtLoginDefaultTests {
-    let defaults = UserDefaults(suiteName: "LaunchAtLoginDefaultTests-\(UUID())")!
+    let defaults = ScratchDefaults()
     let item = FakeLoginItem()
     let installed = URL(filePath: "/Applications/Bum a Reel.app")
 
