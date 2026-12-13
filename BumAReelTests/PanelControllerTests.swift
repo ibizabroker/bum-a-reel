@@ -23,11 +23,7 @@ final class FakeReel: PanelReel {
 }
 
 extension ReelSource {
-    static let second = ReelSource(
-        id: "second", displayName: "Second", iconSystemName: "film", startURL: URL(string: "https://example.com/feed/")!,
-        feedPath: "/feed", loginURL: URL(string: "https://example.com/login")!, userAgent: "", dataStoreID: UUID(),
-        injectedCSS: "", injectedJS: "", allowedHosts: ["example.com"], sessionCookieName: "session"
-    )
+    static let second = ReelSource.fixture(id: "second")
 }
 
 final class HeadlessPanel: NSPanel {

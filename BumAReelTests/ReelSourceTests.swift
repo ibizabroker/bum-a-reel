@@ -15,8 +15,11 @@ struct ReelSourceTests {
 
     @Test(arguments: ReelSource.all)
     func feedScriptsAreBundled(_ source: ReelSource) {
-        #expect(source.injectedCSS.contains("display: none"))
         #expect(source.pageScripts.joined().contains("window.bumAReel"))
+    }
+
+    @Test func instagramHidesItsChrome() {
+        #expect(ReelSource.instagram.injectedCSS.contains("display: none"))
     }
 
     @Test(arguments: [
@@ -64,11 +67,7 @@ struct ReelSourceTests {
 struct StyleScriptTests {
     @Test func injectsCSSVerbatimWhateverItContains() async throws {
         let css = "a::after { content: \"${1 + 1} `tick` \\\\ \\n\" }"
-        let source = ReelSource(
-            id: "t", displayName: "", iconSystemName: "", startURL: URL(string: "https://a.test/")!,
-            feedPath: "/", loginURL: URL(string: "https://a.test/")!, userAgent: "", dataStoreID: UUID(),
-            injectedCSS: css, injectedJS: "", allowedHosts: [], sessionCookieName: ""
-        )
+        let source = ReelSource.fixture(injectedCSS: css)
         let webView = WKWebView()
         let injected = try await webView.evaluateJavaScript(source.styleScript + "; document.querySelector('style').textContent")
         #expect(injected as? String == css)

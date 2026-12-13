@@ -4,12 +4,12 @@ import WebKit
 
 @MainActor
 struct FeedKeysTests {
-    private func pageWithFeedScript(baseURL: URL = ReelSource.instagram.startURL) async throws -> WKWebView {
+    private func pageWithFeedScript(of source: ReelSource, at url: URL? = nil) async throws -> WKWebView {
         let webView = WKWebView()
-        webView.loadHTMLString("<body><video></video><input id='field'></body>", baseURL: baseURL)
+        webView.loadHTMLString("<body><video></video><input id='field'></body>", baseURL: url ?? source.startURL)
         for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!webView.isLoading, "the test page never finished loading")
-        for script in ReelSource.instagram.pageScripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
+        for script in source.pageScripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
         return webView
     }
 
@@ -22,51 +22,58 @@ struct FeedKeysTests {
         return try await webView.evaluateJavaScript(script) as? Bool ?? false
     }
 
-    @Test func mutesFromTheFeed() async throws {
-        let webView = try await pageWithFeedScript()
+    @Test(arguments: ReelSource.all)
+    func mutesFromTheFeed(_ source: ReelSource) async throws {
+        let webView = try await pageWithFeedScript(of: source)
         #expect(try await press("m", on: "document.body", in: webView))
     }
 
-    @Test func leavesTypingInATextFieldAlone() async throws {
-        let webView = try await pageWithFeedScript()
+    @Test(arguments: ReelSource.all)
+    func leavesTypingInATextFieldAlone(_ source: ReelSource) async throws {
+        let webView = try await pageWithFeedScript(of: source)
         #expect(try await press("m", on: "document.getElementById('field')", in: webView) == false)
     }
 
-    @Test func leavesTheKeysAloneOffTheFeed() async throws {
-        let webView = try await pageWithFeedScript(baseURL: ReelSource.instagram.loginURL)
+    @Test(arguments: ReelSource.all)
+    func leavesTheKeysAloneOffTheFeed(_ source: ReelSource) async throws {
+        let webView = try await pageWithFeedScript(of: source, at: source.loginURL)
         #expect(try await press("m", on: "document.body", in: webView) == false)
     }
 
-    private func isPausedAfterPagePlays(spacePresses: Int) async throws -> Bool {
-        let webView = try await pageWithFeedScript()
+    private func isPausedAfterPagePlays(_ source: ReelSource, spacePresses: Int) async throws -> Bool {
+        let webView = try await pageWithFeedScript(of: source)
         let space = "document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));"
         _ = try await webView.evaluateJavaScript(String(repeating: space, count: spacePresses) + "document.querySelector('video').play().catch(() => {}); 0")
         try await Task.sleep(for: .milliseconds(100))
         return try await webView.evaluateJavaScript("document.querySelector('video').paused") as? Bool ?? false
     }
 
-    @Test func keepsAReelPausedWithSpacePausedWhenThePagePlaysIt() async throws {
-        #expect(try await isPausedAfterPagePlays(spacePresses: 2))
+    @Test(arguments: ReelSource.all)
+    func keepsAReelPausedWithSpacePausedWhenThePagePlaysIt(_ source: ReelSource) async throws {
+        #expect(try await isPausedAfterPagePlays(source, spacePresses: 2))
     }
 
-    @Test func letsThePagePlayAReelPlayedAgainWithSpace() async throws {
-        #expect(try await isPausedAfterPagePlays(spacePresses: 3) == false)
+    @Test(arguments: ReelSource.all)
+    func letsThePagePlayAReelPlayedAgainWithSpace(_ source: ReelSource) async throws {
+        #expect(try await isPausedAfterPagePlays(source, spacePresses: 3) == false)
     }
 
-    private func isPausedWhenThePagePlays(after commands: [ReelCommand]) async throws -> Bool {
-        let webView = try await pageWithFeedScript()
+    private func isPausedWhenThePagePlays(_ source: ReelSource, after commands: [ReelCommand]) async throws -> Bool {
+        let webView = try await pageWithFeedScript(of: source)
         let script = commands.map(\.javaScript).joined(separator: ";")
         _ = try await webView.evaluateJavaScript(script + "; document.querySelector('video').play().catch(() => {}); 0")
         try await Task.sleep(for: .milliseconds(100))
         return try await webView.evaluateJavaScript("document.querySelector('video').paused") as? Bool ?? false
     }
 
-    @Test func keepsAPausedFeedPausedWhenThePagePlaysIt() async throws {
-        #expect(try await isPausedWhenThePagePlays(after: [.pause]))
-        #expect(try await isPausedWhenThePagePlays(after: [.pause, .pause]))
+    @Test(arguments: ReelSource.all)
+    func keepsAPausedFeedPausedWhenThePagePlaysIt(_ source: ReelSource) async throws {
+        #expect(try await isPausedWhenThePagePlays(source, after: [.pause]))
+        #expect(try await isPausedWhenThePagePlays(source, after: [.pause, .pause]))
     }
 
-    @Test func letsThePagePlayOnceTheFeedResumes() async throws {
-        #expect(try await isPausedWhenThePagePlays(after: [.pause, .resume]) == false)
+    @Test(arguments: ReelSource.all)
+    func letsThePagePlayOnceTheFeedResumes(_ source: ReelSource) async throws {
+        #expect(try await isPausedWhenThePagePlays(source, after: [.pause, .resume]) == false)
     }
 }
