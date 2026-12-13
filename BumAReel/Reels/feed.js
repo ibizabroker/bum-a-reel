@@ -8,6 +8,10 @@ let wasPlaying = false;
 let suspended = false;
 
 const isOnFeed = () => location.pathname.startsWith(feedPath);
+// Source CSS hides chrome only on the feed. The page changes path in script, so each DOM change checks again.
+const markFeed = () => root.toggleAttribute('data-bum-a-reel-feed', isOnFeed());
+new MutationObserver(markFeed).observe(root, { childList: true, subtree: true });
+markFeed();
 const videos = () => [...document.querySelectorAll('video')];
 const isOnScreen = (element) => {
     const rect = element.getBoundingClientRect();
