@@ -86,3 +86,4 @@ The workflow signs the appcast with the `SPARKLE_ED_PRIVATE_KEY` repository secr
 ## License
 
 [MIT](LICENSE)
+
