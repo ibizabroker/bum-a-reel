@@ -22,3 +22,16 @@ jobs:
           -project BumAReel.xcodeproj
           -scheme BumAReel
           -destination 'platform=macOS'
+
+  cask:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tap this repo
+        run: |
+          brew tap ibizabroker/bum-a-reel "$GITHUB_WORKSPACE"
+          brew trust ibizabroker/bum-a-reel
+      - name: Audit the cask
+        run: brew audit --cask --tap ibizabroker/bum-a-reel
+      - name: Style the cask
+        run: brew style --cask ibizabroker/bum-a-reel/bum-a-reel
