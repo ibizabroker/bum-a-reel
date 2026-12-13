@@ -1,17 +1,18 @@
 # Login
 
-When the selected source is logged out, the header shows a Log in button. It loads that source's login page and enlarges the panel to the Large preset so the page fits. A separate button expands or shrinks the panel by hand.
+When the selected source is logged out, the header shows a Log in control. A source with one way to log in (Instagram) gets a plain button. A source with several (TikTok) gets a menu: "Phone, email or username" and "QR code (TikTok app)". Each loads that login page and enlarges the panel to the Large preset so the page fits. The menu stays on login pages, so the user can switch methods. A separate button expands or shrinks the panel by hand.
 
 ## Sub-features
 
-- `login-button` shows only while the selected source is logged out.
-- `login-page` loads Instagram's login form or TikTok's phone and email form.
+- `login-button` shows only while the selected source is logged out. It is a menu when the source has several logins.
+- `login-page` loads Instagram's login form, or the TikTok page picked from the menu.
+- `login-qr-steps` rewrites TikTok's QR steps to name the TikTok app's scanner, because a phone camera opens a broken page.
 - `login-enlarge` grows the panel to Large for the login and shrinks it back when the login finishes.
 - `login-expand` toggles Large by hand with the expand and shrink button, which hides when the stored size is already Large.
 
 ## How to get to it (user POV)
 
-- Select TikTok (logged out) and click Log in.
+- Select TikTok (logged out), click Log in, and pick a method.
 - Click the diagonal-arrows button in the header.
 
 ## Driving it with verify
@@ -20,8 +21,8 @@ Preconditions:
 
 - The baseline from the [index](./README.md), with TikTok selected and a stored size other than Large.
 
-- **Button shows.** `$V drive ax 8` lists `AXButton "Log in"` while TikTok is shown. On Instagram (logged in) it does not.
-- **Login page.** Run `$V drive press "Log in"`. `$V drive url` turns to `tiktok.com/login/phone-or-email`, and `$V drive status` shows the Large panel size. Take `$V drive shot "$OUT/login-phone.png"` and read it to confirm the phone number form shows.
+- **Menu shows.** `$V drive ax 8` lists `AXMenuButton "Log in"` while TikTok is shown. On Instagram (logged in) it does not. Instagram's single login is an `AXButton`, proven by unit tests while the user stays logged in.
+- **Login pages.** Run `$V drive press "Log in"`, then `$V drive press "QR code (TikTok app)"`. `$V drive url` turns to `tiktok.com/login/qrcode`, and `$V drive status` shows the Large panel size. Take `$V drive shot "$OUT/login-qr.png"` and read it to confirm the QR code and the rewritten steps naming the TikTok app. Then press `Log in` and `Phone, email or username`. The URL turns to `tiktok.com/login/phone-or-email`. Read a shot to confirm the phone number form.
 - **Expand by hand.** Run `$V drive press "Expand for login"`. The panel grows to Large. Run `$V drive press "Shrink"`. It returns to the stored size.
 - **Back to the feed.** Close and reopen the panel, or relaunch, to leave the login page.
 
