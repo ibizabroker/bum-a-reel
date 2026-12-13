@@ -27,6 +27,7 @@ struct FeedResizeTests {
         let window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
         let webView = WKWebView(frame: CGRect(origin: .zero, size: size))
         window.contentView = webView
+        window.orderFrontRegardless()
         webView.loadHTMLString(Self.page, baseURL: ReelSource.instagram.startURL)
         for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!webView.isLoading, "the test page never finished loading")
