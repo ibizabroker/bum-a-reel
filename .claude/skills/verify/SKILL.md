@@ -18,7 +18,7 @@ Run `$V` with no arguments for usage. `$V drive …` compiles `scripts/drive.swi
 The user's real accounts live in this app. Breaking one of these rules costs them more than a failed verification.
 
 - Never log out, clear website data, or delete the persistent `WKWebsiteDataStore(forIdentifier:)` stores. The user is logged in to Instagram. `drive press` refuses "Log out" and "clear data".
-- Never type credentials or log in to any account. Showing the login page or the TikTok QR code is as far as a run goes.
+- Never type credentials or log in to any account. Showing the login page is as far as a run goes.
 - Never click or type into system dialogs (keychain, permissions, Sparkle's install prompt).
 - Never leave a dev build registered as a login item. Builds under `/Build/Products/` skip the first-launch default. Do not turn on "Launch at login" in Settings; `drive press` refuses it.
 - Never run `sfltool dumpbtm`. It hangs.

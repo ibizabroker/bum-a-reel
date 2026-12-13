@@ -20,6 +20,7 @@ struct TikTokSourceTests {
 
     @Test func loginStaysOnTikTokAndReturnsToTheFeed() throws {
         #expect(tiktok.allows(tiktok.loginURL))
+        #expect(tiktok.loginURL.path == "/login/phone-or-email")
         let query = try #require(URLComponents(url: tiktok.loginURL, resolvingAgainstBaseURL: false)?.queryItems)
         let redirect = try #require(query.first { $0.name == "redirect_url" }?.value.flatMap(URL.init(string:)))
         #expect(tiktok.isFeed(redirect))
