@@ -15,7 +15,6 @@
     // Instagram's class names are generated per build, so the chrome is found
     // through its links and dialog roles and hidden at its fixed-position root.
     const markChrome = () => {
-        root.toggleAttribute('data-bum-a-reel-feed', window.bumAReel.isOnFeed());
         const tabBar = outermostFixedAncestor(document.querySelector('a[href="/explore/"]'));
         // The height check stops a markup change from hiding the whole feed.
         if (tabBar && tabBar.getBoundingClientRect().height < innerHeight / 4) mark(tabBar, 'tab-bar');
