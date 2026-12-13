@@ -12,20 +12,27 @@ jobs:
       app: ${{ steps.filter.outputs.app }}
       cask: ${{ steps.filter.outputs.cask }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            app:
-              - 'BumAReel/**'
-              - 'BumAReelTests/**'
-              - 'project.yml'
-              - 'scripts/**'
-              - '.github/workflows/ci.yml'
-            cask:
-              - 'Casks/**'
-              - '.github/workflows/ci.yml'
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        # The compare API lists at most 300 files, so a longer list counts as everything.
+        run: |
+          if [ -n "$PR" ]; then
+            files=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename') || files=ALL
+          elif [[ -z $BEFORE || $BEFORE =~ ^0+$ ]]; then
+            files=ALL
+          else
+            files=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" \
+              --jq 'if (.files | length) < 300 then .files[].filename else "ALL" end') || files=ALL
+          fi
+          echo "$files"
+          match() { grep -qE "^(ALL$|\.github/workflows/ci\.yml$|$1)" <<< "$files" && echo true || echo false; }
+          echo "app=$(match 'BumAReel/|BumAReelTests/|project\.yml$|scripts/')" >> "$GITHUB_OUTPUT"
+          echo "cask=$(match 'Casks/')" >> "$GITHUB_OUTPUT"
 
   build-and-test:
     needs: changes
