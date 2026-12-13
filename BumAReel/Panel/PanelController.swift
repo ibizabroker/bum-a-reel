@@ -23,6 +23,7 @@ final class PanelController {
     let idleUnloader: IdleUnloader
     private let panel: NSPanel
     private let reels: [ReelSource.ID: any PanelReel]
+    private let sources: [ReelSource]
     private let animator: Animator
     private let selectedSourceStore: SelectedSourceStore
     private var phase = PanelPhase.closed
@@ -40,6 +41,7 @@ final class PanelController {
 
     init(reels: [any PanelReel], panel: NSPanel, animator: @escaping Animator = PanelController.spring, sleep: @escaping IdleUnloader.Sleep = { try await Task.sleep(for: $0) }, defaults: UserDefaults = .standard) {
         self.reels = Dictionary(uniqueKeysWithValues: reels.map { ($0.source.id, $0) })
+        sources = reels.map(\.source)
         self.panel = panel
         self.animator = animator
         selectedSourceStore = SelectedSourceStore(defaults: defaults)
@@ -80,6 +82,20 @@ final class PanelController {
         selectedSourceStore.id = source.id
         model.loadedSources.insert(source.id)
         playSelected()
+    }
+
+    /// The header position for the shortcut ⌘1 to ⌘9, or nil for any other key. Bare digits are typed on login pages.
+    static func sourceIndex(characters: String?, modifiers: NSEvent.ModifierFlags) -> Int? {
+        guard modifiers.intersection(.deviceIndependentFlagsMask) == .command,
+              let digit = characters.flatMap(Int.init), (1...9).contains(digit) else { return nil }
+        return digit - 1
+    }
+
+    /// Selects the source a ⌘-digit key names. Returns whether the key was used.
+    func switchSource(characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
+        guard let index = Self.sourceIndex(characters: characters, modifiers: modifiers), sources.indices.contains(index) else { return false }
+        select(sources[index])
+        return true
     }
 
     private func playSelected() {
@@ -168,14 +184,18 @@ final class PanelController {
         let clickOutside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             MainActor.assumeIsolated { self?.dismiss() }
         }
-        let escape = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+        let keys = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             let window = event.window
-            let isPanelEscape = event.keyCode == 53 && MainActor.assumeIsolated { window != nil && window === self?.panel }
-            guard isPanelEscape else { return event }
-            MainActor.assumeIsolated { self?.dismiss() }
-            return nil
+            let isForPanel = MainActor.assumeIsolated { window != nil && window === self?.panel }
+            guard isForPanel else { return event }
+            if event.keyCode == 53 {
+                MainActor.assumeIsolated { self?.dismiss() }
+                return nil
+            }
+            let switched = MainActor.assumeIsolated { self?.switchSource(characters: event.charactersIgnoringModifiers, modifiers: event.modifierFlags) ?? false }
+            return switched ? nil : event
         }
-        monitors = [clickOutside, escape].compactMap { $0 }
+        monitors = [clickOutside, keys].compactMap { $0 }
     }
 
     private func hide() {

@@ -61,7 +61,7 @@ private struct PanelHeader: View {
         let reel = ReelController.shared(for: model.selectedSource)
         HStack {
             HStack(spacing: 4) {
-                ForEach(ReelSource.all) { source in
+                ForEach(Array(ReelSource.all.enumerated()), id: \.element.id) { index, source in
                     Button {
                         controller.select(source)
                     } label: {
@@ -69,7 +69,8 @@ private struct PanelHeader: View {
                             .foregroundStyle(.white.opacity(source == model.selectedSource ? 1 : 0.4))
                             .frame(width: 24, height: 24)
                     }
-                    .help(source.displayName)
+                    .help(index < 9 ? "\(source.displayName) (⌘\(index + 1))" : source.displayName)
+                    .accessibilityLabel(source.displayName)
                 }
             }
             Spacer()
