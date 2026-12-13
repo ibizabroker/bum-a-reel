@@ -1,0 +1,15 @@
+changelog:
+  exclude:
+    authors:
+      - github-actions
+      - github-actions[bot]
+  categories:
+    - title: Features
+      labels:
+        - feat
+    - title: Fixes
+      labels:
+        - fix
+    - title: Other
+      labels:
+        - "*"
