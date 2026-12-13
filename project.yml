@@ -47,7 +47,7 @@ targets:
         CFBundleVersion: $(MARKETING_VERSION)
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.entertainment
-        NSHumanReadableCopyright: Not affiliated with Instagram, YouTube or TikTok.
+        NSHumanReadableCopyright: Not affiliated with Instagram.
         SUFeedURL: $(SPARKLE_FEED_URL)
         SUPublicEDKey: $(SPARKLE_PUBLIC_ED_KEY)
         SUEnableInstallerLauncherService: true
