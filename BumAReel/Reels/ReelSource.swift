@@ -67,7 +67,7 @@ extension ReelSource {
         sessionCookieName: "sessionid"
     )
 
-    static let all: [ReelSource] = [.instagram]
+    static let all: [ReelSource] = [.instagram, .tiktok]
 
     static let feedJS = bundledText("feed", "js")
 
