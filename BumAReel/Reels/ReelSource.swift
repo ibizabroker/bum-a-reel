@@ -1,5 +1,11 @@
 import Foundation
 
+/// One way to log in to a source, offered in the panel header under its title.
+struct LoginOption: Hashable, Sendable {
+    let title: String
+    let url: URL
+}
+
 struct ReelSource: Identifiable, Hashable, Sendable {
     let id: String
     let displayName: String
@@ -7,7 +13,8 @@ struct ReelSource: Identifiable, Hashable, Sendable {
     let startURL: URL
     /// Path prefix of the feed pages, as opposed to login and other pages of the site.
     let feedPath: String
-    let loginURL: URL
+    /// The ways to log in, never empty. The header offers a menu when there are several.
+    let logins: [LoginOption]
     let userAgent: String
     let dataStoreID: UUID
     let injectedCSS: String
@@ -42,7 +49,7 @@ extension ReelSource {
         iconSystemName: "film.stack",
         startURL: URL(string: "https://www.instagram.com/reels/")!,
         feedPath: "/reels",
-        loginURL: URL(string: "https://www.instagram.com/accounts/login/?next=/reels/")!,
+        logins: [LoginOption(title: "Log in", url: URL(string: "https://www.instagram.com/accounts/login/?next=/reels/")!)],
         userAgent: iPhoneSafariUserAgent,
         dataStoreID: UUID(uuidString: "6B0F3C1E-5A4D-4E7B-9C2A-1D8E7F3A4B01")!,
         injectedCSS: bundledText("instagram", "css"),
@@ -57,8 +64,8 @@ extension ReelSource {
         iconSystemName: "play.square.stack",
         startURL: URL(string: "https://www.tiktok.com/foryou")!,
         feedPath: "/foryou",
-        // The QR code page works under the iPhone user agent. TikTok sends the finished login to redirect_url.
-        loginURL: URL(string: "https://www.tiktok.com/login/phone-or-email?redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fforyou")!,
+        // TikTok sends the finished login to redirect_url.
+        logins: [LoginOption(title: "Phone, email or username", url: URL(string: "https://www.tiktok.com/login/phone-or-email?redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fforyou")!)],
         userAgent: iPhoneSafariUserAgent,
         dataStoreID: UUID(uuidString: "0FCCCB8C-AFCF-4BF4-B6B7-BF4C85FEC342")!,
         injectedCSS: bundledText("tiktok", "css"),

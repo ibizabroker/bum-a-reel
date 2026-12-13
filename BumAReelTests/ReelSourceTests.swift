@@ -44,7 +44,7 @@ struct ReelSourceTests {
     @Test(arguments: ReelSource.all)
     func startURLIsOnTheFeed(_ source: ReelSource) {
         #expect(source.isFeed(source.startURL))
-        #expect(!source.isFeed(source.loginURL))
+        #expect(source.logins.allSatisfy { !source.isFeed($0.url) })
     }
 
     @Test func feedIsOnlyTheSourcesOwnFeedPath() {
@@ -54,12 +54,13 @@ struct ReelSourceTests {
     }
 
     @Test(arguments: ReelSource.all)
-    func loginURLStaysInsideTheSource(_ source: ReelSource) {
-        #expect(source.allows(source.loginURL))
+    func offersAtLeastOneLoginInsideTheSource(_ source: ReelSource) {
+        #expect(!source.logins.isEmpty)
+        #expect(source.logins.allSatisfy { source.allows($0.url) })
     }
 
-    @Test func instagramLoginReturnsToTheFeed() {
-        #expect(ReelSource.instagram.loginURL.query() == "next=/reels/")
+    @Test func instagramHasOneLoginThatReturnsToTheFeed() {
+        #expect(ReelSource.instagram.logins.map { $0.url.query() } == ["next=/reels/"])
     }
 }
 
