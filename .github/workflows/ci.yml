@@ -6,7 +6,30 @@ on:
     branches: [main]
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+      cask: ${{ steps.filter.outputs.cask }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            app:
+              - 'BumAReel/**'
+              - 'BumAReelTests/**'
+              - 'project.yml'
+              - 'scripts/**'
+              - '.github/workflows/ci.yml'
+            cask:
+              - 'Casks/**'
+              - '.github/workflows/ci.yml'
+
   build-and-test:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
@@ -24,6 +47,8 @@ jobs:
           -destination 'platform=macOS'
 
   build-and-test-macos-15:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
@@ -41,6 +66,8 @@ jobs:
           -destination 'platform=macOS'
 
   cask:
+    needs: changes
+    if: needs.changes.outputs.cask == 'true'
     runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
