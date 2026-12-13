@@ -14,8 +14,9 @@ const isOnScreen = (element) => {
     return rect.height > 0 && Math.abs(rect.top) < rect.height / 2;
 };
 const currentVideo = () => videos().find(isOnScreen);
+// Found from any reel, because a feed left between two reels has no current one.
 const feedScroller = () => {
-    let node = currentVideo();
+    let node = document.querySelector('video');
     while (node && getComputedStyle(node).overflowY !== 'scroll') node = node.parentElement;
     return node;
 };
@@ -29,10 +30,23 @@ document.addEventListener('play', (event) => {
     if (event.target === held || suspended) event.target.pause();
 }, true);
 
+const nearestReel = (scroller) => Math.round(scroller.scrollTop / scroller.clientHeight);
 const step = (direction) => {
     const scroller = feedScroller();
-    scroller?.scrollBy({ top: direction * scroller.clientHeight, behavior: 'smooth' });
+    if (!scroller) return;
+    scroller.scrollTo({ top: (nearestReel(scroller) + direction) * scroller.clientHeight, behavior: 'smooth' });
 };
+
+// Instagram places reels at pixel offsets and keeps the old scroll offset when the panel
+// resizes, which leaves the feed between two reels. The shown reel is scrolled back into place.
+let shown = { scroller: null, reel: 0 };
+document.addEventListener('scroll', (event) => {
+    if (event.target === feedScroller()) shown = { scroller: event.target, reel: nearestReel(event.target) };
+}, true);
+window.addEventListener('resize', () => {
+    if (shown.scroller?.isConnected) shown.scroller.scrollTop = shown.reel * shown.scroller.clientHeight;
+});
+
 const setMuted = (value) => {
     muted = value;
     for (const video of videos()) video.muted = value;
