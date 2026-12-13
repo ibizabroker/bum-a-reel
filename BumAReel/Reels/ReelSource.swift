@@ -58,7 +58,7 @@ extension ReelSource {
         startURL: URL(string: "https://www.tiktok.com/foryou")!,
         feedPath: "/foryou",
         // The QR code page works under the iPhone user agent. TikTok sends the finished login to redirect_url.
-        loginURL: URL(string: "https://www.tiktok.com/login/qrcode?redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fforyou")!,
+        loginURL: URL(string: "https://www.tiktok.com/login/phone-or-email?redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fforyou")!,
         userAgent: iPhoneSafariUserAgent,
         dataStoreID: UUID(uuidString: "0FCCCB8C-AFCF-4BF4-B6B7-BF4C85FEC342")!,
         injectedCSS: bundledText("tiktok", "css"),
