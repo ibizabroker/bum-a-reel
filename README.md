@@ -2,7 +2,7 @@
 
 A macOS menu bar app that opens Instagram Reels in a black panel growing out of the MacBook notch. YouTube Shorts and TikTok are planned.
 
-Requires macOS 26 or later. Not affiliated with Instagram, YouTube or TikTok.
+Requires macOS 15 or later. Not affiliated with Instagram, YouTube or TikTok.
 
 ## Install
 
