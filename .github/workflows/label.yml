@@ -1,9 +1,10 @@
 name: Label
 
 # Labels a pull request from its Conventional Commits title so release notes can group it.
-# pull_request_target runs this file from main and never checks out the pull request.
+# GitHub blocks pull_request_target on public repositories, so this runs on pull_request.
+# A fork's pull request gets a read-only token, so only same-repository branches are labeled.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened]
 
 permissions:
@@ -11,6 +12,7 @@ permissions:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
