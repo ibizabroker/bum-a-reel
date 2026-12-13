@@ -82,4 +82,40 @@ struct TikTokFeedTests {
         let background = try await webView.evaluateJavaScript("getComputedStyle(document.body).backgroundColor")
         #expect(background as? String != "rgb(0, 0, 0)")
     }
+
+    /// TikTok's video stops on its last frame with `paused` and `ended` both false. Here its clock is under test control.
+    private func videoNearItsEnd(paused: Bool = false) async throws -> WKWebView {
+        let webView = try await feedPage()
+        _ = try await webView.evaluateJavaScript("""
+        const video = document.querySelector('video');
+        window.clock = { time: 0, paused: \(paused) };
+        Object.defineProperty(video, 'duration', { get: () => 10 });
+        Object.defineProperty(video, 'paused', { get: () => clock.paused });
+        Object.defineProperty(video, 'currentTime', { get: () => clock.time, set: (time) => { clock.time = time; } });
+        window.tick = (time) => { clock.time = time; video.dispatchEvent(new Event('timeupdate')); };
+        0
+        """)
+        return webView
+    }
+
+    private func time(after script: String, in webView: WKWebView) async throws -> Double {
+        _ = try await webView.evaluateJavaScript(script + "; 0")
+        try await Task.sleep(for: .milliseconds(800))
+        return try await webView.evaluateJavaScript("clock.time") as? Double ?? -1
+    }
+
+    @Test func restartsAVideoStuckAtItsEnd() async throws {
+        let webView = try await videoNearItsEnd()
+        #expect(try await time(after: "tick(9.7); tick(10)", in: webView) == 0)
+    }
+
+    @Test func letsAVideoStillPlayingNearItsEndRunOn() async throws {
+        let webView = try await videoNearItsEnd()
+        #expect(try await time(after: "tick(9.7); setTimeout(() => { clock.time = 9.9; }, 200)", in: webView) == 9.9)
+    }
+
+    @Test func leavesAPausedVideoOnItsLastFrame() async throws {
+        let webView = try await videoNearItsEnd(paused: true)
+        #expect(try await time(after: "tick(10)", in: webView) == 10)
+    }
 }
