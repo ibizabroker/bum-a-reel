@@ -242,6 +242,20 @@ struct PanelControllerTests {
         #expect(harness.controller.model.size == .medium)
     }
 
+    @Test func eachChosenLoginLoadsItsPageAndSwitchingKeepsTheLoginEnlargement() {
+        let harness = PanelHarness(sources: [.tiktok])
+        openWithMediumSize(harness)
+        let phone = ReelSource.tiktok.logins[0], qrCode = ReelSource.tiktok.logins[1]
+
+        harness.controller.logIn(qrCode)
+        harness.controller.logIn(phone)
+        #expect(harness.reels[0].pages == ["/login/qrcode", "/login/phone-or-email"])
+        #expect(harness.controller.model.size == .large)
+
+        harness.reels[0].onLoginFinished?()
+        #expect(harness.controller.model.size == .medium)
+    }
+
     @Test func staysEnlargedWhenAnotherSourceFinishesItsLogin() {
         let harness = PanelHarness(sources: [.instagram, .second])
         openWithMediumSize(harness)

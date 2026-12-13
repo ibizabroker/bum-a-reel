@@ -75,12 +75,7 @@ private struct PanelHeader: View {
             }
             Spacer()
             if reel.loginState == .loggedOut {
-                Button("Log in") { controller.logIn(model.selectedSource.logins[0]) }
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.black)
-                .padding(.horizontal, 10)
-                .frame(height: 22)
-                .background(.white, in: Capsule())
+                LogInControl(logins: model.selectedSource.logins, logIn: controller.logIn)
             }
             if model.canEnlarge {
                 Button(action: controller.toggleEnlarged) {
@@ -99,6 +94,34 @@ private struct PanelHeader: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
+    }
+}
+
+/// A Log in button for a source with one way to log in, and a menu of the ways for a source with several.
+private struct LogInControl: View {
+    let logins: [LoginOption]
+    let logIn: (LoginOption) -> Void
+
+    var body: some View {
+        Group {
+            if let only = logins.first, logins.count == 1 {
+                Button("Log in") { logIn(only) }
+            } else {
+                Menu("Log in") {
+                    ForEach(logins, id: \.self) { login in
+                        Button(login.title) { logIn(login) }
+                    }
+                }
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
+                .fixedSize()
+            }
+        }
+        .font(.system(size: 12, weight: .semibold))
+        .foregroundStyle(.black)
+        .padding(.horizontal, 10)
+        .frame(height: 22)
+        .background(.white, in: Capsule())
     }
 }
 
