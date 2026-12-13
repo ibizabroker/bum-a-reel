@@ -108,4 +108,5 @@ jobs:
           git commit -am "chore(cask): bump bum-a-reel to $version"
           git push --force origin "$branch"
           gh pr create --base main --head "$branch" --title "chore(cask): bump bum-a-reel to $version" \
+            --label skip-release-notes \
             --body "Sets the cask to the $GITHUB_REF_NAME release DMG."
