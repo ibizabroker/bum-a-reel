@@ -20,6 +20,7 @@
   <a href="https://github.com/ibizabroker/bum-a-reel/releases"><img src="https://img.shields.io/github/v/release/ibizabroker/bum-a-reel?label=release" alt="Latest release"></a>
   <a href="https://github.com/ibizabroker/bum-a-reel/actions/workflows/ci.yml"><img src="https://github.com/ibizabroker/bum-a-reel/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI status"></a>
   <a href="#install"><img src="https://img.shields.io/badge/macOS-15%2B%20Apple%20Silicon-black" alt="macOS 15 and newer, Apple Silicon"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ibizabroker/bum-a-reel" alt="License: MIT"></a>
 </p>
 
 Bum a Reel is a macOS menu bar app that opens Instagram Reels in a black panel growing out of the MacBook notch.
