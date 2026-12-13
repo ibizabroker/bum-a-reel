@@ -1,0 +1,117 @@
+#!/bin/bash
+# Build, launch, inspect, drive and quit Bum a Reel for verification. Run with no arguments for usage.
+set -euo pipefail
+
+ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+DD="$ROOT/build/TestDD"
+APP="$DD/Build/Products/Release/Bum a Reel.app"
+BIN="$APP/Contents/MacOS/Bum a Reel"
+DOMAIN=com.ibizabroker.bumareel
+STATE_KEYS=(panelSize selectedSource muted)
+STATE_FILE="$HOME/Library/Caches/bum-a-reel-verify/state"
+TMP=${TMPDIR:-/tmp}
+OUT="${VERIFY_OUT:-${TMP%/}/bum-a-reel-verify}"
+DRIVE="$ROOT/build/verify/drive"
+
+die() { echo "verify: $*" >&2; exit 1; }
+
+# pid and executable path of every running copy, whichever checkout or install it came from.
+instances() {
+    { pgrep -f "Bum a Reel.app/Contents/MacOS/Bum a Reel" || true; } | while read -r pid; do
+        echo "$pid $(ps -o command= -p "$pid" | sed 's/ -BumAReel.*//')"
+    done
+}
+
+drive() {
+    if [[ ! -x $DRIVE || "$(dirname "$0")/drive.swift" -nt $DRIVE ]]; then
+        mkdir -p "$(dirname "$DRIVE")"
+        swiftc -O "$(dirname "$0")/drive.swift" -o "$DRIVE"
+    fi
+    "$DRIVE" "$@"
+}
+
+xcode() {
+    local log="$ROOT/build/verify/$1.log"
+    mkdir -p "$ROOT/build/verify"
+    (cd "$ROOT" && xcodegen generate --quiet && xcodebuild "$@" -project BumAReel.xcodeproj -scheme BumAReel) >"$log" 2>&1 \
+        || { tail -40 "$log"; die "xcodebuild $1 failed; full log $log"; }
+    grep -E "\*\* (BUILD|TEST) " "$log" | tail -1
+}
+
+save_state() {
+    [[ -f $STATE_FILE ]] && return
+    mkdir -p "$(dirname "$STATE_FILE")"
+    for key in "${STATE_KEYS[@]}"; do
+        printf '%s\t%s\n' "$key" "$(defaults read "$DOMAIN" "$key" 2>/dev/null || echo -)"
+    done >"$STATE_FILE"
+}
+
+restore_state() {
+    [[ -f $STATE_FILE ]] || return 0
+    while IFS=$'\t' read -r key value; do
+        if [[ $value == - ]]; then defaults delete "$DOMAIN" "$key" 2>/dev/null || true
+        elif [[ $key == muted ]]; then defaults write "$DOMAIN" "$key" -bool "$([[ $value == 1 ]] && echo true || echo false)"
+        else defaults write "$DOMAIN" "$key" "$value"; fi
+    done <"$STATE_FILE"
+    rm "$STATE_FILE"
+    echo "restored $(defaults read "$DOMAIN" 2>/dev/null | grep -E "$(IFS='|'; echo "${STATE_KEYS[*]}")" | tr -s ' \n' ' ')"
+}
+
+quit() {
+    local pids
+    pids=$(instances | awk '/\/Build\/Products\// {print $1}')
+    for pid in $pids; do kill "$pid"; done
+    for pid in $pids; do
+        for _ in $(seq 50); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+        kill -9 "$pid" 2>/dev/null || true
+    done
+    [[ -n $pids ]] && echo "quit $pids"
+    [[ ${1:-} == --keep-state ]] || restore_state
+}
+
+launch() {
+    [[ -x $BIN ]] || die "no build at $APP; run \`verify build\` first"
+    local installed
+    installed=$(instances | grep -v /Build/Products/ || true)
+    [[ -z $installed ]] || die "the user's installed copy is running ($installed). It shares the bundle id and hotkey. Quit it only if the user agreed, and reopen it when done."
+    quit --keep-state >/dev/null
+    save_state
+    open -n "$APP" --args -BumAReelOpenOnLaunch YES "$@"
+    drive wait open 20 >/dev/null || die "the panel did not open"
+    drive wait feed 30 >/dev/null || die "the panel opened but no feed web view loaded"
+    drive status
+}
+
+doctor() {
+    local running newest
+    running=$(instances)
+    [[ $(wc -l <<<"$running") -eq 1 && -n $running ]] || die "want exactly one instance, found: ${running:-none}"
+    [[ $running == *"$BIN" ]] || die "the running copy is not this checkout's build: $running"
+    newest=$(cd "$ROOT" && find BumAReel project.yml -type f -newer "$BIN" | head -3)
+    [[ -z $newest ]] || echo "STALE: sources changed after the build ($newest). Run \`verify build\` and relaunch."
+    drive status
+}
+
+usage() {
+    cat <<EOF
+usage: verify <command>
+  build                 xcodegen + Release build into build/TestDD
+  test                  xcodegen + unit tests
+  launch [args]         quit dev copies, snapshot settings, open the app with the panel open, wait for a feed
+  doctor                one instance, from this checkout, not stale, permissions, panel and feed URL
+  quit [--keep-state]   quit dev copies by pid and restore the settings snapshot
+  out                   print (and create) the evidence directory: $OUT
+  drive <subcommand>    status, toggle, focus, key, flick, url, press, menu, status-click, click, windows, ax, shot, wait
+EOF
+}
+
+case "${1:-}" in
+    build) xcode build -configuration Release -derivedDataPath "$DD" -destination 'platform=macOS,arch=arm64' ;;
+    test) xcode test -destination 'platform=macOS' ;;
+    launch) shift; launch "$@" ;;
+    doctor) doctor ;;
+    quit) shift; quit "$@" ;;
+    out) mkdir -p "$OUT" && echo "$OUT" ;;
+    drive) shift; drive "$@" ;;
+    *) usage; exit 1 ;;
+esac
