@@ -1,6 +1,6 @@
 cask "bum-a-reel" do
   version "0.1.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "01afaf52722bf3f5607451234a3b4af9b95aed3ae4b4a7da33e408358792ecab"
 
   url "https://github.com/ibizabroker/bum-a-reel/releases/download/v#{version}/BumAReel-#{version}.dmg"
   name "Bum a Reel"
