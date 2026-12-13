@@ -78,7 +78,7 @@ jobs:
           path: release
       # A draft keeps releases/latest/download/appcast.xml on the previous release until every asset is up.
       - name: Create a draft release
-        run: gh release create "$GITHUB_REF_NAME" release/* --verify-tag --draft --generate-notes --title "Bum a Reel ${GITHUB_REF_NAME#v}"
+        run: gh release create "$GITHUB_REF_NAME" release/* --verify-tag --draft --generate-notes --title "$GITHUB_REF_NAME"
       - name: Publish
         run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
 
