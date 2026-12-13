@@ -12,7 +12,11 @@ struct ReelControllerTests {
         #expect(controller.loginState == state)
     }
 
-    @Test func followsSessionCookieInTheDataStore() async throws {
+    // WebKit before macOS 27 never fires the cookie observer for a cookie set or deleted through the store.
+    // ReelController re-reads the cookie on page load instead, and two other tests cover that fallback.
+    @Test(.enabled(if: ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0)),
+                   "WebKit only fires the cookie observer from macOS 27"))
+    func followsSessionCookieInTheDataStore() async throws {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         let webView = WKWebView(frame: .zero, configuration: configuration)
