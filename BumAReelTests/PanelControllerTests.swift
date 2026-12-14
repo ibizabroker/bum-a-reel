@@ -37,6 +37,7 @@ final class PanelHarness {
     static let external = PanelScreen(frame: CGRect(x: 1512, y: 0, width: 1920, height: 1080), notch: nil)
 
     let reels: [FakeReel]
+    let panel = HeadlessPanel()
     let controller: PanelController
     private var completions: [() -> Void] = []
 
@@ -44,7 +45,7 @@ final class PanelHarness {
         let reels = sources.map(FakeReel.init)
         self.reels = reels
         var record: (@escaping () -> Void) -> Void = { _ in }
-        controller = PanelController(reels: reels, panel: HeadlessPanel(), animator: { _, change, completion in
+        controller = PanelController(reels: reels, panel: panel, animator: { _, change, completion in
             change()
             record(completion)
         }, sleep: { _ in }, defaults: defaults)
@@ -290,5 +291,25 @@ struct PanelControllerTests {
 
         #expect(settingsOpened)
         #expect(harness.unloadIsArmed)
+    }
+
+    @Test func anotherAppWindowTakingKeyClosesThePanel() {
+        let harness = PanelHarness()
+        harness.controller.toggle(on: PanelHarness.laptop)
+        harness.finishAnimation(0)
+
+        NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: NSWindow())
+
+        #expect(harness.reels[0].commands.last == .pause)
+    }
+
+    @Test func thePanelTakingKeyKeepsItOpen() {
+        let harness = PanelHarness()
+        harness.controller.toggle(on: PanelHarness.laptop)
+        harness.finishAnimation(0)
+
+        NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: harness.panel)
+
+        #expect(harness.reels[0].commands.last == .resume)
     }
 }
