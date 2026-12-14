@@ -236,6 +236,40 @@ func statusItem() -> CGPoint {
     return CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
 }
 
+func frame(_ element: AXUIElement) -> CGRect? {
+    var origin = CGPoint.zero, size = CGSize.zero
+    guard let position = attribute(element, kAXPositionAttribute), let extent = attribute(element, kAXSizeAttribute),
+          AXValueGetValue(position as! AXValue, .cgPoint, &origin), AXValueGetValue(extent as! AXValue, .cgSize, &size) else { return nil }
+    return CGRect(origin: origin, size: size)
+}
+
+/// The shown feed's page against the view it scrolls in, and each control that reaches past the view's sides.
+/// Caption text and links are left out: TikTok fades a long caption out at its own edge.
+func edges() -> Bool {
+    let shown = feedURL()
+    var area: AXUIElement?
+    _ = walk(axRoot()) { element, _ in
+        guard string(element, kAXRoleAttribute) == "AXWebArea", (attribute(element, "AXURL") as? URL)?.absoluteString == shown else { return false }
+        area = element
+        return true
+    }
+    guard let area, let page = frame(area), let parent = attribute(area, kAXParentAttribute),
+          let view = frame(parent as! AXUIElement) else { fail("no feed page on screen") }
+    print("page \(Int(page.width))x\(Int(page.height)) in view \(Int(view.width))x\(Int(view.height))")
+    let controls: Set<String> = ["AXButton", "AXCheckBox", "AXPopUpButton", "AXRadioButton", "AXHeading", "AXTextArea", "AXTextField", "AXSlider", "AXMenuItem"]
+    var past = 0
+    _ = walk(area, maxDepth: 60) { element, _ in
+        let role = string(element, kAXRoleAttribute) ?? ""
+        if controls.contains(role), let box = frame(element), box.width > 1, box.maxY > view.minY, box.minY < view.maxY,
+           box.minX < view.minX - 1 || box.maxX > view.maxX + 1 {
+            past += 1
+            print("past the edge: \(role) \"\(labels(element).first ?? "")\" x \(Int(box.minX - view.minX))..\(Int(box.maxX - view.minX))")
+        }
+        return false
+    }
+    return page.width <= view.width + 0.5 && past == 0
+}
+
 func waitFor(_ seconds: Double, _ done: () -> Bool) -> Bool {
     let deadline = Date().addingTimeInterval(seconds)
     while Date() < deadline {
@@ -338,6 +372,8 @@ case "shot":
     task.waitUntilExit()
     guard task.terminationStatus == 0 else { fail("screencapture failed") }
     print(path)
+case "edges":
+    guard edges() else { fail("the page reaches past the panel") }
 case "wait":
     let want = args.first ?? "open"
     let seconds = Double(args.dropFirst().first ?? "") ?? 15
