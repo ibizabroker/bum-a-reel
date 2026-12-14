@@ -49,6 +49,11 @@ html:has(#column-list-container) [class*="--SectionCommentSidebarContainer"] {
     margin-inline: 8px !important;
 }
 
+/* The share sheet is 30rem wide, which puts its close button past the panel's edge. Its row of targets scrolls. */
+html:has(#column-list-container) .TUXModal-overlay > .TUXModal {
+    max-width: 100% !important;
+}
+
 /* TikTok's modals are sized for a desktop window. They fit the panel's width and scroll vertically instead.
    The login modal and older ones sit in a --DivModalContainer, newer ones are TUX modals.
    Not every [role="dialog"]: the cinema mode and video player are dialogs too.
