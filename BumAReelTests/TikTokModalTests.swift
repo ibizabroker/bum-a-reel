@@ -12,8 +12,9 @@ struct TikTokModalTests {
     html, body { margin: 0; height: 100%; }
     .a--DivModalContainer { position: fixed; inset: 0; overflow: auto; }
     .a--DivCenterWrapper { width: 100vw; height: 100%; display: flex; align-items: center; justify-content: center; }
-    .a--DivContentContainer { position: relative; margin: auto; overflow: hidden; display: flex; width: 428px; height: 562px; }
-    .a--DivModalContent { width: 550px; display: flex; flex-direction: column; }
+    .a--DivContentContainer { position: relative; margin: auto; overflow: hidden; display: flex; width: 428px; height: 562px; transition: 300ms; }
+    .a--DivModalContent { width: 550px; display: flex; flex-direction: column; padding-bottom: 64px; }
+    .a--DivContainer { position: absolute; bottom: 0; width: 100%; height: 64px; }
     .a--H2Title { width: 320px; max-width: 320px; margin: 64px auto 16px; }
     .a--DivLoginOptionContainer { padding: 8px 32px 0 40px; }
     .a--DivBoxContainer { width: 300px; min-width: 280px; }
@@ -24,6 +25,7 @@ struct TikTokModalTests {
             <div class="a--DivLoginOptionContainer">
                 <div><div id="qr" data-e2e="channel-item" class="a--DivBoxContainer">Use QR code</div></div>
             </div>
+            <div id="footer" class="a--DivContainer">Don’t have an account? Sign up</div>
         </div>
     </div></div></div>
     """
@@ -53,8 +55,8 @@ struct TikTokModalTests {
     </div>
     """
 
-    private func panel(_ html: String) async throws -> WKWebView {
-        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 288, height: 512))
+    private func panel(_ html: String, size: PanelSize = .small) async throws -> WKWebView {
+        let webView = WKWebView(frame: CGRect(origin: .zero, size: size.videoSize))
         webView.loadHTMLString(html, baseURL: ReelSource.tiktok.startURL)
         for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!webView.isLoading, "the test page never finished loading")
@@ -72,6 +74,14 @@ struct TikTokModalTests {
         let webView = try await panel(Self.loginModal)
         let edge = try await right(id, in: webView)
         #expect(edge <= 288)
+    }
+
+    @Test func keepsTheLoginModalsFooterInsideThePanelAfterItShrinks() async throws {
+        let webView = try await panel(Self.loginModal, size: .medium)
+        webView.frame.size = PanelSize.small.videoSize
+        try await Task.sleep(for: .milliseconds(600))
+        let bottom = try await webView.evaluateJavaScript("document.getElementById('footer').getBoundingClientRect().bottom") as? Double
+        #expect(bottom ?? .infinity <= 512)
     }
 
     @Test func keepsTheInterestPickersCloseButtonInsideThePanel() async throws {
