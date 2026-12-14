@@ -59,10 +59,15 @@ struct TikTokFeedTests {
         #expect(try await webView.evaluateJavaScript("window.clicks") as? [String] == ["next"])
     }
 
-    @Test(arguments: ["rail", "placeholder"])
+    @Test(arguments: ["rail", "placeholder", "prev", "next", "autoscroll", "speed"])
     func hidesTheDesktopChromeTheAppReplaces(_ id: String) async throws {
         let webView = try await feedPage()
         #expect(try await style(id, "display", in: webView) == "none")
+    }
+
+    @Test func keepsTheProgressBar() async throws {
+        let webView = try await feedPage()
+        #expect(try await style("progress", "display", in: webView) != "none")
     }
 
     @Test func letsTheMainColumnShrinkToThePanel() async throws {

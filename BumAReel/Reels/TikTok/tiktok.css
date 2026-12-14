@@ -19,3 +19,19 @@ html:has(#column-list-container) [class*="--AsideOneColumnSidebar"]:not(:empty) 
     inset: 0 !important;
     z-index: 10 !important;
 }
+
+/* J, K, the arrow keys and flicks click TikTok's feed arrows, so they can stay hidden. */
+html:has(#column-list-container) [data-e2e="feed-navigation-prev"],
+html:has(#column-list-container) [data-e2e="feed-navigation-next"],
+html:has(#column-list-container) [data-e2e="cinema-playback-control-autoscroll"],
+html:has(#column-list-container) [data-e2e="cinema-playback-control-speed"] {
+    display: none !important;
+}
+
+html:has(#column-list-container) [data-e2e="anchoring-player-column"] {
+    padding: 0 !important;
+}
+
+html:has(#column-list-container) #column-list-container {
+    border-radius: 0 !important;
+}
