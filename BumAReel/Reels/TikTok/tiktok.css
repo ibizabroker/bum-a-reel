@@ -36,6 +36,19 @@ html:has(#column-list-container) #column-list-container {
     border-radius: 0 !important;
 }
 
+/* The comments card is 288 px wide plus an 8 px gap, which scrolls a Small panel sideways and leaves a strip of
+   video beside it in a larger one. It spans the panel instead, inset like the video. */
+html:has(#column-list-container) [class*="--DivCommentSidebarTransitionWrapper"] {
+    width: auto !important;
+}
+
+html:has(#column-list-container) [class*="--SectionCommentSidebarContainer"] {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-inline: 8px !important;
+}
+
 /* TikTok's modals are sized for a desktop window. They fit the panel's width and scroll vertically instead.
    The login modal and older ones sit in a --DivModalContainer, newer ones are TUX modals.
    Not every [role="dialog"]: the cinema mode and video player are dialogs too.
