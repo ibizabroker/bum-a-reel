@@ -54,6 +54,31 @@ html:has(#column-list-container) .TUXModal-overlay > .TUXModal {
     max-width: 100% !important;
 }
 
+/* A right click on a video opens a menu placed at the pointer, which runs past a small panel's edges.
+   It opens in the middle of the panel instead, and its speed options wrap under their label. */
+html:has(#column-list-container) .TUXPopover-popover:has(> .context-menu) {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+html:has(#column-list-container) .context-menu {
+    max-width: calc(100vw - 8px) !important;
+}
+
+html:has(#column-list-container) .context-menu .TUXMenuItem > span {
+    min-width: 0 !important;
+}
+
+html:has(#column-list-container) .context-menu :has(> [class*="--DivInlineOptions"]) {
+    flex-wrap: wrap !important;
+}
+
+html:has(#column-list-container) .context-menu [class*="--DivInlineOptions"] {
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+}
+
 /* TikTok's modals are sized for a desktop window. They fit the panel's width and scroll vertically instead.
    The login modal and older ones sit in a --DivModalContainer, newer ones are TUX modals.
    Not every [role="dialog"]: the cinema mode and video player are dialogs too.
