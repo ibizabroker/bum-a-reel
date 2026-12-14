@@ -56,6 +56,7 @@ Run `$V doctor` first, and again whenever anything looks off. It fails unless ex
 | `drive wait open` / `closed` / `feed` `[seconds]` | Wait for the panel state or for a feed URL. |
 | `drive shot FILE.png [--display \| --window ID]` | Capture the panel window, the whole display it is on, or any window `drive windows` lists. |
 | `drive ax [depth]` / `drive windows` | List labelled Accessibility elements, or every app window with its on-screen state. |
+| `drive edges` | Check the shown page fits the panel: no wider than it, no control past a side. Fails otherwise. |
 
 How input really reaches the app:
 
