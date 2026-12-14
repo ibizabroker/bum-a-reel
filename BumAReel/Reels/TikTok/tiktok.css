@@ -75,3 +75,40 @@ html:has(#column-list-container) #column-list-container {
 :has(> [data-bum-a-reel="popup-login"]) {
     display: none !important;
 }
+
+/* TikTok's full-page login and signup routes are laid out for a desktop window: a 363 px column, a body as wide as
+   the viewport including its scrollbar and a footer padded 144 px on each side. The login modal has a #loginContainer
+   of its own, so the page is told apart by its body. */
+#loginContainer[class*="--DivBodyContainer"] {
+    width: auto !important;
+}
+
+#loginContainer[class*="--DivBodyContainer"] > [class*="--DivLoginContainer"] {
+    width: auto !important;
+    max-width: 363px;
+    padding-inline: 16px !important;
+}
+
+#loginContainer[class*="--DivBodyContainer"] > [class*="--DivLoginContainer"] * {
+    min-width: 0 !important;
+    max-width: 100%;
+}
+
+/* An open dropdown, such as the birthday's month, is as wide as its longest option. */
+#loginContainer[class*="--DivBodyContainer"] [data-e2e="select-list"] {
+    min-width: max-content !important;
+}
+
+/* In the small panel the help link keeps only its icon. Its label would wrap beside the logo. */
+@media (max-width: 320px) {
+    html:has(#loginContainer[class*="--DivBodyContainer"]) [class*="--SpanHelpText"] {
+        display: none !important;
+    }
+}
+
+html:has(#loginContainer[class*="--DivBodyContainer"]) [class*="--DivBottomContainer"] {
+    height: auto !important;
+    padding: 12px 16px !important;
+    flex-direction: column !important;
+    gap: 4px;
+}
