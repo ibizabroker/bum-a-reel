@@ -6,7 +6,7 @@ When the selected source is logged out, the header shows a Log in control. A sou
 
 - `login-button` shows only while the selected source is logged out. It is a menu when the source has several logins.
 - `login-page` loads Instagram's login form, or the TikTok page picked from the menu.
-- `login-qr-steps` rewrites TikTok's QR steps to name the TikTok app's scanner, because a phone camera opens a broken page.
+- `login-qr-steps` rewrites TikTok's QR steps to name the TikTok app's scanner, because a phone camera opens a broken page. TikTok's desktop QR page says to scan with the device's camera, and the rewrite replaces those two steps.
 - `login-enlarge` grows the panel to Large for the login and shrinks it back when the login finishes.
 - `login-expand` toggles Large by hand with the expand and shrink button, which hides when the stored size is already Large.
 
@@ -28,5 +28,6 @@ Preconditions:
 
 ## Gotchas
 
+- TikTok's login pages are the desktop pages. They fit the Large preset, and both were checked at 416x680 under the desktop user agent. They are narrower than the page needs at Small, so the app enlarges the panel first.
 - Never type into the login form, or log out of Instagram to reach its login page. Prove Instagram's login page only if the user is already logged out there.
 - The expand button's Accessibility title reads "Enter Full Screen". Press it by its help text, `Expand for login` or `Shrink`.
