@@ -1,6 +1,6 @@
 # Sources
 
-The header holds one button per source, Instagram Reels first and TikTok second. Choosing one pauses the shown feed and plays the other, loading it the first time. The app remembers the choice across relaunches.
+The header holds one button per source, Instagram Reels first and TikTok second. Choosing one pauses the shown feed and plays the other, loading it the first time. TikTok loads its desktop site under a desktop Safari user agent, Instagram its mobile site. The app remembers the choice across relaunches.
 
 ## Sub-features
 
