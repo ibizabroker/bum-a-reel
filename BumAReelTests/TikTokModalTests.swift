@@ -95,4 +95,46 @@ struct TikTokModalTests {
             """) as? Double
         #expect(overflow == 0)
     }
+
+    /// TikTok renders every way to log in with the same markup, so the React props it passes are the only difference.
+    private static let logins = """
+    <div id="options">
+        <div><div id="qr" data-e2e="channel-item">Use QR code</div></div>
+        <div><div id="email" data-e2e="channel-item">Use phone or email</div></div>
+        <div><div id="facebook" data-e2e="channel-item">Continue with Facebook</div></div>
+        <div><div id="google" data-e2e="channel-item">Continue with Google</div></div>
+        <div><div id="apple" data-e2e="channel-item">Continue with Apple</div></div>
+    </div>
+    """
+
+    private func hydrate(_ webView: WKWebView) async throws {
+        _ = try await webView.evaluateJavaScript("""
+            for (const [id, platformType] of [['qr', 'qr'], ['email', 'email'], ['facebook', 'facebook'], ['google', 'google'], ['apple', 'apple']]) {
+                document.getElementById(id).__reactFiber$test = { memoizedProps: {}, return: { memoizedProps: {}, return: { memoizedProps: { platformType } } } };
+            }
+            document.body.append(document.createElement('div'));
+            0
+            """)
+        try await Task.sleep(for: .milliseconds(100))
+    }
+
+    private func isShown(_ id: String, in webView: WKWebView) async throws -> Bool {
+        try await webView.evaluateJavaScript("document.getElementById('\(id)').offsetParent !== null") as? Bool ?? false
+    }
+
+    @Test(arguments: ["facebook", "google", "apple"])
+    func hidesLoginsThatNeedAPopup(_ id: String) async throws {
+        let webView = try await panel(Self.logins)
+        try await hydrate(webView)
+        let shown = try await isShown(id, in: webView)
+        #expect(shown == false)
+    }
+
+    @Test(arguments: ["qr", "email"])
+    func keepsTheQRCodeAndPhoneOrEmailLogins(_ id: String) async throws {
+        let webView = try await panel(Self.logins)
+        try await hydrate(webView)
+        let shown = try await isShown(id, in: webView)
+        #expect(shown)
+    }
 }
