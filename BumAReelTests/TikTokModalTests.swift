@@ -28,6 +28,24 @@ struct TikTokModalTests {
     </div></div></div>
     """
 
+    /// The birthday step with its month list open. TikTok gives every option its own scroll area,
+    /// and the list's scrollbar takes its width from them as it does with a mouse attached.
+    private static let birthday = loginModal.replacingOccurrences(of: "<h2 id=\"title\"", with: """
+        <style>#months::-webkit-scrollbar { width: 8px; }</style>
+        <div style="display: flex">
+            <div data-e2e="select-container" style="position: relative; flex: 1">Month
+                <div id="months" data-e2e="select-list" style="position: absolute; top: 50px; left: 0; right: 0; width: 100%; max-height: 320px; overflow: auto">
+                    <div id="september" style="height: 34px; overflow: auto; padding: 0 12px; font-size: 16px">September</div>
+                    <div style="height: 400px"></div>
+                </div>
+            </div>
+            <div data-e2e="select-container" style="flex: 1">Day</div>
+            <div data-e2e="select-container" style="flex: 1">Year</div>
+        </div>
+        <button id="next">Next</button>
+        <h2 id="title"
+    """)
+
     private static let interestPicker = """
     <style>html, body { margin: 0; }</style>
     <div id="picker" role="dialog" data-testid="tux-web-modal" style="position: fixed; inset: 0 32px; margin: auto; max-width: 100vw; width: 468px; height: 400px">
@@ -60,5 +78,21 @@ struct TikTokModalTests {
         let webView = try await panel(Self.interestPicker)
         let edge = try await right("close", in: webView)
         #expect(edge <= 288)
+    }
+
+    @Test func pushesNextBelowTheOpenMonthList() async throws {
+        let webView = try await panel(Self.birthday)
+        let gap = try await webView.evaluateJavaScript("""
+            document.getElementById('next').getBoundingClientRect().top - document.getElementById('months').getBoundingClientRect().bottom
+            """) as? Double
+        #expect(gap ?? -1 >= 0)
+    }
+
+    @Test func showsEachMonthWithoutAScrollbarOfItsOwn() async throws {
+        let webView = try await panel(Self.birthday)
+        let overflow = try await webView.evaluateJavaScript("""
+            const option = document.getElementById('september'); option.scrollWidth - option.clientWidth
+            """) as? Double
+        #expect(overflow == 0)
     }
 }
