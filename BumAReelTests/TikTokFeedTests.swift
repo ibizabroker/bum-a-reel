@@ -8,7 +8,11 @@ import WebKit
 @MainActor
 struct TikTokFeedTests {
     private static let page = """
-    <style>html, body { margin: 0; height: 100%; } video { display: block; height: 100%; }</style>
+    <style>
+    html, body { margin: 0; height: 100%; } video { display: block; height: 100%; }
+    #host { position: absolute; inset: 8px; pointer-events: none; }
+    #actions { position: absolute; inset-inline-end: 20px; inset-block-end: 72px; width: 48px; height: 100px; }
+    </style>
     <body>
     <div id="rail" class="a--DivSideNavContainer"></div>
     <div id="placeholder" class="a--DivSideNavPlaceholderContainer"></div>
@@ -21,6 +25,7 @@ struct TikTokFeedTests {
         <div id="progress" data-e2e="anchoring-progress-bar"></div>
         <aside id="sidebar" class="a--AsideOneColumnSidebar"></aside>
     </main>
+    <div id="host"><div id="actions" class="a--DivVerticalEngagement"><div style="width: 40px; height: 100px"></div></div></div>
     <script>
     window.clicks = [];
     for (const id of ['prev', 'next']) document.getElementById(id).addEventListener('click', () => clicks.push(id));
@@ -63,6 +68,20 @@ struct TikTokFeedTests {
     func hidesTheDesktopChromeTheAppReplaces(_ id: String) async throws {
         let webView = try await feedPage()
         #expect(try await style(id, "display", in: webView) == "none")
+    }
+
+    @Test func putsTheActionColumnsWidestItemTwelvePointsFromThePanelsEdge() async throws {
+        let webView = try await feedPage()
+        let inset = try await webView.evaluateJavaScript("innerWidth - document.getElementById('actions').getBoundingClientRect().right")
+        let width = try await webView.evaluateJavaScript("document.getElementById('actions').getBoundingClientRect().width")
+        #expect(inset as? Double == 12)
+        #expect(width as? Double == 40)
+    }
+
+    @Test func leavesTheActionColumnOnPagesWithoutTheFeedColumn() async throws {
+        let webView = try await feedPage(Self.page.replacingOccurrences(of: "id=\"column-list-container\"", with: ""))
+        let inset = try await webView.evaluateJavaScript("innerWidth - document.getElementById('actions').getBoundingClientRect().right")
+        #expect(inset as? Double == 28)
     }
 
     @Test func keepsTheProgressBar() async throws {

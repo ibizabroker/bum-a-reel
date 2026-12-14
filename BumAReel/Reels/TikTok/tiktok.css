@@ -32,6 +32,15 @@ html:has(#column-list-container) [data-e2e="anchoring-player-column"] {
     padding: 0 !important;
 }
 
+/* TikTok keeps the action column in a 48 px box 20 px inside its chrome, which is already inset 8 px from the panel.
+   Its icons and counts are centred in that box, so short counts float about 30 px in from the panel's edge.
+   The box shrinks to its widest item instead, which then sits 12 px in from the panel whatever the counts say.
+   The chrome clips what leaves it, so the column cannot go closer to the edge than the chrome's 8 px. */
+html:has(#column-list-container) [class*="--DivVerticalEngagement"] {
+    width: auto !important;
+    inset-inline-end: 4px !important;
+}
+
 html:has(#column-list-container) #column-list-container {
     border-radius: 0 !important;
 }
