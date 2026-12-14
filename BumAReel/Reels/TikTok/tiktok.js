@@ -17,6 +17,23 @@
         }, 500);
     }, true);
 
+    // Facebook, Google and Apple log in through a popup window, which cannot hand the login back to the panel.
+    // The buttons share one markup and differ only in the platform React passes them.
+    const popupLogins = new Set(['facebook', 'google', 'apple']);
+    const platformOf = (button) => {
+        let fiber = button[Object.keys(button).find((key) => key.startsWith('__reactFiber'))];
+        for (let depth = 0; fiber && depth < 5; depth++, fiber = fiber.return) {
+            if (fiber.memoizedProps?.platformType) return fiber.memoizedProps.platformType;
+        }
+    };
+    new MutationObserver(() => {
+        // A server-rendered page has no React props until it hydrates, so an unknown button is checked again later.
+        for (const button of document.querySelectorAll('[data-e2e="channel-item"]:not([data-bum-a-reel])')) {
+            const platform = platformOf(button);
+            if (platform) button.dataset.bumAReel = popupLogins.has(platform) ? 'popup-login' : 'login';
+        }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+
     // TikTok says to scan with the phone camera, but only the TikTok app's own scanner can log in.
     if (location.pathname.startsWith('/login/qrcode')) {
         const text = [

@@ -71,3 +71,7 @@ html:has(#column-list-container) #column-list-container {
 [class*="--DivModalContainer"] :has(> [data-e2e="select-container"]) {
     align-items: flex-start !important;
 }
+
+:has(> [data-bum-a-reel="popup-login"]) {
+    display: none !important;
+}
