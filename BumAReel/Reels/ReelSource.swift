@@ -43,6 +43,11 @@ extension ReelSource {
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 "
         + "(KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1"
 
+    // Safari on macOS freezes the OS token at 10_15_7. Only the Version token tracks the release.
+    static let macSafariUserAgent =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
+        + "(KHTML, like Gecko) Version/27.2 Safari/605.1.15"
+
     static let instagram = ReelSource(
         id: "instagram",
         displayName: "Instagram Reels",
@@ -70,7 +75,7 @@ extension ReelSource {
             // Only the TikTok app's own scanner logs in. A phone camera opens a broken TikTok page.
             LoginOption(title: "QR code (TikTok app)", url: URL(string: "https://www.tiktok.com/login/qrcode?redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fforyou")!),
         ],
-        userAgent: iPhoneSafariUserAgent,
+        userAgent: macSafariUserAgent,
         dataStoreID: UUID(uuidString: "0FCCCB8C-AFCF-4BF4-B6B7-BF4C85FEC342")!,
         injectedCSS: bundledText("tiktok", "css"),
         injectedJS: bundledText("tiktok", "js"),

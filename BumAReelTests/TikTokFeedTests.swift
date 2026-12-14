@@ -3,22 +3,27 @@ import Testing
 import WebKit
 @testable import Bum_a_Reel
 
-/// A page shaped like TikTok's mobile feed: a header, a vertical Swiper of slides that share one moving video,
-/// a tab bar and the "open the app" sheet.
+/// A page shaped like TikTok's desktop feed: a side rail, a feed column with its own arrow buttons and player bar,
+/// and a comment sidebar that stays in the page, empty, until comments open.
 @MainActor
 struct TikTokFeedTests {
     private static let page = """
     <style>html, body { margin: 0; height: 100%; } video { display: block; height: 100%; }</style>
     <body>
-    <div id="header"><div data-e2e="view-nav-arrow"></div></div>
-    <div id="column" style="height: 100%; max-height: calc(100% - 49px)"><div data-e2e="video-card">
-        <div class="swiper swiper-vertical"><div data-e2e="video-slide-active"><video></video></div><div></div></div>
-    </div></div>
-    <footer id="tabs"><div data-e2e="home-icon"></div></footer>
-    <div id="sheet" data-e2e="fyp-launch-popup"></div>
+    <div id="rail" class="a--DivSideNavContainer"></div>
+    <div id="placeholder" class="a--DivSideNavPlaceholderContainer"></div>
+    <main id="main" class="a--DivMainContainer" style="position: relative; min-width: 500px">
+        <div id="column-list-container"><video></video></div>
+        <button id="prev" data-e2e="feed-navigation-prev"></button>
+        <button id="next" data-e2e="feed-navigation-next"></button>
+        <div id="autoscroll" data-e2e="cinema-playback-control-autoscroll"></div>
+        <div id="speed" data-e2e="cinema-playback-control-speed"></div>
+        <div id="progress" data-e2e="anchoring-progress-bar"></div>
+        <aside id="sidebar" class="a--AsideOneColumnSidebar"></aside>
+    </main>
     <script>
-    window.moves = [];
-    document.querySelector('.swiper-vertical').swiper = { slideNext: () => moves.push(1), slidePrev: () => moves.push(-1) };
+    window.clicks = [];
+    for (const id of ['prev', 'next']) document.getElementById(id).addEventListener('click', () => clicks.push(id));
     </script>
     </body>
     """
@@ -38,48 +43,25 @@ struct TikTokFeedTests {
         _ = try await webView.evaluateJavaScript(presses.joined() + "0")
     }
 
-    @Test func stepsTheFeedThroughItsSwiper() async throws {
+    private func style(_ id: String, _ property: String, in webView: WKWebView) async throws -> String {
+        try await webView.evaluateJavaScript("getComputedStyle(document.getElementById('\(id)')).\(property)") as? String ?? ""
+    }
+
+    @Test func stepsTheFeedThroughItsOwnArrowButtons() async throws {
         let webView = try await feedPage()
-        try await press(["j", "ArrowDown", "k"], in: webView)
-        #expect(try await webView.evaluateJavaScript("window.moves") as? [Int] == [1, 1, -1])
+        try await press(["j", "ArrowDown", "k", "ArrowUp"], in: webView)
+        #expect(try await webView.evaluateJavaScript("window.clicks") as? [String] == ["next", "next", "prev", "prev"])
     }
 
-    @Test func scrollsAFeedWithoutASwiperTheSharedWay() async throws {
-        let webView = try await feedPage("""
-        <body style="margin: 0"><div id="feed" style="height: 100vh; overflow-y: scroll"><div style="height: 300vh"><video></video></div></div></body>
-        """)
-        // Smooth scrolling barely runs in a web view outside a window on screen.
-        let window = NSWindow(contentRect: webView.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
-        window.contentView = webView
-        window.orderFrontRegardless()
-        defer { window.close() }
-        try await press(["j"], in: webView)
-        var scrollTop = 0.0
-        for _ in 0..<100 where scrollTop == 0 {
-            try await Task.sleep(for: .milliseconds(50))
-            scrollTop = try await webView.evaluateJavaScript("document.getElementById('feed').scrollTop") as? Double ?? 0
-        }
-        #expect(scrollTop > 0)
-    }
-
-    private func shownChrome(in webView: WKWebView) async throws -> [String] {
-        try await webView.evaluateJavaScript("""
-        ['header', 'tabs', 'sheet'].filter((id) => getComputedStyle(document.getElementById(id)).display !== 'none')
-        """) as? [String] ?? []
-    }
-
-    @Test func hidesTheHeaderTabBarAndAppSheetOnTheFeed() async throws {
+    @Test func stepsOnAWheelTurnToo() async throws {
         let webView = try await feedPage()
-        #expect(try await shownChrome(in: webView).isEmpty)
-        let maxHeight = try await webView.evaluateJavaScript("getComputedStyle(document.getElementById('column')).maxHeight")
-        #expect(maxHeight as? String == "none")
+        _ = try await webView.evaluateJavaScript("document.body.dispatchEvent(new WheelEvent('wheel', { deltaY: 60, bubbles: true, cancelable: true })); 0")
+        #expect(try await webView.evaluateJavaScript("window.clicks") as? [String] == ["next"])
     }
 
-    @Test func keepsTheHeaderTabBarAndBackgroundOffTheFeed() async throws {
-        let webView = try await feedPage(at: URL(string: "https://www.tiktok.com/@someone")!)
-        #expect(try await shownChrome(in: webView) == ["header", "tabs"])
-        let background = try await webView.evaluateJavaScript("getComputedStyle(document.body).backgroundColor")
+    @Test func keepsTheBackgroundOffTheFeedPath() async throws {
+        let webView = try await feedPage(at: URL(string: "https://www.tiktok.com/@someone/video/1")!)
+        let background = try await webView.evaluateJavaScript("getComputedStyle(document.documentElement).backgroundColor")
         #expect(background as? String != "rgb(0, 0, 0)")
     }
 

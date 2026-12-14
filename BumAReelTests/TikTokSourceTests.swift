@@ -5,6 +5,12 @@ import Testing
 struct TikTokSourceTests {
     private let tiktok = ReelSource.tiktok
 
+    @Test func asksForTheDesktopSiteAndInstagramForTheMobileOne() {
+        #expect(tiktok.userAgent == ReelSource.macSafariUserAgent)
+        #expect(tiktok.userAgent.contains("Macintosh") && !tiktok.userAgent.contains("Mobile"))
+        #expect(ReelSource.instagram.userAgent == ReelSource.iPhoneSafariUserAgent)
+    }
+
     @Test func dataStoreIDIsStableAndItsOwn() {
         #expect(tiktok.dataStoreID.uuidString == "0FCCCB8C-AFCF-4BF4-B6B7-BF4C85FEC342")
         #expect(tiktok.dataStoreID != ReelSource.instagram.dataStoreID)

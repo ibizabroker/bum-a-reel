@@ -1,10 +1,7 @@
 (() => {
-    // TikTok's mobile feed is a vertical Swiper with no keyboard or wheel control. Its instance hangs off the element.
-    const scrollStep = window.bumAReel.step;
+    // TikTok's desktop feed snaps inside a column that scrolls only through its own next and previous buttons.
     window.bumAReel.step = (direction) => {
-        const swiper = document.querySelector('[data-e2e="video-card"] .swiper-vertical')?.swiper;
-        if (!swiper) return scrollStep(direction);
-        direction > 0 ? swiper.slideNext() : swiper.slidePrev();
+        document.querySelector(`[data-e2e="feed-navigation-${direction > 0 ? 'next' : 'prev'}"]`)?.click();
     };
 
     // A video that reaches its end stops on its last frame without ending, so one stuck there starts over.
