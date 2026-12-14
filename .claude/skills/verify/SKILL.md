@@ -11,7 +11,7 @@ Bum a Reel is a menu bar app. Its surface is a notch panel holding one WKWebView
 V=.claude/skills/verify/scripts/verify   # from the repo root of the checkout under test
 ```
 
-Run `$V` with no arguments for usage. `$V drive …` compiles `scripts/drive.swift` into `build/verify/drive` on first use.
+Run `$V` with no arguments for usage. `$V sizes` measures logged-out TikTok screens at every panel size in a scratch web view; see [TikTok sizes](features/tiktok-sizes.md). `$V drive …` compiles `scripts/drive.swift` into `build/verify/drive` on first use.
 
 ## Safety rules
 

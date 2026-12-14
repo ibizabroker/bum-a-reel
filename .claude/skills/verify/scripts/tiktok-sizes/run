@@ -1,0 +1,50 @@
+#!/bin/zsh
+# Measures every logged-out TikTok screen at Small, Medium and Large, fresh and after each resize order.
+# usage: run <reels dir> <out dir> [cell ...]
+set -u
+HERE=${0:A:h}; REELS=$1; OUT=$2; shift 2
+HARNESS=${HERE:h:h:h:h:h}/build/verify/harness
+if [[ ! -x $HARNESS || $HERE/../harness.swift -nt $HARNESS ]]; then
+    mkdir -p ${HARNESS:h} && swiftc -O $HERE/../harness.swift -o $HARNESS || exit 1
+fi
+mkdir -p $OUT && : > $OUT/matrix.txt
+typeset -A SIZE=(S 288x512 M 360x640 L 432x768)
+# cell: path on tiktok.com, then the steps that reach the screen.
+typeset -A CELLS=(
+    modal           "foryou|"
+    modal-qr        "foryou|await text('Use QR code')"
+    modal-phone     "foryou|await text('Use phone or email')"
+    modal-password  "foryou|await text('Use phone or email'); await text('Use password')"
+    modal-email     "foryou|await text('Use phone or email'); await text('Username or email')"
+    modal-reset     "foryou|await text('Use phone or email'); await text('Username or email'); await text('Forgot password?')"
+    modal-reset-email "foryou|await text('Use phone or email'); await text('Username or email'); await text('Forgot password?'); await text('Email')"
+    signup          "foryou|await e2e('bottom-sign-up')"
+    signup-phone    "foryou|await e2e('bottom-sign-up'); await text('Use phone or email')"
+    signup-email    "foryou|await e2e('bottom-sign-up'); await text('Use phone or email'); await text('Use email')"
+    birthday        "foryou|await text('Skip')"
+    birthday-month  "foryou|await text('Skip'); await openMonth()"
+    feed            "foryou|await hideWall()"
+    comments        "foryou|await hideWall(); await e2e('comment-icon')"
+    share           "foryou|await hideWall(); await e2e('share-icon')"
+    player-menu     "foryou|await hideWall(); await playerMenu()"
+    video-menu      "foryou|await hideWall(); await videoMenu()"
+    login           "login|"
+    login-qr        "login/qrcode|"
+    login-phone     "login/phone-or-email|"
+    signup-page     "signup|"
+)
+cells=(${@:-${(ok)CELLS}})
+fails=0
+for cell in $cells; do
+    [[ -n ${CELLS[$cell]:-} ]] || { echo "unknown cell $cell; known: ${(ok)CELLS}"; exit 2; }
+    { cat $HERE/steps.js; echo "${CELLS[$cell]#*|}"; } > $OUT/$cell.steps.js
+    url=https://www.tiktok.com/${CELLS[$cell]%%|*}
+    # Fresh at each size, then one load that walks every resize order: S>M, M>L, L>S, S>L, L>M, M>S.
+    for chain in "S" "M" "L" "S M L S L M S"; do
+        sizes=(); for s in ${=chain}; do sizes+=(${SIZE[$s]}); done
+        lines=$($HARNESS $REELS $url $OUT/$cell.steps.js $HERE/measure.js $OUT/$cell $sizes | sed "s/^/$cell /")
+        print -r -- "$lines" | tee -a $OUT/matrix.txt | cut -c1-220
+        [[ $lines == *pass* && $lines != *FAIL* && $lines != *error* ]] || ((fails++))
+    done
+done
+echo "$fails runs with a failing cell; shots in $OUT"

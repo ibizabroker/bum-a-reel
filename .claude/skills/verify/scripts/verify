@@ -101,6 +101,7 @@ usage: verify <command>
   doctor                one instance, from this checkout, not stale, permissions, panel and feed URL
   quit [--keep-state]   quit dev copies by pid and restore the settings snapshot
   out                   print (and create) the evidence directory: $OUT
+  sizes [cell ...]      measure logged-out TikTok screens at every panel size and resize order, in a scratch web view
   drive <subcommand>    status, toggle, focus, key, flick, url, press, menu, status-click, click, windows, ax, edges, shot, wait
 EOF
 }
@@ -112,6 +113,7 @@ case "${1:-}" in
     doctor) doctor ;;
     quit) shift; quit "$@" ;;
     out) mkdir -p "$OUT" && echo "$OUT" ;;
+    sizes) shift; "$(dirname "$0")/tiktok-sizes/run" "$ROOT/BumAReel/Reels" "$OUT/sizes" "$@" ;;
     drive) shift; drive "$@" ;;
     *) usage; exit 1 ;;
 esac
