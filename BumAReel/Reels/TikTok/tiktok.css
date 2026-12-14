@@ -38,10 +38,13 @@ html:has(#column-list-container) #column-list-container {
 
 /* TikTok's modals are sized for a desktop window. They fit the panel's width and scroll vertically instead.
    The login modal and older ones sit in a --DivModalContainer, newer ones are TUX modals.
-   Not every [role="dialog"]: the cinema mode and video player are dialogs too. */
+   Not every [role="dialog"]: the cinema mode and video player are dialogs too.
+   TikTok animates every change to the login modal's box. When a panel resize animates its size, the footer stays where
+   the old size put it, and scrollbars shown during the animation stay because the box exactly fills the panel. */
 [class*="--DivModalContainer"] [class*="--DivContentContainer"] {
     max-width: 100% !important;
     max-height: 100vh !important;
+    transition-property: transform, opacity !important;
 }
 
 /* A TUX modal keeps 32 px from each side through its insets but is still allowed the full width. */
