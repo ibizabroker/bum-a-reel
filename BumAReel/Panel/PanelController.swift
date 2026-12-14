@@ -29,6 +29,7 @@ final class PanelController {
     private var phase = PanelPhase.closed
     private var transition = 0
     private var monitors: [Any] = []
+    private var keyObserver: (any NSObjectProtocol)?
     private var screen: PanelScreen?
     /// Shows the Settings window, which the status item owns.
     var onOpenSettings: () -> Void = {}
@@ -196,11 +197,21 @@ final class PanelController {
             return switched ? nil : event
         }
         monitors = [clickOutside, keys].compactMap { $0 }
+        // A click in Settings or another of the app's windows passes the global monitor but takes the keys.
+        keyObserver = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: nil) { [weak self] note in
+            let window = note.object as? NSWindow
+            MainActor.assumeIsolated {
+                guard let self, window !== self.panel else { return }
+                self.dismiss()
+            }
+        }
     }
 
     private func hide() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
+        keyObserver.map(NotificationCenter.default.removeObserver)
+        keyObserver = nil
         panel.orderOut(nil)
     }
 }
