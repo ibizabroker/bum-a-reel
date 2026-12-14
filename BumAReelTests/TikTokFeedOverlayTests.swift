@@ -4,7 +4,7 @@ import WebKit
 @testable import Bum_a_Reel
 
 /// Pages shaped like what opens over TikTok's desktop feed, each sized for a desktop window:
-/// the comment sidebar and the share sheet.
+/// the comment sidebar, the share sheet and the menu a right click on a video opens.
 @MainActor
 struct TikTokFeedOverlayTests {
     private static let feed = """
@@ -31,6 +31,21 @@ struct TikTokFeedOverlayTests {
         <div class="TUXModal" role="dialog" style="max-width: unset; width: 30rem; position: relative">
             <div style="display: flex"><h2 style="flex: 1">Share to</h2><button id="close" style="width: 44px">×</button></div>
             <div style="overflow-x: auto"><div style="display: flex; width: 1168px">Repost Send Copy WhatsApp Embed</div></div>
+        </div>
+    </div>
+    """
+
+    /// The menu is placed where the click was, as TikTok places it: above the pointer when it is too tall to fit below.
+    private static let videoMenu = feed + """
+    </main>
+    <div id="menu" class="TUXPopover-popover" style="position: fixed; left: 0; top: 0; transform: translate(0px, -145px)">
+        <div class="TUXPopover-content context-menu" style="padding: 4px">
+            <div class="TUXMenuItem" style="display: flex; padding: 10px 16px">
+                <span style="flex: 1 1 0%"><div style="display: flex">Speed
+                    <div class="a--DivInlineOptions" style="flex: 0 0 auto; width: 230px; margin-left: 12px">0.75 1.0 1.25 1.5 2.0</div>
+                </div></span>
+            </div>
+            <div class="TUXMenuItem" style="height: 400px">Captions</div>
         </div>
     </div>
     """
@@ -71,5 +86,11 @@ struct TikTokFeedOverlayTests {
     @Test func keepsTheShareSheetsCloseButtonInsideThePanel() async throws {
         let webView = try await panel(Self.shareSheet)
         #expect(try await box("#close", in: webView).maxX <= 288)
+    }
+
+    @Test func showsAllOfTheVideoMenuInsideThePanel() async throws {
+        let webView = try await panel(Self.videoMenu)
+        let menu = try await box("#menu", in: webView)
+        #expect(CGRect(x: 0, y: 0, width: 288, height: 512).contains(menu))
     }
 }
