@@ -249,9 +249,8 @@ func frame(_ element: AXUIElement) -> CGRect? {
     return CGRect(origin: origin, size: size)
 }
 
-/// The shown feed's page against the view it scrolls in, and each control that reaches past the view's sides.
-/// Caption text and links are left out: TikTok fades a long caption out at its own edge.
-func edges() -> Bool {
+/// The shown feed's web area, its frame and the frame of the view it scrolls in.
+func shownPage() -> (area: AXUIElement, page: CGRect, view: CGRect) {
     let shown = feedURL()
     var area: AXUIElement?
     _ = walk(axRoot()) { element, _ in
@@ -261,6 +260,28 @@ func edges() -> Bool {
     }
     guard let area, let page = frame(area), let parent = attribute(area, kAXParentAttribute),
           let view = frame(parent as! AXUIElement) else { fail("no feed page on screen") }
+    return (area, page, view)
+}
+
+/// How far each action control (like, comment, favorites, share) sits from the view's right edge.
+/// A control's box hugs its icon and count, and the column is as wide as its widest control, so the smallest inset is the column's.
+func actionInsets() -> [(label: String, inset: Double)] {
+    let (area, _, view) = shownPage()
+    var insets: [(String, Double)] = []
+    _ = walk(area, maxDepth: 60) { element, _ in
+        if let label = labels(element).first(where: { ["Like video", "Read or add comments", "Add to Favorites", "Share video"].contains(where: $0.hasPrefix) }),
+           ["AXButton", "AXCheckBox"].contains(string(element, kAXRoleAttribute) ?? ""), let box = frame(element), box.width > 1 {
+            insets.append((label, Double(view.maxX - box.maxX)))
+        }
+        return false
+    }
+    return insets
+}
+
+/// The shown feed's page against the view it scrolls in, and each control that reaches past the view's sides.
+/// Caption text and links are left out: TikTok fades a long caption out at its own edge.
+func edges() -> Bool {
+    let (area, page, view) = shownPage()
     print("page \(Int(page.width))x\(Int(page.height)) in view \(Int(view.width))x\(Int(view.height))")
     let controls: Set<String> = ["AXButton", "AXCheckBox", "AXPopUpButton", "AXRadioButton", "AXHeading", "AXTextArea", "AXTextField", "AXSlider", "AXMenuItem"]
     var past = 0
@@ -303,7 +324,7 @@ func status() {
 }
 
 var args = Array(CommandLine.arguments.dropFirst())
-guard !args.isEmpty else { fail("usage: drive status|toggle|focus|key|flick|url|press|menu|status-click|click|windows|ax|shot|wait") }
+guard !args.isEmpty else { fail("usage: drive status|toggle|focus|key|flick|url|press|menu|status-click|click|windows|ax|edges|inset|shot|wait") }
 let command = args.removeFirst()
 switch command {
 case "status":
@@ -378,6 +399,14 @@ case "shot":
     task.waitUntilExit()
     guard task.terminationStatus == 0 else { fail("screencapture failed") }
     print(path)
+case "inset":
+    let (low, high) = (Double(args.first ?? "") ?? 8, Double(args.dropFirst().first ?? "") ?? 14)
+    let insets = actionInsets()
+    guard !insets.isEmpty else { fail("no action controls on the shown page") }
+    for item in insets { print(String(format: "%5.1f  %@", item.inset, item.label)) }
+    let edge = insets.map(\.inset).min()!
+    print(String(format: "column edge %.1f pt from the right edge", edge))
+    guard edge >= low && edge <= high else { fail("the action column is \(edge) pt from the right edge, not within \(Int(low))...\(Int(high))") }
 case "edges":
     guard edges() else { fail("the page reaches past the panel") }
 case "wait":

@@ -54,6 +54,7 @@ Run `$V doctor` first, and again whenever anything looks off. It fails unless ex
 | `drive url` | Print the shown feed's URL (the web area's `AXURL`). |
 | `drive url --changed-from "$U" [--timeout 8]` | Wait until the URL differs from `$U`, then print it. Fails on timeout. |
 | `drive wait open` / `closed` / `feed` `[seconds]` | Wait for the panel state or for a feed URL. |
+| `drive inset [min max]` | Check the action column's edge sits `min` to `max` pt (default 8 to 14) from the panel's right edge. Fails otherwise. |
 | `drive shot FILE.png [--display \| --window ID]` | Capture the panel window, the whole display it is on, or any window `drive windows` lists. |
 | `drive ax [depth]` / `drive windows` | List labelled Accessibility elements, or every app window with its on-screen state. |
 | `drive edges` | Check the shown page fits the panel: no wider than it, no control past a side. Fails otherwise. |
