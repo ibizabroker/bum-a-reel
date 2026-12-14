@@ -157,6 +157,12 @@ func key(_ spec: String) {
         event?.flags = flags
         post(event)
     }
+    // The system keeps a posted key's modifiers held, which would turn the next posted click into a ⌃-click.
+    guard !flags.isEmpty else { return }
+    let release = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: false)
+    release?.type = .flagsChanged
+    release?.flags = []
+    post(release)
 }
 
 /// A trackpad flick: a phased scroll, then a momentum tail. Plain wheel events skip the page's gesture handling.
