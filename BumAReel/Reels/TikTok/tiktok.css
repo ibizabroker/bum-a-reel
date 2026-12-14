@@ -35,3 +35,28 @@ html:has(#column-list-container) [data-e2e="anchoring-player-column"] {
 html:has(#column-list-container) #column-list-container {
     border-radius: 0 !important;
 }
+
+/* TikTok's modals are sized for a desktop window. They fit the panel's width and scroll vertically instead.
+   The login modal and older ones sit in a --DivModalContainer, newer ones are TUX modals.
+   Not every [role="dialog"]: the cinema mode and video player are dialogs too. */
+[class*="--DivModalContainer"] [class*="--DivContentContainer"] {
+    max-width: 100% !important;
+    max-height: 100vh !important;
+}
+
+/* A TUX modal keeps 32 px from each side through its insets but is still allowed the full width. */
+[data-testid="tux-web-modal"] {
+    inset-inline: 0 !important;
+    margin-inline: auto !important;
+    max-width: 100% !important;
+}
+
+:is([class*="--DivModalContainer"] [class*="--DivContentContainer"], [data-testid="tux-web-modal"]) * {
+    min-width: 0 !important;
+    max-width: 100%;
+}
+
+/* The login modal's titles set a fixed max-width of their own. */
+:is([class*="--DivModalContainer"] [class*="--DivContentContainer"], [data-testid="tux-web-modal"]) h2 {
+    max-width: 100% !important;
+}
