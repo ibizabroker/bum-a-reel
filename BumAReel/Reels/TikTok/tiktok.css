@@ -60,3 +60,14 @@ html:has(#column-list-container) #column-list-container {
 :is([class*="--DivModalContainer"] [class*="--DivContentContainer"], [data-testid="tux-web-modal"]) h2 {
     max-width: 100% !important;
 }
+
+/* An open dropdown, such as the birthday's month, pushes the rest of the modal down instead of covering it,
+   and is as wide as its longest option, which would otherwise scroll sideways under the list's scrollbar. */
+[class*="--DivModalContainer"] [data-e2e="select-list"] {
+    position: static !important;
+    min-width: max-content !important;
+}
+
+[class*="--DivModalContainer"] :has(> [data-e2e="select-container"]) {
+    align-items: flex-start !important;
+}
