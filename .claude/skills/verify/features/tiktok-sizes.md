@@ -4,7 +4,7 @@ Every TikTok screen fits the panel at Small (288x512), Medium (360x640) and Larg
 
 ## Sub-features
 
-- `sizes-feed` covers the video, caption, Follow pill, action column and player bar, with the keys and flicks still moving the feed.
+- `sizes-feed` covers the video, caption, Follow pill, action column (its edge sits 12 pt from the panel's right edge) and player bar, with the keys and flicks still moving the feed.
 - `sizes-overlays` covers what opens over the feed: comments with replies, the share sheet, the player's ... menu and the menu a right click on a video opens.
 - `sizes-login-modal` covers the logged-out login modal and each of its steps, the birthday step with its month list open, and the interest picker.
 - `sizes-login-pages` covers the full-page logins the header's Log in menu opens, `/login/qrcode` and `/login/phone-or-email`, with their headers and footers.
