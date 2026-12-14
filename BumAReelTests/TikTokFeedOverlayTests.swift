@@ -3,7 +3,8 @@ import Testing
 import WebKit
 @testable import Bum_a_Reel
 
-/// The comment sidebar that opens over TikTok's desktop feed, sized for a desktop window.
+/// Pages shaped like what opens over TikTok's desktop feed, each sized for a desktop window:
+/// the comment sidebar and the share sheet.
 @MainActor
 struct TikTokFeedOverlayTests {
     private static let feed = """
@@ -21,6 +22,17 @@ struct TikTokFeedOverlayTests {
     <aside class="a--AsideOneColumnSidebar"><div class="a--DivCommentSidebarTransitionWrapper">
         <section id="comments" class="a--SectionCommentSidebarContainer">Comments</section>
     </div></aside></main>
+    """
+
+    /// A row of share targets scrolls sideways inside the sheet, and its full width keeps the sheet from shrinking.
+    private static let shareSheet = feed + """
+    </main>
+    <div class="TUXModal-overlay" style="position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px">
+        <div class="TUXModal" role="dialog" style="max-width: unset; width: 30rem; position: relative">
+            <div style="display: flex"><h2 style="flex: 1">Share to</h2><button id="close" style="width: 44px">×</button></div>
+            <div style="overflow-x: auto"><div style="display: flex; width: 1168px">Repost Send Copy WhatsApp Embed</div></div>
+        </div>
+    </div>
     """
 
     private func panel(_ html: String, width: Double = 288, height: Double = 512) async throws -> WKWebView {
@@ -54,5 +66,10 @@ struct TikTokFeedOverlayTests {
     @Test func spreadsTheOpenCommentsAcrossALargePanel() async throws {
         let webView = try await panel(Self.comments, width: 432, height: 768)
         #expect(try await box("#comments", in: webView).width == 416)
+    }
+
+    @Test func keepsTheShareSheetsCloseButtonInsideThePanel() async throws {
+        let webView = try await panel(Self.shareSheet)
+        #expect(try await box("#close", in: webView).maxX <= 288)
     }
 }
