@@ -59,6 +59,30 @@ struct TikTokFeedTests {
         #expect(try await webView.evaluateJavaScript("window.clicks") as? [String] == ["next"])
     }
 
+    @Test(arguments: ["rail", "placeholder"])
+    func hidesTheDesktopChromeTheAppReplaces(_ id: String) async throws {
+        let webView = try await feedPage()
+        #expect(try await style(id, "display", in: webView) == "none")
+    }
+
+    @Test func letsTheMainColumnShrinkToThePanel() async throws {
+        let webView = try await feedPage()
+        #expect(try await style("main", "minWidth", in: webView) == "0px")
+    }
+
+    @Test func overlaysOnlyAnOpenCommentSidebar() async throws {
+        let webView = try await feedPage()
+        #expect(try await style("sidebar", "position", in: webView) == "static")
+        _ = try await webView.evaluateJavaScript("document.getElementById('sidebar').textContent = 'Comments'; 0")
+        #expect(try await style("sidebar", "position", in: webView) == "absolute")
+    }
+
+    @Test func keepsTheChromeOnPagesWithoutTheFeedColumn() async throws {
+        let webView = try await feedPage(Self.page.replacingOccurrences(of: "id=\"column-list-container\"", with: ""))
+        #expect(try await style("rail", "display", in: webView) != "none")
+        #expect(try await style("next", "display", in: webView) != "none")
+    }
+
     @Test func keepsTheBackgroundOffTheFeedPath() async throws {
         let webView = try await feedPage(at: URL(string: "https://www.tiktok.com/@someone/video/1")!)
         let background = try await webView.evaluateJavaScript("getComputedStyle(document.documentElement).backgroundColor")

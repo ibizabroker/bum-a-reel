@@ -3,13 +3,19 @@ html[data-bum-a-reel-feed] body {
     background: #000 !important;
 }
 
-html[data-bum-a-reel-feed] div:has(> [data-e2e="view-nav-arrow"]),
-html[data-bum-a-reel-feed] footer:has([data-e2e="home-icon"]),
-[data-e2e="fyp-launch-popup"] {
+/* Keyed on the feed's own element, not on the path, which becomes /@author/video/<id> while comments are open. */
+html:has(#column-list-container) [class*="--DivSideNavContainer"],
+html:has(#column-list-container) [class*="--DivSideNavPlaceholderContainer"] {
     display: none !important;
 }
 
-/* The feed column leaves room for the hidden tab bar. */
-html[data-bum-a-reel-feed] div:has(> [data-e2e="video-card"]) {
-    max-height: none !important;
+html:has(#column-list-container) [class*="--DivMainContainer"] {
+    min-width: 0 !important;
+}
+
+/* The comment sidebar overlays the feed so the feed column keeps its size and its place. */
+html:has(#column-list-container) [class*="--AsideOneColumnSidebar"]:not(:empty) {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 10 !important;
 }
