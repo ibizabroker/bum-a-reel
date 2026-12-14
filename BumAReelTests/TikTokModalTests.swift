@@ -147,4 +147,20 @@ struct TikTokModalTests {
         let shown = try await isShown(id, in: webView)
         #expect(shown)
     }
+
+    private static let loginModalQRStep = """
+    <div id="instruction">Scan the code with your phone camera</div>
+    <div><div data-e2e="qr-code"><canvas></canvas></div></div>
+    """
+
+    @Test func tellsUsersToScanTheModalsQRCodeWithTheTikTokApp() async throws {
+        let webView = try await panel(Self.loginModalQRStep)
+        _ = try await webView.evaluateJavaScript("document.body.append(document.createElement('div')); 0")
+        try await Task.sleep(for: .milliseconds(100))
+        let text = try await webView.evaluateJavaScript("document.getElementById('instruction').innerText.trim()") as? String
+        #expect(text == """
+            1. Open the TikTok app, tap Search, then the scan icon at the top right
+            2. Scan this code and confirm. The phone camera app does not work.
+            """)
+    }
 }
