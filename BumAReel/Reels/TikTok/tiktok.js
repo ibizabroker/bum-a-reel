@@ -35,15 +35,18 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
 
     // TikTok says to scan with the phone camera, but only the TikTok app's own scanner can log in.
-    if (location.pathname.startsWith('/login/qrcode')) {
-        const text = [
-            '1. Open the TikTok app, tap Search, then the scan icon at the top right',
-            '2. Scan this code and confirm. The phone camera app does not work.',
-        ];
-        new MutationObserver(() => {
-            const steps = document.querySelector('[data-e2e="qr-body"]')?.children;
-            if (steps?.length !== text.length) return;
-            text.forEach((line, i) => { if (steps[i].textContent !== line) steps[i].textContent = line; });
-        }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-    }
+    const qrSteps = [
+        '1. Open the TikTok app, tap Search, then the scan icon at the top right',
+        '2. Scan this code and confirm. The phone camera app does not work.',
+    ];
+    new MutationObserver(() => {
+        const steps = document.querySelector('[data-e2e="qr-body"]')?.children;
+        if (steps?.length === qrSteps.length) {
+            qrSteps.forEach((line, i) => { if (steps[i].textContent !== line) steps[i].textContent = line; });
+        }
+        const loginModalInstruction = document.querySelector('[data-e2e="qr-code"]')?.parentElement.previousElementSibling;
+        if (loginModalInstruction && loginModalInstruction.textContent !== qrSteps.join('')) {
+            loginModalInstruction.replaceChildren(...qrSteps.map((line) => Object.assign(document.createElement('div'), { textContent: line })));
+        }
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();
