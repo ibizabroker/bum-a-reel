@@ -1,7 +1,9 @@
-/* The logo and search lead off the feed. The ... menu stays for captions, speed and Report. */
-html[data-bum-a-reel-feed] yt-top-bar-view-model ytm-home-logo,
+/* The logo and search lead off the feed. The ... menu stays for captions, speed and Report.
+   YouTube serves either top bar, yt-top-bar-view-model or the older ytm-mobile-topbar-renderer. */
+html[data-bum-a-reel-feed] ytm-home-logo,
 html[data-bum-a-reel-feed] .ytTopBarViewModelSearchboxWrapper,
 html[data-bum-a-reel-feed] .ytTopBarViewModelSearchButton,
+html[data-bum-a-reel-feed] .topbar-button-search-button,
 html[data-bum-a-reel-feed] yt-shorts-suggested-action-view-model,
 yt-list-item-view-model:has(a[href*="mweb_to_native"]) {
     display: none !important;
