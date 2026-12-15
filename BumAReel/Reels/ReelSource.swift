@@ -83,7 +83,29 @@ extension ReelSource {
         sessionCookieName: "sessionid"
     )
 
-    static let all: [ReelSource] = [.instagram, .tiktok]
+    static let youtube = ReelSource(
+        id: "youtube",
+        displayName: "YouTube Shorts",
+        iconSystemName: "play.rectangle.on.rectangle",
+        startURL: URL(string: "https://m.youtube.com/shorts")!,
+        feedPath: "/shorts",
+        logins: [LoginOption(title: "Log in with Google", url: URL(string: googleLogin)!)],
+        userAgent: iPhoneSafariUserAgent,
+        dataStoreID: UUID(uuidString: "593808AD-61F7-47A5-8D7B-7542E633C7AF")!,
+        injectedCSS: bundledText("youtube", "css"),
+        injectedJS: bundledText("youtube", "js"),
+        allowedHosts: ["youtube.com", "google.com"],
+        // Google sets SAPISID and __Secure-3PSID on google.com during the password step, before YouTube's own
+        // sign-in hop. Only LOGIN_INFO, set on youtube.com at the end of the hop, marks a finished login.
+        sessionCookieName: "LOGIN_INFO"
+    )
+
+    private static let googleLogin =
+        "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue="
+        + "https%3A%2F%2Fm.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Dm%26next%3D"
+        + "https%253A%252F%252Fm.youtube.com%252Fshorts"
+
+    static let all: [ReelSource] = [.instagram, .tiktok, .youtube]
 
     static let feedJS = bundledText("feed", "js")
 
