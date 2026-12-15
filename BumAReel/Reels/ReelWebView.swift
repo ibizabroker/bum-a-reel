@@ -82,6 +82,8 @@ struct ReelWebView: NSViewRepresentable {
 }
 
 final class FeedWebView: WKWebView {
+    var isShown = true
+
     // Instagram pauses the current reel whenever the document loses focus.
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
