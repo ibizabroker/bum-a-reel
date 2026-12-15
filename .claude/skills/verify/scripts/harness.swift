@@ -1,17 +1,27 @@
-// A logged-out stand-in for the panel's TikTok web view: a non-persistent store, the app's user agent, CSS and scripts.
-// usage: harness <reels dir> <url> <steps.js> <measure.js> <shot prefix> <WxH> [WxH ...]
+// A logged-out stand-in for a source's panel web view: a non-persistent store, the source's user agent, CSS and scripts.
+// usage: harness --feed-js F --feed-path P --css C --js J --ua UA <url> <steps.js> <measure.js> <shot prefix> <WxH> [WxH ...]
 // Loads the url at the first size, runs the steps, then for each size resizes, measures, prints a line and saves a shot.
 import AppKit
 import WebKit
 
-let args = CommandLine.arguments
-guard args.count >= 7 else { print("usage: harness <reels dir> <url> <steps.js> <measure.js> <shot prefix> <WxH> [WxH ...]"); exit(2) }
-let reels = URL(fileURLWithPath: args[1])
-let read = { (url: URL) in (try? String(contentsOf: url, encoding: .utf8)) ?? "" }
-let steps = read(URL(fileURLWithPath: args[3]))
-let measure = read(URL(fileURLWithPath: args[4]))
-let prefix = args[5]
-let sizes = args.dropFirst(6).map { $0.split(separator: "x").compactMap { Double($0) } }
+let usage = "usage: harness --feed-js F --feed-path P --css C --js J --ua UA <url> <steps.js> <measure.js> <shot prefix> <WxH> [WxH ...]"
+var options: [String: String] = [:]
+var args: [String] = []
+var rest = CommandLine.arguments.dropFirst()
+while let word = rest.popFirst() {
+    if word.hasPrefix("--") {
+        guard let value = rest.popFirst() else { print(usage); exit(2) }
+        options[word] = value
+    } else {
+        args.append(word)
+    }
+}
+guard args.count >= 5, ["--feed-js", "--feed-path", "--css", "--js", "--ua"].allSatisfy({ options[$0] != nil }) else { print(usage); exit(2) }
+let read = { (path: String) in (try? String(contentsOfFile: path, encoding: .utf8)) ?? "" }
+let steps = read(args[1])
+let measure = read(args[2])
+let prefix = args[3]
+let sizes = args.dropFirst(4).map { $0.split(separator: "x").compactMap { Double($0) } }
 
 func literal(_ text: String) -> String { String(data: try! JSONEncoder().encode(text), encoding: .utf8)! }
 
@@ -21,16 +31,16 @@ let configuration = WKWebViewConfiguration()
 configuration.websiteDataStore = .nonPersistent()
 configuration.mediaTypesRequiringUserActionForPlayback = []
 // The same scripts in the same order as ReelSource.makeWebViewConfiguration.
-let style = "const style = document.createElement('style'); style.textContent = \(literal(read(reels.appending(path: "TikTok/tiktok.css")))); (document.head || document.documentElement).appendChild(style);"
-let feed = "(feedPath => {\n\(read(reels.appending(path: "feed.js")))\n})(\"/foryou\");"
-for source in [style, feed, read(reels.appending(path: "TikTok/tiktok.js"))] {
+let style = "const style = document.createElement('style'); style.textContent = \(literal(read(options["--css"]!))); (document.head || document.documentElement).appendChild(style);"
+let feed = "(feedPath => {\n\(read(options["--feed-js"]!))\n})(\(literal(options["--feed-path"]!)));"
+for source in [style, feed, read(options["--js"]!)] {
     configuration.userContentController.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
 }
 
 let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: sizes[0][0], height: sizes[0][1]), styleMask: [.titled], backing: .buffered, defer: false)
 let webView = WKWebView(frame: window.contentView!.bounds, configuration: configuration)
 webView.autoresizingMask = [.width, .height]
-webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15"
+webView.customUserAgent = options["--ua"]!
 window.contentView!.addSubview(webView)
 window.orderFrontRegardless()
 
@@ -60,7 +70,7 @@ func shot(_ path: String) async {
 }
 
 Task { @MainActor in
-    webView.load(URLRequest(url: URL(string: args[2])!))
+    webView.load(URLRequest(url: URL(string: args[0])!))
     for _ in 0..<300 where !loaded.done { await wait(0.1) }
     await wait(6)
     let stepped = await run(steps)
