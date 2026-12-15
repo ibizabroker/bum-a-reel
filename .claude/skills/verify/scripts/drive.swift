@@ -118,7 +118,8 @@ func feedURL() -> String? {
         return false
     }
     guard urls.count > 1 else { return urls.first }
-    let host = UserDefaults(suiteName: bundleID)?.string(forKey: "selectedSource") == "tiktok" ? "tiktok.com" : "instagram.com"
+    let hosts = ["instagram": "instagram.com", "tiktok": "tiktok.com", "youtube": "youtube.com"]
+    let host = hosts[UserDefaults(suiteName: bundleID)?.string(forKey: "selectedSource") ?? ""] ?? "instagram.com"
     return urls.first { $0.contains(host) } ?? urls.first
 }
 
@@ -334,7 +335,7 @@ case "toggle":
 case "focus":
     focusPanel()
 case "key":
-    guard let spec = args.first else { fail("usage: drive key j|k|up|down|space|m|esc|cmd+1|cmd+2") }
+    guard let spec = args.first else { fail("usage: drive key j|k|up|down|space|m|esc|cmd+1|cmd+2|cmd+3") }
     key(spec)
 case "flick":
     let window = openPanel()
