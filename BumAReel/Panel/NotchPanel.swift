@@ -15,6 +15,13 @@ final class NotchPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
+    /// WebKit makes a page that focuses an element the first responder, even a hidden feed's page while it loads.
+    @discardableResult
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        if let feed = responder as? FeedWebView, !feed.isShown { return false }
+        return super.makeFirstResponder(responder)
+    }
+
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
         frameRect
     }

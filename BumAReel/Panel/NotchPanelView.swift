@@ -134,7 +134,7 @@ private struct ReelStack: View {
         ZStack {
             ForEach(ReelSource.all.filter { loaded.contains($0.id) }) { source in
                 let isSelected = source == selected
-                ReelView(source: source)
+                ReelView(source: source, isShown: isSelected)
                     .opacity(isSelected ? 1 : 0)
                     .allowsHitTesting(isSelected)
             }

@@ -6,9 +6,10 @@ import WebKit
 /// The panel stacks every loaded feed and shows one. Keys must reach the shown one.
 @MainActor
 struct FeedFocusTests {
-    private func panel() async throws -> (NSWindow, shown: FeedWebView, hidden: FeedWebView) {
+    private func panel() async throws -> (NotchPanel, shown: FeedWebView, hidden: FeedWebView) {
         let frame = CGRect(x: 0, y: 0, width: 300, height: 500)
-        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let window = NotchPanel()
+        window.setFrame(frame, display: false)
         window.contentView = NSView(frame: frame)
         let hidden = FeedWebView(frame: frame, configuration: WKWebViewConfiguration())
         hidden.isShown = false
