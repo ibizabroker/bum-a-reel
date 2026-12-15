@@ -97,4 +97,76 @@ struct YouTubeFeedTests {
         _ = try await webView.evaluateJavaScript(turn + turn + turn + "0")
         #expect(try await strings("clicks", in: webView) == ["next"])
     }
+
+    @Test func putsTheChosenMuteBackThroughThePlayerWhenYouTubeChangesIt() async throws {
+        let (webView, _) = try await feedPage()
+        try await press(["m"], in: webView)
+        _ = try await webView.evaluateJavaScript("document.querySelector('video').muted = true; 0")
+        try await waitFor("calls.length >= 1", in: webView)
+        #expect(try await strings("calls", in: webView) == ["unMute"])
+    }
+
+    @Test func mutesThroughThePlayerWhenYouTubeUnmutesAMutedFeed() async throws {
+        let (webView, _) = try await feedPage()
+        _ = try await webView.evaluateJavaScript("document.querySelector('video').muted = false; 0")
+        try await waitFor("calls.length >= 1", in: webView)
+        #expect(try await strings("calls", in: webView) == ["mute"])
+    }
+
+    @Test func leavesThePlayerAloneWhenTheVideoAlreadyHasTheChosenMute() async throws {
+        let (webView, _) = try await feedPage()
+        _ = try await webView.evaluateJavaScript("document.querySelector('video').dispatchEvent(new Event('volumechange')); 0")
+        try await press(["m"], in: webView)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(try await strings("calls", in: webView) == [])
+    }
+
+    @Test func refitsThePlayerWhenThePanelResizes() async throws {
+        let (webView, window) = try await feedPage()
+        window.setContentSize(CGSize(width: 400, height: 600))
+        try await waitFor("calls.includes('setSize')", in: webView)
+        #expect(try await strings("calls", in: webView) == ["setSize"])
+    }
+
+    private func waitFor(_ condition: String, in webView: WKWebView) async throws {
+        for _ in 0..<60 {
+            if try await webView.evaluateJavaScript(condition) as? Bool == true { return }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        Issue.record("\(condition) never held")
+    }
+
+    @Test(arguments: ["logo", "searchbox", "searchbutton", "pill", "openapp"])
+    func hidesTheChromeThatLeavesTheFeed(_ id: String) async throws {
+        let (webView, _) = try await feedPage()
+        #expect(try await display(id, in: webView) == "none")
+    }
+
+    @Test(arguments: ["more", "captions", "actions", "like"])
+    func keepsTheMenuAndTheActionColumn(_ id: String) async throws {
+        let (webView, _) = try await feedPage()
+        #expect(try await display(id, in: webView) != "none")
+    }
+
+    @Test func keepsTheChromeOffTheFeedPath() async throws {
+        let (webView, _) = try await feedPage(at: URL(string: "https://m.youtube.com/@someone/shorts")!)
+        #expect(try await display("logo", in: webView) != "none")
+        #expect(try await display("searchbox", in: webView) != "none")
+    }
+
+    /// Measured from the viewport's content edge, because `innerWidth` also counts a page scrollbar. A scrollbar takes
+    /// layout space when macOS always shows scroll bars, as it does on a Mac with no trackpad, such as a CI runner.
+    private func actionButtonInset(in webView: WKWebView) async throws -> Double? {
+        try await webView.evaluateJavaScript("document.documentElement.clientWidth - document.getElementById('like').getBoundingClientRect().right") as? Double
+    }
+
+    @Test func putsTheActionButtonsTwelvePointsFromThePanelsEdge() async throws {
+        let (webView, _) = try await feedPage()
+        #expect(try await actionButtonInset(in: webView) == 12)
+    }
+
+    @Test func leavesTheActionColumnOffTheFeedPath() async throws {
+        let (webView, _) = try await feedPage(at: URL(string: "https://m.youtube.com/@someone/shorts")!)
+        #expect(try await actionButtonInset(in: webView) == 16)
+    }
 }
