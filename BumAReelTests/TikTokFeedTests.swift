@@ -70,18 +70,23 @@ struct TikTokFeedTests {
         #expect(try await style(id, "display", in: webView) == "none")
     }
 
+    /// Measured from the viewport's content edge, because `innerWidth` also counts a page scrollbar. A scrollbar takes
+    /// layout space when macOS always shows scroll bars, as it does on a Mac with no trackpad, such as a CI runner.
+    private func actionColumnInset(in webView: WKWebView) async throws -> Double? {
+        try await webView.evaluateJavaScript("document.documentElement.clientWidth - document.getElementById('actions').getBoundingClientRect().right") as? Double
+    }
+
     @Test func putsTheActionColumnsWidestItemTwelvePointsFromThePanelsEdge() async throws {
         let webView = try await feedPage()
-        let inset = try await webView.evaluateJavaScript("innerWidth - document.getElementById('actions').getBoundingClientRect().right")
+        let inset = try await actionColumnInset(in: webView)
         let width = try await webView.evaluateJavaScript("document.getElementById('actions').getBoundingClientRect().width")
-        #expect(inset as? Double == 12)
+        #expect(inset == 12)
         #expect(width as? Double == 40)
     }
 
     @Test func leavesTheActionColumnOnPagesWithoutTheFeedColumn() async throws {
         let webView = try await feedPage(Self.page.replacingOccurrences(of: "id=\"column-list-container\"", with: ""))
-        let inset = try await webView.evaluateJavaScript("innerWidth - document.getElementById('actions').getBoundingClientRect().right")
-        #expect(inset as? Double == 28)
+        #expect(try await actionColumnInset(in: webView) == 28)
     }
 
     @Test func keepsTheProgressBar() async throws {
