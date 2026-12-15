@@ -4,22 +4,25 @@ import WebKit
 
 struct ReelView: View {
     let source: ReelSource
+    let isShown: Bool
 
     var body: some View {
-        ReelWebView(controller: .shared(for: source))
+        ReelWebView(controller: .shared(for: source), isShown: isShown)
     }
 }
 
 struct ReelWebView: NSViewRepresentable {
     let controller: ReelController
+    let isShown: Bool
 
     func makeCoordinator() -> Coordinator {
         Coordinator(controller: controller)
     }
 
-    func makeNSView(context: Context) -> WKWebView {
+    func makeNSView(context: Context) -> FeedWebView {
         let source = controller.source
         let webView = FeedWebView(frame: .zero, configuration: source.makeWebViewConfiguration())
+        webView.isShown = isShown
         webView.customUserAgent = source.userAgent
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
@@ -29,7 +32,9 @@ struct ReelWebView: NSViewRepresentable {
         return webView
     }
 
-    func updateNSView(_ webView: WKWebView, context: Context) {}
+    func updateNSView(_ webView: FeedWebView, context: Context) {
+        webView.isShown = isShown
+    }
 
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
@@ -82,7 +87,10 @@ struct ReelWebView: NSViewRepresentable {
 }
 
 final class FeedWebView: WKWebView {
-    var isShown = true
+    /// Whether the panel shows this feed. Only the shown feed takes the keys.
+    var isShown = true {
+        didSet { if isShown, !oldValue { window?.makeFirstResponder(self) } }
+    }
 
     // Instagram pauses the current reel whenever the document loses focus.
     override func viewDidMoveToWindow() {
