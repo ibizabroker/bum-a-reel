@@ -1,0 +1,14 @@
+/* The logo and search lead off the feed. The ... menu stays for captions, speed and Report. */
+html[data-bum-a-reel-feed] yt-top-bar-view-model ytm-home-logo,
+html[data-bum-a-reel-feed] .ytTopBarViewModelSearchboxWrapper,
+html[data-bum-a-reel-feed] .ytTopBarViewModelSearchButton,
+html[data-bum-a-reel-feed] yt-shorts-suggested-action-view-model,
+yt-list-item-view-model:has(a[href*="mweb_to_native"]) {
+    display: none !important;
+}
+
+/* The action column keeps 4 px of padding inside its 64 px box, which put its buttons 16 px from the panel.
+   Without it they sit 12 px in, centred on the sound link as before. */
+html[data-bum-a-reel-feed] .ytReelPlayerOverlayViewModelActionsContainer {
+    padding-inline-end: 0 !important;
+}

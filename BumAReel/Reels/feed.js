@@ -116,6 +116,7 @@ window.bumAReel = {
         window.webkit?.messageHandlers?.bumAReel?.postMessage({ muted });
     },
     setMuted,
+    isMuted: () => muted,
     beginWheelGesture,
 };
 
