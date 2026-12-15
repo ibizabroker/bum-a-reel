@@ -1,0 +1,26 @@
+#!/bin/zsh
+# Measures every logged-out YouTube Shorts screen at Small, Medium and Large, fresh and after each resize order.
+# usage: run <reels dir> <out dir> [--css FILE] [--js FILE] [cell ...]
+# YOUTUBE_CONSENT_URL replaces the consent cell's url. --css and --js replace BumAReel/Reels/YouTube/youtube.css and .js, for a prototype.
+set -u
+HERE=${0:A:h}; REELS=$1; OUT=$2; shift 2
+CSS=$REELS/YouTube/youtube.css JS=$REELS/YouTube/youtube.js
+while [[ ${1:-} == --css || ${1:-} == --js ]]; do
+    [[ -f ${2:-} ]] || { echo "$1 needs a file"; exit 2; }
+    [[ $1 == --css ]] && CSS=${2:A} || JS=${2:A}
+    shift 2
+done
+source $HERE/../sizes.zsh
+FEEDPATH=/shorts UA=$(ua iPhoneSafariUserAgent) BASE=
+SIGNIN='https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fm.youtube.com%2Fsignin%3Faction_handle_signin%3Dtrue%26app%3Dm%26next%3Dhttps%253A%252F%252Fm.youtube.com%252Fshorts'
+# cell: url, then the steps that reach the screen.
+typeset -A CELLS=(
+    feed      "https://m.youtube.com/shorts|"
+    step      "https://m.youtube.com/shorts|await step(2)"
+    comments  "https://m.youtube.com/shorts|await tap('^View .*comments')"
+    menu      "https://m.youtube.com/shorts|await tap('^More actions')"
+    signin    "$SIGNIN|"
+    consent   "${YOUTUBE_CONSENT_URL:-https://consent.youtube.com/m}|"
+)
+
+run_cells "$@"
