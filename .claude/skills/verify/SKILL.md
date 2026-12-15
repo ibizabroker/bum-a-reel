@@ -1,17 +1,17 @@
 ---
 name: verify
-description: This skill should be used to prove a Bum a Reel change works in the real macOS app the way a user would, by building it, opening the notch panel, and driving Instagram Reels and TikTok with real keys, trackpad flicks, clicks and Accessibility, with screenshots and feed URLs as evidence. Use it for "verify", "check it in the app", "run the app", "does the panel/feed/flick/login/settings work", and before calling any change to BumAReel/ done.
+description: This skill should be used to prove a Bum a Reel change works in the real macOS app the way a user would, by building it, opening the notch panel, and driving Instagram Reels, TikTok and YouTube Shorts with real keys, trackpad flicks, clicks and Accessibility, with screenshots and feed URLs as evidence. Use it for "verify", "check it in the app", "run the app", "does the panel/feed/flick/login/settings work", and before calling any change to BumAReel/ done.
 ---
 
 # Verify Bum a Reel
 
-Bum a Reel is a menu bar app. Its surface is a notch panel holding one WKWebView per source (Instagram Reels, TikTok), plus a menu bar icon, a Settings window and a global hotkey. Everything here goes through one script:
+Bum a Reel is a menu bar app. Its surface is a notch panel holding one WKWebView per source (Instagram Reels, TikTok, YouTube Shorts), plus a menu bar icon, a Settings window and a global hotkey. Everything here goes through one script:
 
 ```bash
 V=.claude/skills/verify/scripts/verify   # from the repo root of the checkout under test
 ```
 
-Run `$V` with no arguments for usage. `$V sizes` measures logged-out TikTok screens at every panel size in a scratch web view; see [TikTok sizes](features/tiktok-sizes.md). `$V drive …` compiles `scripts/drive.swift` into `build/verify/drive` on first use.
+Run `$V` with no arguments for usage. `$V sizes` measures logged-out TikTok screens at every panel size in a scratch web view; see [TikTok sizes](features/tiktok-sizes.md). `$V sizes youtube` does the same for YouTube Shorts; see [YouTube sizes](features/youtube-sizes.md). `$V drive …` compiles `scripts/drive.swift` into `build/verify/drive` on first use.
 
 ## Safety rules
 
@@ -47,9 +47,9 @@ Run `$V doctor` first, and again whenever anything looks off. It fails unless ex
 | `drive status-click` | Click the menu bar icon (toggles the panel). |
 | `drive menu "Settings…"` / `"Check for Updates…"` | Right-click the menu bar icon and choose an item. |
 | `drive focus` | Click the empty middle of the panel header. Run it before keys. |
-| `drive key j` / `k` / `up` / `down` / `space` / `m` / `esc` / `cmd+1` / `cmd+2` | Press a key. |
+| `drive key j` / `k` / `up` / `down` / `space` / `m` / `esc` / `cmd+1` / `cmd+2` / `cmd+3` | Press a key. |
 | `drive flick next` / `prev` `[count]` | Flick two fingers on the trackpad over the video. |
-| `drive press "<label>"` | Click a native control through Accessibility: `Instagram Reels`, `TikTok`, `Log in`, `Expand for login`, `Shrink`, `Settings`. |
+| `drive press "<label>"` | Click a native control through Accessibility: `Instagram Reels`, `TikTok`, `YouTube Shorts`, `Log in`, `Expand for login`, `Shrink`, `Settings`. |
 | `drive click X Y` | Click a point in global top-left coordinates. |
 | `drive url` | Print the shown feed's URL (the web area's `AXURL`). |
 | `drive url --changed-from "$U" [--timeout 8]` | Wait until the URL differs from `$U`, then print it. Fails on timeout. |
@@ -62,7 +62,7 @@ Run `$V doctor` first, and again whenever anything looks off. It fails unless ex
 How input really reaches the app:
 
 - Posted keys go to the key window. The panel is a non-activating panel, so it can take keys while another app stays frontmost. Run `drive focus` before `drive key` whenever something else may have been clicked since the panel opened.
-- Feed keys work only on a feed page with focus outside text fields. ⌘1 and ⌘2 switch sources. Bare digits do not.
+- Feed keys work only on a feed page with focus outside text fields. ⌘1, ⌘2 and ⌘3 switch sources. Bare digits do not.
 - A flick is a phased, continuous scroll with a momentum tail. A plain wheel event does not reproduce a trackpad, so never prove flick behavior with one.
 - Any click outside the panel closes it, including `drive menu` and `drive status-click`.
 - When a posted click on a header button seems to do nothing, use `drive press`.
