@@ -3,7 +3,7 @@ import Testing
 import WebKit
 @testable import Bum_a_Reel
 
-/// A page shaped like m.youtube.com/shorts: a top bar, the carousel's two hidden step buttons, a player that mutes
+/// A page shaped like m.youtube.com/shorts: both top bars YouTube serves, the carousel's two hidden step buttons, a player that mutes
 /// through its own API, one video and the action column.
 @MainActor
 struct YouTubeFeedTests {
@@ -21,6 +21,14 @@ struct YouTubeFeedTests {
         <div id="searchbutton" class="ytTopBarViewModelSearchButton"></div>
         <div class="ytTopBarViewModelTrailingButtons"><button-view-model id="more"></button-view-model></div>
     </yt-top-bar-view-model>
+    <ytm-mobile-topbar-renderer>
+        <header class="mobile-topbar-header">
+            <ytm-home-logo id="mobilelogo"></ytm-home-logo>
+            <div class="mobile-topbar-header-content non-search-mode">
+                <button id="mobilesearchbutton" class="icon-button topbar-button-search-button"></button>
+            </div>
+        </header>
+    </ytm-mobile-topbar-renderer>
     <yt-shorts-suggested-action-view-model id="pill"></yt-shorts-suggested-action-view-model>
     <yt-list-item-view-model id="openapp"><a href="https://youtube.com/shorts/x?feature=mweb_to_native"></a></yt-list-item-view-model>
     <yt-list-item-view-model id="captions"><a href="#captions"></a></yt-list-item-view-model>
@@ -136,7 +144,7 @@ struct YouTubeFeedTests {
         Issue.record("\(condition) never held")
     }
 
-    @Test(arguments: ["logo", "searchbox", "searchbutton", "pill", "openapp"])
+    @Test(arguments: ["logo", "searchbox", "searchbutton", "mobilelogo", "mobilesearchbutton", "pill", "openapp"])
     func hidesTheChromeThatLeavesTheFeed(_ id: String) async throws {
         let (webView, _) = try await feedPage()
         #expect(try await display(id, in: webView) == "none")
@@ -152,6 +160,8 @@ struct YouTubeFeedTests {
         let (webView, _) = try await feedPage(at: URL(string: "https://m.youtube.com/@someone/shorts")!)
         #expect(try await display("logo", in: webView) != "none")
         #expect(try await display("searchbox", in: webView) != "none")
+        #expect(try await display("mobilelogo", in: webView) != "none")
+        #expect(try await display("mobilesearchbutton", in: webView) != "none")
     }
 
     /// Measured from the viewport's content edge, because `innerWidth` also counts a page scrollbar. A scrollbar takes
