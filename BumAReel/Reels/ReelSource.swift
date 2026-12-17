@@ -1,6 +1,6 @@
 import Foundation
 
-/// One way to log in to a source, offered in the panel header under its title.
+/// One way to log in to a source, offered by the panel's Log in button.
 struct LoginOption: Hashable, Sendable {
     let title: String
     let url: URL
@@ -13,7 +13,7 @@ struct ReelSource: Identifiable, Hashable, Sendable {
     let startURL: URL
     /// Path prefix of the feed pages, as opposed to login and other pages of the site.
     let feedPath: String
-    /// The ways to log in, never empty. The header offers a menu when there are several.
+    /// The ways to log in, never empty. The panel offers a menu when there are several.
     let logins: [LoginOption]
     let userAgent: String
     let dataStoreID: UUID

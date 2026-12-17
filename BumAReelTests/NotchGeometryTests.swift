@@ -28,8 +28,9 @@ struct NotchGeometryTests {
         let layout = NotchGeometry.layout(screenFrame: builtIn, notch: notch, size: .medium)
         #expect(layout.frame.maxY == builtIn.maxY)
         #expect(layout.frame.midX == notch.midX)
-        #expect(layout.frame.width == 360 + 2 * NotchGeometry.shoulderRadius)
-        #expect(layout.frame.height == 33.5 + NotchGeometry.headerHeight + 640)
+        #expect(layout.shapeWidth == 360 + 2 * NotchGeometry.shoulderRadius)
+        #expect(layout.frame.width == layout.shapeWidth + 2 * NotchGeometry.sideInset)
+        #expect(layout.frame.height == 33.5 + 640)
         #expect(layout.collapsedSize == notch.size)
         #expect(layout.topInset == 33.5)
     }

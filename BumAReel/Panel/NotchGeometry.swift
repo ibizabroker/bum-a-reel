@@ -15,6 +15,8 @@ enum PanelSize: String, CaseIterable, Sendable {
 /// Screen-space layout for the panel. All rects use AppKit's global coordinates (origin bottom-left).
 struct NotchLayout: Equatable, Sendable {
     var frame: CGRect
+    /// The width of the black shape, shoulders included, centred in `frame`. The rest of `frame` is room for the side buttons.
+    var shapeWidth: CGFloat
     /// The collapsed shape: the notch itself, or a small pill at the top centre of a screen without one.
     var collapsedSize: CGSize
     /// Height kept clear at the top so content never sits under the notch or menu bar.
@@ -22,7 +24,10 @@ struct NotchLayout: Equatable, Sendable {
 }
 
 enum NotchGeometry {
-    static let headerHeight: CGFloat = 32
+    static let sideButtonSize: CGFloat = 40
+    static let sideButtonGap: CGFloat = 8
+    /// Room on each side of the shape for the round buttons, with a gap either side of them.
+    static let sideInset = sideButtonSize + 2 * sideButtonGap
     static let shoulderRadius: CGFloat = 10
     static let pillSize = CGSize(width: 120, height: 24)
 
@@ -38,11 +43,12 @@ enum NotchGeometry {
         let video = size.videoSize
         let collapsed = notch?.size ?? pillSize
         let topInset = notch?.height ?? 0
-        let shapeWidth = max(video.width, collapsed.width)
-        let width = shapeWidth + 2 * shoulderRadius
-        let height = topInset + headerHeight + video.height
+        let contentWidth = max(video.width, collapsed.width)
+        let shapeFullWidth = contentWidth + 2 * shoulderRadius
+        let width = shapeFullWidth + 2 * sideInset
+        let height = topInset + video.height
         let midX = notch?.midX ?? screenFrame.midX
         let frame = CGRect(x: midX - width / 2, y: screenFrame.maxY - height, width: width, height: height)
-        return NotchLayout(frame: frame, collapsedSize: collapsed, topInset: topInset)
+        return NotchLayout(frame: frame, shapeWidth: shapeFullWidth, collapsedSize: collapsed, topInset: topInset)
     }
 }

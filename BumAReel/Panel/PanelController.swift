@@ -85,7 +85,7 @@ final class PanelController {
         playSelected()
     }
 
-    /// The header position for the shortcut ⌘1 to ⌘9, or nil for any other key. Bare digits are typed on login pages.
+    /// The position among the side buttons for the shortcut ⌘1 to ⌘9, or nil for any other key. Bare digits are typed on login pages.
     static func sourceIndex(characters: String?, modifiers: NSEvent.ModifierFlags) -> Int? {
         guard modifiers.intersection(.deviceIndependentFlagsMask) == .command,
               let digit = characters.flatMap(Int.init), (1...9).contains(digit) else { return nil }
@@ -134,10 +134,6 @@ final class PanelController {
         model.storedSize = PanelSizeStore().current
         model.enlargement = .none
         layOut()
-    }
-
-    func toggleEnlarged() {
-        enlarge(model.isEnlarged ? .none : .manual)
     }
 
     /// Shows the selected source's login page for that option, enlarged until that login finishes.
