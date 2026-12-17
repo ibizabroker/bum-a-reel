@@ -4,7 +4,6 @@ import ApplicationServices
 let bundleID = "com.ibizabroker.bumareel"
 let panelLayer = Int(CGWindowLevelForKey(.mainMenuWindow)) + 3
 let statusItemLayer = Int(CGWindowLevelForKey(.statusWindow))
-let headerHeight = 32.0
 let refusedLabels = ["log out", "clear data", "launch at login", "install", "skip this version"]
 
 func fail(_ message: String) -> Never {
@@ -201,11 +200,14 @@ func flick(at point: CGPoint, next: Bool) {
     scroll(0, phase: 0, momentum: Int64(CGMomentumScrollPhase.end.rawValue))
 }
 
-/// Clicks the empty middle of the header, which makes the panel key the way a user's click does.
+/// Clicks the button of the shown source, which makes the panel key the way a user's click does and changes nothing.
 func focusPanel() {
-    let window = openPanel()
-    let notch = screen(containing: CGPoint(x: window.frame.midX, y: window.frame.minY)).map { $0.safeAreaInsets.top } ?? 0
-    click(CGPoint(x: window.frame.midX, y: window.frame.minY + notch + headerHeight / 2))
+    _ = openPanel()
+    let found = walk(axRoot()) { element, _ in
+        string(element, kAXRoleAttribute) == "AXButton" && attribute(element, "AXSelected") as? Bool == true
+    }
+    guard let button = found, let box = frame(button) else { fail("no selected source button; run `drive ax` to list the controls") }
+    click(CGPoint(x: box.midX, y: box.midY))
     usleep(150_000)
 }
 

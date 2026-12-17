@@ -27,8 +27,8 @@ Preconditions:
 - **Menu bar icon.** Run `$V drive status-click`, then `$V drive wait closed`. Repeat and wait for `open`.
 - **Esc.** Run `$V drive focus`, `$V drive key esc`, then `$V drive wait closed`.
 - **Click outside.** Take `$V drive shot "$OUT/before-outside.png" --display`, pick an empty desktop point below the panel, and run `$V drive click X Y`, then `$V drive wait closed`.
-- **Size.** `$V drive status` prints the panel window size. With the 34-point notch the presets are 308x578 (Small), 380x706 (Medium) and 452x834 (Large). Change the size through Settings, reopen, and read `drive status` and a `drive shot`.
-- **Resize alignment.** After a size change, take `drive shot` and confirm the video fills the area under the header with no black band and no cut-off side.
+- **Size.** `$V drive status` prints the panel window size. The window is the shape plus 56 points of side-button room each side. With the 34-point notch the presets are 420x546 (Small), 492x674 (Medium) and 564x802 (Large). Change the size through Settings, reopen, and read `drive status` and a `drive shot`.
+- **Resize alignment.** After a size change, take `drive shot` and confirm the video fills the area under the notch with no black band and no cut-off side.
 - **Idle unload.** Relaunch with `$V launch -BumAReelIdleUnloadSeconds 10`, close the panel, wait past 10 seconds, reopen, and confirm the feed reloads (a fresh `drive url`).
 
 ## Gotchas
