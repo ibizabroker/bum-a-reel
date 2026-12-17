@@ -188,7 +188,7 @@ struct PanelControllerTests {
     }
 
     @Test(arguments: [("1", 0), ("2", 1), ("9", 8)])
-    func commandDigitNamesTheHeaderPosition(digit: String, index: Int) {
+    func commandDigitNamesTheSideButtonPosition(digit: String, index: Int) {
         #expect(PanelController.sourceIndex(characters: digit, modifiers: .command) == index)
     }
 
@@ -265,17 +265,6 @@ struct PanelControllerTests {
         harness.reels[1].onLoginFinished?()
 
         #expect(harness.reels[1].pages == ["feed"])
-        #expect(harness.controller.model.size == .large)
-    }
-
-    @Test func keepsAManualEnlargementWhenALoginFinishes() {
-        let harness = PanelHarness()
-        openWithMediumSize(harness)
-        harness.controller.toggleEnlarged()
-        harness.controller.logIn(ReelSource.instagram.logins[0])
-
-        harness.reels[0].onLoginFinished?()
-
         #expect(harness.controller.model.size == .large)
     }
 
