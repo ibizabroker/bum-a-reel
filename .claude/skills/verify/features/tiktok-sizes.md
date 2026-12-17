@@ -7,12 +7,12 @@ Every TikTok screen fits the panel at Small (288x512), Medium (360x640) and Larg
 - `sizes-feed` covers the video, caption, Follow pill, action column (its edge sits 12 pt from the panel's right edge) and player bar, with the keys and flicks still moving the feed.
 - `sizes-overlays` covers what opens over the feed: comments with replies, the share sheet, the player's ... menu and the menu a right click on a video opens.
 - `sizes-login-modal` covers the logged-out login modal and each of its steps, the birthday step with its month list open, and the interest picker.
-- `sizes-login-pages` covers the full-page logins the header's Log in menu opens, `/login/qrcode` and `/login/phone-or-email`, with their headers and footers.
+- `sizes-login-pages` covers the full-page logins the Log in menu opens, `/login/qrcode` and `/login/phone-or-email`, with their headers and footers.
 
 ## How to get to it (user POV)
 
 - Choose Small, Medium or Large in Settings, close the panel and open it again. The page stays loaded, so this is a resize.
-- Press the header's expand button (Expand for login) to grow to Large, and Shrink to return. The page resizes with the screen open.
+- Pick a login from Log in to grow to Large. The page resizes with the screen open.
 - Quit and relaunch to open a screen fresh at the stored size.
 
 ## Driving it with verify
@@ -23,7 +23,7 @@ Preconditions:
 - The logged-in cells need TikTok logged in, and the logged-out cells need the scratch web view. Never log out to reach a logged-out cell.
 
 - **Logged out.** Run `$V sizes`, or `$V sizes comments share` for some cells. A scratch web view with a non-persistent store, the app's user agent and this checkout's CSS and scripts loads each screen fresh at S, M and L, then once more through S>M>L>S>L>M>S. Each line reads `<cell> <order>: pass|FAIL <view> docW=<page width> past=<count> <elements>`, and a shot is saved next to `$OUT/sizes/matrix.txt`. The feed overlays sit under TikTok's login wall, which the scratch view hides for those cells only. Read the shots of the cells that print FAIL, and of the text-heavy ones.
-- **Logged in.** For each screen in the table, open it, then run `$V drive edges` and take `$V drive shot`. `edges` fails when the page is wider than the panel or a control sits past a side. Then resize with the screen open: `$V drive press "Expand for login"`, `$V drive press "Shrink"`, and for S<->M, `$V drive menu "Settings…"`, `$V drive press "Small"` or `"Medium"`, and `$V drive toggle` twice. Run `edges` and take a shot after each.
+- **Logged in.** For each screen in the table, open it, then run `$V drive edges` and take `$V drive shot`. `edges` fails when the page is wider than the panel or a control sits past a side. Then resize with the screen open: for S<->M, `$V drive menu "Settings…"`, `$V drive press "Small"` or `"Medium"`, and `$V drive toggle` twice. Run `edges` and take a shot after each.
 - **Keys after a resize.** After each resize run `$V drive focus` and press `j`, `j`, `down`, `k`, `up`, then flick next and prev. `drive url` stays on `/foryou`, so read the shown video from `drive ax`: the `one-column-item-<n>` element at the top of the page is the current one.
 
 | Screen | How to open it (logged in) |
@@ -33,7 +33,7 @@ Preconditions:
 | Share sheet | Press `Share video <n> shares`. Close with its X. Never pick a target. |
 | ... menu | Press the player bar's last button. |
 | Right-click menu | Two-finger click the video. Close with a click outside it. |
-| Header | Look at the source icons, expand or shrink, and gear in every shot. |
+| Side buttons | Look at the source icons and gear beside the panel in every shot. |
 
 ## Gotchas
 

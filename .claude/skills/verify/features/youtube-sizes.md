@@ -12,7 +12,7 @@ Every YouTube Shorts screen fits the panel at Small (288x512), Medium (360x640) 
 ## How to get to it (user POV)
 
 - Choose Small, Medium or Large in Settings, close the panel and open it again. The page stays loaded, so this is a resize.
-- Press the header's expand button (Expand for login) to grow to Large, and Shrink to return.
+- A Log in on the panel's right side enlarges the panel to Large until the login finishes.
 - Quit and relaunch to open a screen fresh at the stored size.
 
 ## Driving it with verify
@@ -24,7 +24,7 @@ Preconditions:
 
 - **Scratch cells.** Run `$V sizes youtube`, or `$V sizes youtube comments menu` for some. A scratch web view with a non-persistent store, the iPhone user agent and this checkout's `BumAReel/Reels/YouTube/` CSS and script loads each screen fresh at S, M and L, then once through S>M>L>S>L>M>S. The cells are `feed`, `step` (after two steps), `comments`, `menu`, `signin` and `consent`. Each line reads `<cell> <order>: pass|FAIL <view> docW=<page width> past=<count> <elements> video=<l,t,w,h> player=<l,t,w,h>`, and a shot is saved next to `$OUT/sizes-youtube/matrix.txt`. The video and player boxes print on `m.youtube.com/shorts` only, and FAIL when they differ by more than 1.5 px. Read the shots of the FAIL cells.
 - **Prototype files.** `$V sizes youtube --css docs/youtube/youtube.css --js docs/youtube/youtube.js` replaces the checkout's CSS and script.
-- **In the app.** Select YouTube Shorts, run `$V drive edges` and `$V drive inset 8 14` and take `$V drive shot`. Resize with `$V drive press "Expand for login"` and `$V drive press "Shrink"`, and for S<->M with `$V drive menu "Settings…"` and `$V drive press "Small"` or `"Medium"`. Run `edges` and take a shot after each, then press `j`, `k` and flick next to confirm the keys still step.
+- **In the app.** Select YouTube Shorts, run `$V drive edges` and `$V drive inset 8 14` and take `$V drive shot`. Resize for S<->M with `$V drive menu "Settings…"` and `$V drive press "Small"` or `"Medium"`. Run `edges` and take a shot after each, then press `j`, `k` and flick next to confirm the keys still step.
 
 ## Gotchas
 

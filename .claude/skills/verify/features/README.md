@@ -30,7 +30,7 @@ Each feature file starts with an H1 title and one paragraph describing the behav
 - [Panel](./panel.md) covers opening and closing the notch panel, its sizes, and the pill on screens without a notch.
 - [Sources](./sources.md) covers switching between Instagram Reels, TikTok and YouTube Shorts and remembering the choice.
 - [Feed](./feed.md) covers feed keys, trackpad flicks, loading more reels, and the hidden site chrome.
-- [Login](./login.md) covers the Log in button or menu, the enlarged panel, and the expand and shrink button.
+- [Login](./login.md) covers the Log in button or menu and the enlarged panel.
 - [TikTok sizes](./tiktok-sizes.md) covers every TikTok screen at each panel size, fresh and after each resize order, logged in and logged out.
 - [YouTube sizes](./youtube-sizes.md) covers every logged-out YouTube Shorts screen at each panel size, fresh and after each resize order, with the video filling the player.
 - [Settings and updates](./settings-and-updates.md) covers the Settings window and Sparkle's update check.

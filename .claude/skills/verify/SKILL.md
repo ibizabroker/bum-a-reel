@@ -46,10 +46,10 @@ Run `$V doctor` first, and again whenever anything looks off. It fails unless ex
 | `drive toggle` | Press ⌃⌥R. Opens on the display under the mouse. |
 | `drive status-click` | Click the menu bar icon (toggles the panel). |
 | `drive menu "Settings…"` / `"Check for Updates…"` | Right-click the menu bar icon and choose an item. |
-| `drive focus` | Click the empty middle of the panel header. Run it before keys. |
+| `drive focus` | Click the shown source's side button, which changes nothing. Run it before keys. |
 | `drive key j` / `k` / `up` / `down` / `space` / `m` / `esc` / `cmd+1` / `cmd+2` / `cmd+3` | Press a key. |
 | `drive flick next` / `prev` `[count]` | Flick two fingers on the trackpad over the video. |
-| `drive press "<label>"` | Click a native control through Accessibility: `Instagram Reels`, `TikTok`, `YouTube Shorts`, `Log in`, `Expand for login`, `Shrink`, `Settings`. |
+| `drive press "<label>"` | Click a native control through Accessibility: `Instagram Reels`, `TikTok`, `YouTube Shorts`, `Log in`, `Settings`. |
 | `drive click X Y` | Click a point in global top-left coordinates. |
 | `drive url` | Print the shown feed's URL (the web area's `AXURL`). |
 | `drive url --changed-from "$U" [--timeout 8]` | Wait until the URL differs from `$U`, then print it. Fails on timeout. |
@@ -65,7 +65,7 @@ How input really reaches the app:
 - Feed keys work only on a feed page with focus outside text fields. ⌘1, ⌘2 and ⌘3 switch sources. Bare digits do not.
 - A flick is a phased, continuous scroll with a momentum tail. A plain wheel event does not reproduce a trackpad, so never prove flick behavior with one.
 - Any click outside the panel closes it, including `drive menu` and `drive status-click`.
-- When a posted click on a header button seems to do nothing, use `drive press`.
+- When a posted click on a side button seems to do nothing, use `drive press`.
 
 ## Evidence
 

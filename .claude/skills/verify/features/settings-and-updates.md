@@ -4,13 +4,13 @@ The Settings window holds the panel size, the hotkey recorder, launch at login, 
 
 ## Sub-features
 
-- `settings-open` opens from the header gear and from the right-click menu.
+- `settings-open` opens from the gear on the panel's right side and from the right-click menu.
 - `settings-size` changes the stored panel size, applied the next time the panel opens.
 - `updates-check` runs Sparkle's check and reports the result.
 
 ## How to get to it (user POV)
 
-- Click the gear in the panel header.
+- Click the gear to the right of the panel.
 - Right-click the menu bar icon and choose Settings… or Check for Updates….
 
 ## Driving it with verify
