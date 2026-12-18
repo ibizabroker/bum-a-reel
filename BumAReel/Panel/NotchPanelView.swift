@@ -68,7 +68,7 @@ private struct SideButtons: View {
             VStack(spacing: NotchGeometry.sideButtonGap) {
                 ForEach(Array(ReelSource.all.enumerated()), id: \.element.id) { index, source in
                     SideButton(
-                        systemName: source.iconSystemName,
+                        icon: Image(source.iconAsset).resizable().scaledToFit().frame(width: 20, height: 20),
                         label: source.displayName,
                         hint: index < 9 ? "\(source.displayName) (⌘\(index + 1))" : source.displayName,
                         isSelected: source == model.selectedSource
@@ -77,7 +77,7 @@ private struct SideButtons: View {
             }
             Spacer()
             VStack(spacing: NotchGeometry.sideButtonGap) {
-                SideButton(systemName: "gearshape.fill", label: "Settings", hint: "Settings", action: controller.openSettings)
+                SideButton(icon: Image(systemName: "gearshape.fill").font(.system(size: 17, weight: .medium)), label: "Settings", hint: "Settings", action: controller.openSettings)
                 if reel.loginState == .loggedOut {
                     LogInControl(logins: model.selectedSource.logins, logIn: controller.logIn)
                 }
@@ -88,9 +88,9 @@ private struct SideButtons: View {
     }
 }
 
-/// A round black button with a white symbol, lit while hovered and ringed while it names the shown source.
-private struct SideButton: View {
-    let systemName: String
+/// A round black button with a white icon, lit while hovered and ringed while it names the shown source.
+private struct SideButton<Icon: View>: View {
+    let icon: Icon
     let label: String
     let hint: String
     var isSelected = false
@@ -99,8 +99,7 @@ private struct SideButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 17, weight: .medium))
+            icon
                 .foregroundStyle(.white.opacity(isSelected || isHovered ? 1 : 0.55))
                 .frame(width: NotchGeometry.sideButtonSize, height: NotchGeometry.sideButtonSize)
                 .background(isHovered ? Color(white: 0.16) : .black, in: Circle())
