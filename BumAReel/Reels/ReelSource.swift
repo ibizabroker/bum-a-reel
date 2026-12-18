@@ -9,7 +9,8 @@ struct LoginOption: Hashable, Sendable {
 struct ReelSource: Identifiable, Hashable, Sendable {
     let id: String
     let displayName: String
-    let iconSystemName: String
+    /// Name of the brand glyph in the asset catalog. The glyphs are Simple Icons 16.41.0 (CC0, simpleicons.org). The marks stay their owners' trademarks.
+    let iconAsset: String
     let startURL: URL
     /// Path prefix of the feed pages, as opposed to login and other pages of the site.
     let feedPath: String
@@ -51,7 +52,7 @@ extension ReelSource {
     static let instagram = ReelSource(
         id: "instagram",
         displayName: "Instagram Reels",
-        iconSystemName: "film.stack",
+        iconAsset: "SourceInstagram",
         startURL: URL(string: "https://www.instagram.com/reels/")!,
         feedPath: "/reels",
         logins: [LoginOption(title: "Log in", url: URL(string: "https://www.instagram.com/accounts/login/?next=/reels/")!)],
@@ -66,7 +67,7 @@ extension ReelSource {
     static let tiktok = ReelSource(
         id: "tiktok",
         displayName: "TikTok",
-        iconSystemName: "play.square.stack",
+        iconAsset: "SourceTikTok",
         startURL: URL(string: "https://www.tiktok.com/foryou")!,
         feedPath: "/foryou",
         // TikTok sends the finished login to redirect_url.
@@ -86,7 +87,7 @@ extension ReelSource {
     static let youtube = ReelSource(
         id: "youtube",
         displayName: "YouTube Shorts",
-        iconSystemName: "play.rectangle.on.rectangle",
+        iconAsset: "SourceYouTube",
         startURL: URL(string: "https://m.youtube.com/shorts")!,
         feedPath: "/shorts",
         logins: [LoginOption(title: "Log in with Google", url: URL(string: googleLogin)!)],
