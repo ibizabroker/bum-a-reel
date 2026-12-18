@@ -71,7 +71,12 @@ quit() {
 
 launch() {
     [[ -x $BIN ]] || die "no build at $APP; run \`verify build\` first"
-    local installed
+    local arg key installed
+    for arg in "$@"; do
+        for key in "${STATE_KEYS[@]}"; do
+            [[ $arg == "-$key" ]] && die "-$key pins $key in the argument domain, so the app ignores every change to it in Settings until it quits. Choose it in Settings instead."
+        done
+    done
     installed=$(instances | grep -v /Build/Products/ || true)
     [[ -z $installed ]] || die "the user's installed copy is running ($installed). It shares the bundle id and hotkey. Quit it only if the user agreed, and reopen it when done."
     quit --keep-state >/dev/null
@@ -89,6 +94,11 @@ doctor() {
     [[ $running == *"$BIN" ]] || die "the running copy is not this checkout's build: $running"
     newest=$(cd "$ROOT" && find BumAReel project.yml -type f -newer "$BIN" | head -3)
     [[ -z $newest ]] || echo "STALE: sources changed after the build ($newest). Run \`verify build\` and relaunch."
+    local args key
+    args=$(ps -o command= -p "${running%% *}")
+    for key in "${STATE_KEYS[@]}"; do
+        [[ " $args " == *" -$key "* ]] && echo "PINNED: launched with -$key, so Settings cannot change $key. Relaunch without it."
+    done
     drive status
 }
 
