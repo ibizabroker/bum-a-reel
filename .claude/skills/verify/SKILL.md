@@ -37,7 +37,7 @@ $V launch -BumAReelIdleUnloadSeconds 20   # extra launch arguments pass through
 
 ## Doctor
 
-Run `$V doctor` first, and again whenever anything looks off. It fails unless exactly one copy runs and it is this checkout's build. It prints `STALE` when sources changed after the build. It also prints Accessibility and event-posting permission, the displays with their `screencapture -D` numbers, the panel window, and the shown feed URL. When Accessibility reads `NOT TRUSTED`, stop and tell the user. Granting it is their call.
+Run `$V doctor` first, and again whenever anything looks off. It fails unless exactly one copy runs and it is this checkout's build. It prints `STALE` when sources changed after the build, and `PINNED` when the app was launched with `-panelSize`, `-selectedSource` or `-muted`. Such an argument overrides the stored setting until the app quits, so Settings seems to do nothing. `launch` refuses them. It also prints Accessibility and event-posting permission, the displays with their `screencapture -D` numbers, the panel window, and the shown feed URL. When Accessibility reads `NOT TRUSTED`, stop and tell the user. Granting it is their call.
 
 ## Drive
 
