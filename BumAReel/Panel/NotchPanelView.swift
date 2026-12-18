@@ -88,7 +88,7 @@ private struct SideButtons: View {
     }
 }
 
-/// A round black button with a white icon, lit while hovered and ringed while it names the shown source.
+/// A round black button with a white icon, dimmed unless it is hovered or names the shown source.
 private struct SideButton<Icon: View>: View {
     let icon: Icon
     let label: String
@@ -103,7 +103,6 @@ private struct SideButton<Icon: View>: View {
                 .foregroundStyle(.white.opacity(isSelected || isHovered ? 1 : 0.55))
                 .frame(width: NotchGeometry.sideButtonSize, height: NotchGeometry.sideButtonSize)
                 .background(isHovered ? Color(white: 0.16) : .black, in: Circle())
-                .overlay(Circle().strokeBorder(.white.opacity(isSelected ? 0.4 : 0), lineWidth: 1.5))
         }
         .onHover { isHovered = $0 }
         .help(hint)
