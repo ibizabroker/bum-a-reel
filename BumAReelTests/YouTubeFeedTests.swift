@@ -59,7 +59,7 @@ struct YouTubeFeedTests {
 
     private static func source() throws -> ReelSource {
         ReelSource(
-            id: "youtube", displayName: "YouTube Shorts", iconAsset: "SourceInstagram", startURL: URL(string: "https://m.youtube.com/shorts")!,
+            id: "youtube", displayName: "YouTube Shorts", shortName: "YouTube", iconAsset: "SourceInstagram", startURL: URL(string: "https://m.youtube.com/shorts")!,
             feedPath: "/shorts", logins: [], userAgent: "", dataStoreID: UUID(),
             injectedCSS: try bundledText("youtube", "css"), injectedJS: try bundledText("youtube", "js"),
             allowedHosts: ["youtube.com"], sessionCookieName: "LOGIN_INFO"
