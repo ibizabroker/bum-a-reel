@@ -1,7 +1,7 @@
 import { SOURCES, type Source, type State, type Store } from '../state';
 import { COMPACT_QUERY, SIDE_ROW, fitPanel, type PanelFit } from '../screen';
 import { cssPx, el, glyph, isolatePointer, reducedMotion } from './dom';
-import { createFlick } from './flick';
+import { classifyTouch, createFlick } from './flick';
 import type { Command } from './keymap';
 import { SOURCE_NAMES } from './readout';
 import {
@@ -36,7 +36,10 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
   pausedMark.append(glyph('ui/pause.svg', 26));
   const mutedBadge = el('div', 'bar-panel__muted', { 'aria-hidden': 'true' });
   mutedBadge.append(glyph('ui/volume-x.svg', 14));
-  video.append(pausedMark, mutedBadge);
+  const stepMarks = { next: el('div', 'bar-panel__step'), prev: el('div', 'bar-panel__step') };
+  stepMarks.next.append(glyph('ui/chevron-up.svg', 26));
+  stepMarks.prev.append(glyph('ui/chevron-down.svg', 26));
+  video.append(pausedMark, mutedBadge, stepMarks.next, stepMarks.prev);
   shape.append(video);
 
   const sides = el('div', 'bar-panel__sides');
@@ -75,6 +78,21 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
   const compact = window.matchMedia(COMPACT_QUERY);
   const fit = (state: State): PanelFit =>
     fitPanel(state.size, { width: window.innerWidth, height: window.innerHeight }, compact.matches);
+
+  // Touch stands in for the trackpad and the keys. The reels are blank, so a step flashes its arrow.
+  let touchStart: { x: number; y: number } | null = null;
+  shape.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' && e.isPrimary) touchStart = { x: e.clientX, y: e.clientY };
+  });
+  shape.addEventListener('pointercancel', () => (touchStart = null));
+  shape.addEventListener('pointerup', (e) => {
+    if (!touchStart || !store.getState().open) return;
+    const gesture = classifyTouch(e.clientX - touchStart.x, e.clientY - touchStart.y);
+    touchStart = null;
+    if (!gesture) return;
+    perform(gesture);
+    if (gesture !== 'pause') flash(stepMarks[gesture]);
+  });
 
   const poseFor = (state: State): Pose => {
     const notchW = cssPx('--notch-w', 185);
@@ -151,6 +169,12 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
     apply(pose, store.getState());
   });
   return { el: frame };
+}
+
+function flash(mark: HTMLElement): void {
+  mark.classList.remove('is-flashing');
+  void mark.offsetWidth;
+  mark.classList.add('is-flashing');
 }
 
 function sideButton(icon: string, size: number, label: string, tooltip: string): HTMLButtonElement {
