@@ -134,9 +134,10 @@
   right: calc(12px + env(safe-area-inset-right));
   width: 344px;
   border-radius: 18px;
-  background: rgb(46 46 50 / 0.68);
-  -webkit-backdrop-filter: var(--material-popover);
-  backdrop-filter: var(--material-popover);
+  /* Dense enough that the desktop icons under it read as colour, never as shapes. */
+  background: rgb(38 38 42 / 0.95);
+  -webkit-backdrop-filter: blur(60px) saturate(180%);
+  backdrop-filter: blur(60px) saturate(180%);
   box-shadow: var(--popover-shadow), inset 0 0 0 0.5px rgb(255 255 255 / 0.14);
   transform: translateX(calc(100% + 24px));
   opacity: 0;
@@ -442,6 +443,11 @@
     left: calc(8px + env(safe-area-inset-left));
     right: calc(8px + env(safe-area-inset-right));
     width: auto;
+    /* Full width, so it drops in from above as an iOS banner does instead of sliding across the screen. */
+    transform: translateY(calc(-100% - 24px));
+  }
+  .banner.is-shown {
+    transform: none;
   }
 }
 
