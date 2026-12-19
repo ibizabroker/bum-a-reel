@@ -148,6 +148,52 @@
 .sw-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .sw-panel[hidden] { display: none; }
 
+.sw-section { margin-bottom: 16px; }
+.sw-section .sw-group { margin-bottom: 0; }
+.sw-section .sw-label { display: flex; flex-direction: column; gap: 2px; }
+.sw-note { font-size: 11px; color: var(--text-secondary); }
+.sw-note:empty { display: none; }
+.sw-note.is-error { color: #ff9f8f; }
+.sw-key,
+.sw-keytext {
+  flex: none;
+  min-width: 112px;
+  text-align: center;
+}
+.sw-key {
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid #48484a;
+  border-radius: 13px;
+  background: #161617;
+  color: var(--text-primary);
+  font: inherit;
+  letter-spacing: 0.5px;
+  cursor: default;
+}
+.sw-key.is-recording { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(10 132 255 / 0.35); }
+.sw-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sw-keytext { color: #aeaeb2; }
+.sw-keytext:not(.sw-fixed) { display: none; }
+.sw-controls-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 2px 0 12px;
+}
+.sw-foot-note { font-size: 11px; color: #aeaeb2; }
+.sw-foot-note .on-touch { display: none; }
+/* With no keyboard there is nothing to record: the shortcuts read as plain text. */
+@media (hover: none) {
+  .sw-key,
+  .sw-restore,
+  .sw-foot-note .on-pointer { display: none; }
+  .sw-keytext:not(.sw-fixed) { display: block; }
+  .sw-keytext { min-width: 0; }
+  .sw-foot-note .on-touch { display: inline; }
+}
+
 .sw-switch {
   position: relative;
   flex: none;

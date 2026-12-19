@@ -1,4 +1,5 @@
 import { SOURCES, type Size, type Store } from '../state';
+import { buildControls } from './controls';
 import { buildForm, type Form } from './form';
 import { createTabs } from './tabs';
 import { clamp, makeDraggable } from './drag';
@@ -33,9 +34,13 @@ export function createWindow(root: HTMLElement, store: Store): void {
       { id: 'general', label: 'General' },
       { id: 'controls', label: 'Controls' },
     ],
-    () => place(x, y),
+    () => {
+      controls.cancel();
+      place(x, y);
+    },
   );
   body.append(tabs.list, ...Object.values(tabs.panels));
+  const controls = buildControls(tabs.panels['controls']!, store);
   const form: Form = buildForm(tabs.panels['general']!, {
     sizes: SIZE_LABELS,
     sources: SOURCES,
@@ -63,6 +68,7 @@ export function createWindow(root: HTMLElement, store: Store): void {
   };
   const hide = () => {
     el.hidden = true;
+    controls.cancel();
     untrap?.();
     untrap = undefined;
   };
