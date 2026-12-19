@@ -1,0 +1,47 @@
+# Bum a Reel site
+
+A live macOS desktop in the browser, with Bum a Reel running in the menu bar. Reels are blank for now.
+
+```
+npm ci
+npm run dev        # http://localhost:5173/bum-a-reel/
+npm run build      # typecheck, then vite build into dist/
+npm run preview
+npm run typecheck
+npm run release:env  # prints VITE_RELEASE_* from the latest GitHub release (needs gh and jq)
+```
+
+## Ownership
+
+Each agent edits only its own paths. `src/state.ts`, `src/area.ts`, `src/main.ts`, `index.html` and `tokens.css` are shared: change them only to add something, and say so in the PR.
+
+| Area | Paths | Owns |
+| --- | --- | --- |
+| Desktop | `src/desktop/*` | menu bar, notch, notification, desktop icons, Dock, wallpaper, phone layout |
+| Panel | `src/panel/*` | notch drop, side source buttons, sizes, keyboard and on-screen keys widget, click-outside |
+| Settings and polish | `src/settings/*`, meta tags in `index.html`, `public/` favicons | Settings window, OG tags, favicon, accessibility, reduced motion |
+
+Every area exports `mount(root, store)` from `index.ts`. `main.ts` mounts it into `[data-slot="<area>"]`. Add files under your folder freely.
+
+## Store
+
+`src/state.ts` holds one immutable state and a reducer.
+
+```ts
+const store = createStore();
+store.subscribe((state, prev) => { /* called only when state changed */ });
+store.dispatch({ type: 'setSource', source: 'tiktok' });
+store.getState();
+```
+
+State: `open`, `source` (`instagram | tiktok | youtube`), `paused`, `muted`, `size` (`small | medium | large`), `settingsOpen`, `reelIndex`.
+Actions: `toggle`, `open`, `close`, `next`, `prev`, `togglePause`, `toggleMute`, `setSource`, `setSize`, `openSettings`, `closeSettings`.
+`SIZES` holds the video dimensions: 288x512, 360x640, 432x768. `REELS` is the per-source reel list, empty on purpose. `currentReel(state)` returns `undefined` until it has content, and the panel renders a blank dark area.
+
+## Tokens and icons
+
+`src/styles/tokens.css` has the macOS measurements, materials and their sources. Icons and licences are in `public/icons/README.md`. Reference assets with `import.meta.env.BASE_URL + 'icons/...'`, never an absolute `/icons`.
+
+## Download link
+
+`src/release.ts` exports `release` with `version`, `downloadUrl`, `brewTap` and `brewInstall`. The Pages workflow runs `scripts/release-env.sh` before the build, which sets `VITE_RELEASE_VERSION` and `VITE_RELEASE_DMG_URL` from the latest release. Without them `downloadUrl` is `https://github.com/ibizabroker/bum-a-reel/releases/latest`. A new release redeploys the site through the `workflow_run` trigger in `.github/workflows/pages.yml`.
