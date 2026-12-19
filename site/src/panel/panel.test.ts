@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { createStore, initialState } from '../state';
+import { createFlick } from './flick';
+import { actionFor, identify, type KeyEventLike } from './keymap';
+import { describeChange } from './readout';
+import { collapsedBox, expandedBox, notchPath, springProgress, OPEN_SPRING, CLOSE_SPRING } from './shape';
+
+const key = (k: string, mods: Partial<KeyEventLike> = {}): KeyEventLike => ({
+  key: k,
+  code: '',
+  ctrlKey: false,
+  altKey: false,
+  metaKey: false,
+  ...mods,
+});
+
+describe('identify', () => {
+  it('maps the real keys', () => {
+    expect(identify(key('j'))).toBe('next');
+    expect(identify(key('ArrowDown'))).toBe('next');
+    expect(identify(key('K'))).toBe('prev');
+    expect(identify(key('ArrowUp'))).toBe('prev');
+    expect(identify(key(' '))).toBe('pause');
+    expect(identify(key('m'))).toBe('mute');
+    expect(identify(key('Escape'))).toBe('close');
+  });
+
+  it('maps command digits to sources and control-option-R to toggle', () => {
+    expect(identify(key('1', { metaKey: true }))).toBe('instagram');
+    expect(identify(key('2', { metaKey: true }))).toBe('tiktok');
+    expect(identify(key('3', { metaKey: true }))).toBe('youtube');
+    expect(identify(key('®', { ctrlKey: true, altKey: true, code: 'KeyR' }))).toBe('toggle');
+  });
+
+  it('leaves browser shortcuts and other chords alone', () => {
+    expect(identify(key('j', { metaKey: true }))).toBeNull();
+    expect(identify(key('m', { ctrlKey: true }))).toBeNull();
+    expect(identify(key('1'))).toBeNull();
+    expect(identify(key('r', { ctrlKey: true, altKey: true, code: 'KeyT' }))).toBeNull();
+  });
+});
+
+describe('actionFor', () => {
+  it('only toggles while the panel is closed', () => {
+    expect(actionFor('next', initialState)).toBeUndefined();
+    expect(actionFor('close', initialState)).toBeUndefined();
+    expect(actionFor('toggle', initialState)).toEqual({ type: 'toggle' });
+  });
+
+  it('drives the store while open', () => {
+    const store = createStore({ ...initialState, open: true });
+    store.dispatch(actionFor('pause', store.getState())!);
+    store.dispatch(actionFor('tiktok', store.getState())!);
+    store.dispatch(actionFor('close', store.getState())!);
+    expect(store.getState()).toMatchObject({ paused: true, source: 'tiktok', open: false });
+  });
+});
+
+describe('describeChange', () => {
+  it('names what changed', () => {
+    const open = { ...initialState, open: true };
+    expect(describeChange(open, initialState)).toBe('Panel opened');
+    expect(describeChange({ ...open, muted: false }, open)).toBe('Sound on');
+    expect(describeChange({ ...open, source: 'youtube' }, open)).toBe('Showing YouTube Shorts');
+    expect(describeChange({ ...open }, open)).toBeUndefined();
+  });
+});
+
+describe('flick', () => {
+  it('steps once per gesture and again after the stream goes quiet', () => {
+    const flick = createFlick(40, 200);
+    expect(flick.feed(30, 0)).toBe(0);
+    expect(flick.feed(30, 16)).toBe(1);
+    expect(flick.feed(80, 32)).toBe(0);
+    expect(flick.feed(50, 150)).toBe(0);
+    expect(flick.feed(-60, 600)).toBe(-1);
+  });
+});
+
+describe('shape', () => {
+  it('draws a closed outline with a concave shoulder', () => {
+    const d = notchPath(expandedBox(360, 640, 185));
+    expect(d.startsWith('M0 0 Q10 0 10 10')).toBe(true);
+    expect(d.endsWith('Z')).toBe(true);
+  });
+
+  it('sizes the shape like NotchGeometry', () => {
+    expect(expandedBox(360, 640, 185)).toMatchObject({ w: 380, h: 640 });
+    expect(expandedBox(100, 640, 185).w).toBe(205);
+    expect(collapsedBox(185, 32)).toMatchObject({ w: 205, h: 32 });
+  });
+
+  it('springs from 0 to 1, overshooting only when bouncy', () => {
+    expect(springProgress(0, OPEN_SPRING)).toBe(0);
+    expect(springProgress(2, OPEN_SPRING)).toBeCloseTo(1, 3);
+    const peak = Math.max(...Array.from({ length: 60 }, (_, i) => springProgress(i / 100, OPEN_SPRING)));
+    expect(peak).toBeGreaterThan(1);
+    const critical = Math.max(...Array.from({ length: 60 }, (_, i) => springProgress(i / 100, CLOSE_SPRING)));
+    expect(critical).toBeLessThanOrEqual(1);
+  });
+});
