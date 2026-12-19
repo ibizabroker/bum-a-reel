@@ -18,3 +18,5 @@ for (const [name, mount] of Object.entries(slots)) {
   if (!root) throw new Error(`missing slot: ${name}`);
   mount(root, store);
 }
+
+if (import.meta.env.DEV) (window as unknown as { __store: typeof store }).__store = store;
