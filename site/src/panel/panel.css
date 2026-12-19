@@ -202,16 +202,10 @@
   }
 }
 
-@media (max-width: 480px) {
+/* The phone page has no desktop, so nothing drops out of a notch. */
+@media (max-width: 759.98px) {
+  .bar-panel,
   .keys-hud {
-    left: 8px;
-    width: calc(100vw - 16px);
-  }
-  .keycap {
-    min-width: 30px;
-    padding: 0 5px;
-  }
-  .keycap--wide {
-    min-width: 54px;
+    display: none;
   }
 }
