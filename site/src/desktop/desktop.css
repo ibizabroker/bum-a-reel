@@ -33,17 +33,39 @@
 .wallpaper {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(70% 55% at 78% 8%, rgb(120 70 255 / 0.55), transparent 70%),
-    radial-gradient(60% 50% at 12% 18%, rgb(36 150 190 / 0.35), transparent 70%),
-    radial-gradient(90% 40% at 50% 100%, rgb(255 140 90 / 0.55), transparent 70%),
-    linear-gradient(180deg, #0a0820 0%, #1a0f3a 48%, #3a1450 78%, #6a1f55 100%);
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #a02806 0%, #bd380d 14%, #e64a17 38%, #ff5a1f 62%, #ff6a2c 100%);
 }
 .wallpaper svg {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  right: 0;
+  bottom: 0;
   height: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: visible;
+}
+/* paper grain, which also keeps the gradient from banding */
+.wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .05 0 0 0 0 0 0 0 0 .9 -.36'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (max-aspect-ratio: 3 / 5) {
+  .wallpaper svg {
+    height: 73%;
+    right: -2.5vh;
+  }
+  /* the small print sits over the pack here */
+  .wallpaper::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 80% 0 0;
+    background: linear-gradient(180deg, rgb(92 24 4 / 0), rgb(92 24 4 / 0.86) 50%);
+  }
 }
 
 /* menu bar */
