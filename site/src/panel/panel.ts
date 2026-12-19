@@ -77,7 +77,7 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
 
   const compact = window.matchMedia(COMPACT_QUERY);
   const fit = (state: State): PanelFit =>
-    fitPanel(state.size, { width: window.innerWidth, height: window.innerHeight }, compact.matches);
+    fitPanel(state.panelSize, { width: window.innerWidth, height: window.innerHeight }, compact.matches);
 
   // Touch stands in for the trackpad and the keys. The reels are blank, so a step flashes its arrow.
   let touchStart: { x: number; y: number } | null = null;
@@ -154,7 +154,7 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
     }
     video.classList.toggle('is-paused', state.paused);
     video.classList.toggle('is-muted', state.muted);
-    if (!prev || prev.open !== state.open || prev.size !== state.size) {
+    if (!prev || prev.open !== state.open || prev.panelSize !== state.panelSize) {
       animateTo(poseFor(state), state.open ? OPEN_SPRING : CLOSE_SPRING);
     }
   };
