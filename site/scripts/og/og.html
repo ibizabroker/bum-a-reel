@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; color: #fff;
+    font: 16px -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+    background: radial-gradient(900px 500px at 70% 110%, #5b3df5 0%, transparent 60%),
+      radial-gradient(700px 500px at 10% 0%, #c13584 0%, transparent 55%), #0b0b14; }
+  .bar { height: 37px; background: rgb(0 0 0 / .35); display: flex; align-items: center; padding: 0 18px; gap: 18px; font-size: 14px; }
+  .bar b { font-weight: 700; }
+  .notch { position: absolute; top: 0; left: 508px; width: 185px; height: 32px; background: #000; border-radius: 0 0 10px 10px; }
+  .panel { position: absolute; top: 32px; left: 420px; width: 360px; height: 270px; background: #0b0b0d; border-radius: 0 0 22px 22px; opacity: 0; }
+  .copy { position: absolute; left: 90px; top: 190px; }
+  .copy img { width: 120px; height: 120px; display: block; margin-bottom: 36px; filter: drop-shadow(0 16px 30px rgb(0 0 0 / .5)); }
+  h1 { font-size: 84px; font-weight: 700; letter-spacing: -2px; line-height: 1; }
+  p { margin-top: 20px; font-size: 34px; color: rgb(255 255 255 / .75); }
+  .win { position: absolute; right: 70px; top: 130px; width: 330px; border-radius: 12px; background: rgb(40 40 42 / .9); box-shadow: 0 30px 80px rgb(0 0 0 / .6), 0 0 0 1px rgb(255 255 255 / .12); padding: 16px; }
+  .lights { display: flex; gap: 8px; margin-bottom: 16px; } .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; } .lights i + i { background: #4d4d4d; }
+  .seg { display: flex; background: rgb(255 255 255 / .1); border-radius: 7px; padding: 2px; margin-top: 10px; text-align: center; }
+  .seg span { flex: 1; padding: 4px 0; border-radius: 5px; } .seg .on { background: rgb(255 255 255 / .22); }
+  .row { margin-top: 18px; display: flex; justify-content: space-between; color: rgb(255 255 255 / .7); }
+</style>
+<div class="bar"><span></span><b>Bum a Reel</b><span>File</span><span>Edit</span><span>View</span></div>
+<div class="notch"></div>
+<div class="copy">
+  <img src="../../public/icons/app/icon_512x512.png" alt="" />
+  <h1>Bum a Reel</h1>
+  <p>Reels in your MacBook's notch.</p>
+</div>
+<div class="win">
+  <div class="lights"><i></i><i></i><i></i></div>
+  <div>Panel size</div>
+  <div class="seg"><span>Small</span><span class="on">Medium</span><span>Large</span></div>
+  <div class="row"><span>Toggle panel</span><span>&#8963; &#8997; R</span></div>
+</div>
