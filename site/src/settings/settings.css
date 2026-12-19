@@ -18,6 +18,16 @@
   color-scheme: dark;
 }
 .sw[hidden] { display: none; }
+/* A phone keeps the window whole: it fits under the menu bar and its body scrolls. */
+@media (max-width: 759.98px), (max-height: 499.98px) {
+  .sw:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--menubar-h) - 16px - env(safe-area-inset-bottom));
+  }
+  .sw-titlebar { flex: none; }
+  .sw-body { overflow-y: auto; overscroll-behavior: contain; }
+}
 .sw-dragging { box-shadow: var(--window-shadow); cursor: default; }
 
 .sw-titlebar {
