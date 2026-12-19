@@ -6,7 +6,6 @@ import { createNotch } from './notch';
 import { createNotification } from './notification';
 import { createDesktopIcons } from './icons';
 import { createDock } from './dock';
-import { createPhonePage } from './phone';
 import './desktop.css';
 
 // Controls that open or toggle the panel themselves. Any other click is outside the panel and closes it, as
@@ -32,5 +31,5 @@ export const mount: Mount = (root, store) => {
     if (!target.closest('.dicon')) icons.dispatchEvent(new Event('deselect'));
     if (!target.closest(OPENERS)) store.dispatch({ type: 'close' });
   });
-  root.replaceChildren(desk, createPhonePage());
+  root.replaceChildren(desk);
 };
