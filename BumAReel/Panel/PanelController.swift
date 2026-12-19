@@ -26,6 +26,7 @@ final class PanelController {
     private let sources: [ReelSource]
     private let animator: Animator
     private let selectedSourceStore: SelectedSourceStore
+    private let shortcuts: ShortcutStore
     private var phase = PanelPhase.closed
     private var transition = 0
     private var monitors: [Any] = []
@@ -40,11 +41,12 @@ final class PanelController {
         return seconds > 0 ? .seconds(seconds) : IdleUnloader.defaultTimeout
     }
 
-    init(reels: [any PanelReel], panel: NSPanel, animator: @escaping Animator = PanelController.spring, sleep: @escaping IdleUnloader.Sleep = { try await Task.sleep(for: $0) }, defaults: UserDefaults = .standard) {
+    init(reels: [any PanelReel], panel: NSPanel, animator: @escaping Animator = PanelController.spring, sleep: @escaping IdleUnloader.Sleep = { try await Task.sleep(for: $0) }, defaults: UserDefaults = .standard, shortcuts: ShortcutStore = .shared) {
         self.reels = Dictionary(uniqueKeysWithValues: reels.map { ($0.source.id, $0) })
         sources = reels.map(\.source)
         self.panel = panel
         self.animator = animator
+        self.shortcuts = shortcuts
         selectedSourceStore = SelectedSourceStore(defaults: defaults)
         idleUnloader = IdleUnloader(timeout: Self.idleTimeout, sleep: sleep) { [model] in model.loadedSources = [] }
         model.selectedSource = (reels.first { $0.source.id == selectedSourceStore.id } ?? reels[0]).source
@@ -85,18 +87,19 @@ final class PanelController {
         playSelected()
     }
 
-    /// The position among the side buttons for the shortcut ⌘1 to ⌘9, or nil for any other key. Bare digits are typed on login pages.
-    static func sourceIndex(characters: String?, modifiers: NSEvent.ModifierFlags) -> Int? {
-        guard modifiers.intersection(.deviceIndependentFlagsMask) == .command,
-              let digit = characters.flatMap(Int.init), (1...9).contains(digit) else { return nil }
-        return digit - 1
-    }
-
-    /// Selects the source a ⌘-digit key names. Returns whether the key was used.
-    func switchSource(characters: String?, modifiers: NSEvent.ModifierFlags) -> Bool {
-        guard let index = Self.sourceIndex(characters: characters, modifiers: modifiers), sources.indices.contains(index) else { return false }
-        select(sources[index])
-        return true
+    /// Carries out the action a key names while the panel is open. Returns whether the key was used.
+    /// Only Esc and the source keys are native. The feed keys wait for the page, which can tell a text field from a feed.
+    func perform(_ chord: KeyChord) -> Bool {
+        switch shortcuts.action(for: chord) {
+        case .close:
+            dismiss()
+            return true
+        case .selectSource(let source) where sources.contains(source):
+            select(source)
+            return true
+        default:
+            return false
+        }
     }
 
     private func playSelected() {
@@ -185,12 +188,8 @@ final class PanelController {
             let window = event.window
             let isForPanel = MainActor.assumeIsolated { window != nil && window === self?.panel }
             guard isForPanel else { return event }
-            if event.keyCode == 53 {
-                MainActor.assumeIsolated { self?.dismiss() }
-                return nil
-            }
-            let switched = MainActor.assumeIsolated { self?.switchSource(characters: event.charactersIgnoringModifiers, modifiers: event.modifierFlags) ?? false }
-            return switched ? nil : event
+            let used = MainActor.assumeIsolated { KeyChord(event: event).map { self?.perform($0) ?? false } ?? false }
+            return used ? nil : event
         }
         monitors = [clickOutside, keys].compactMap { $0 }
         // A click in Settings or another of the app's windows passes the global monitor but takes the keys.

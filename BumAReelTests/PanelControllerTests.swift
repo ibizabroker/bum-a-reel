@@ -41,14 +41,14 @@ final class PanelHarness {
     let controller: PanelController
     private var completions: [() -> Void] = []
 
-    init(sources: [ReelSource] = [.instagram], defaults: UserDefaults = ScratchDefaults()) {
+    init(sources: [ReelSource] = [.instagram], defaults: UserDefaults = ScratchDefaults(), shortcuts: ShortcutStore? = nil) {
         let reels = sources.map(FakeReel.init)
         self.reels = reels
         var record: (@escaping () -> Void) -> Void = { _ in }
         controller = PanelController(reels: reels, panel: panel, animator: { _, change, completion in
             change()
             record(completion)
-        }, sleep: { _ in }, defaults: defaults)
+        }, sleep: { _ in }, defaults: defaults, shortcuts: shortcuts ?? .scratch(sources: sources))
         record = { [unowned self] in completions.append($0) }
     }
 
@@ -187,27 +187,12 @@ struct PanelControllerTests {
         #expect(SelectedSourceStore(defaults: defaults).id == "second")
     }
 
-    @Test(arguments: [("1", 0), ("2", 1), ("9", 8)])
-    func commandDigitNamesTheSideButtonPosition(digit: String, index: Int) {
-        #expect(PanelController.sourceIndex(characters: digit, modifiers: .command) == index)
-    }
-
-    @Test(arguments: ["0", "a", "", "12"])
-    func commandWithAnyOtherKeyNamesNoSource(characters: String) {
-        #expect(PanelController.sourceIndex(characters: characters, modifiers: .command) == nil)
-    }
-
-    @Test(arguments: [[], .shift, .option, .control, [.command, .shift]] as [NSEvent.ModifierFlags])
-    func aDigitWithoutExactlyCommandNamesNoSource(modifiers: NSEvent.ModifierFlags) {
-        #expect(PanelController.sourceIndex(characters: "1", modifiers: modifiers) == nil)
-    }
-
     @Test func commandDigitSwitchesThroughTheSameSelectPath() {
         let harness = PanelHarness(sources: [.instagram, .second])
         harness.controller.toggle(on: PanelHarness.laptop)
         let (instagram, second) = (harness.reels[0], harness.reels[1])
 
-        let used = harness.controller.switchSource(characters: "2", modifiers: .command)
+        let used = harness.controller.perform(KeyChord("2", .command))
 
         #expect(used)
         #expect(instagram.commands.last == .pause)
@@ -216,14 +201,41 @@ struct PanelControllerTests {
         #expect(harness.controller.model.selectedSource == .second)
     }
 
+    @Test(arguments: [KeyChord("2"), KeyChord("2", .shift), KeyChord("2", [.command, .shift]), KeyChord("a", .command), KeyChord("j")])
+    func anyOtherKeyIsLeftToThePage(_ chord: KeyChord) {
+        let harness = PanelHarness(sources: [.instagram, .second])
+        harness.controller.toggle(on: PanelHarness.laptop)
+
+        #expect(!harness.controller.perform(chord))
+        #expect(harness.controller.model.selectedSource == .instagram)
+    }
+
     @Test func commandDigitPastTheLastSourceIsLeftToThePage() {
         let harness = PanelHarness(sources: [.instagram, .second])
         harness.controller.toggle(on: PanelHarness.laptop)
 
-        let used = harness.controller.switchSource(characters: "3", modifiers: .command)
-
-        #expect(!used)
+        #expect(!harness.controller.perform(KeyChord("3", .command)))
         #expect(harness.controller.model.selectedSource == .instagram)
+    }
+
+    @Test func aReboundSourceKeySwitchesAndTheOldOneStops() throws {
+        let shortcuts = ShortcutStore.scratch(sources: [.instagram, .second])
+        try shortcuts.assign(KeyChord("t", [.control, .option]), keyCode: 17, to: .selectSource(.second))
+        let harness = PanelHarness(sources: [.instagram, .second], shortcuts: shortcuts)
+        harness.controller.toggle(on: PanelHarness.laptop)
+
+        #expect(!harness.controller.perform(KeyChord("2", .command)))
+        #expect(harness.controller.perform(KeyChord("t", [.control, .option])))
+        #expect(harness.controller.model.selectedSource == .second)
+    }
+
+    @Test func escapeClosesThePanel() {
+        let harness = PanelHarness()
+        harness.controller.toggle(on: PanelHarness.laptop)
+        harness.finishAnimation(0)
+
+        #expect(harness.controller.perform(KeyChord("escape")))
+        #expect(harness.reels[0].commands.last == .pause)
     }
 
     private func openWithMediumSize(_ harness: PanelHarness) {
