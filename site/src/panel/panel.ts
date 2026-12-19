@@ -97,9 +97,10 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
   const poseFor = (state: State): Pose => {
     const notchW = cssPx('--notch-w', 185);
     const notchH = cssPx('--notch-h', 32);
-    if (!state.open) return { box: collapsedBox(notchW, notchH), opacity: 0 };
+    const point = cssPx('--pt', 1);
+    if (!state.open) return { box: collapsedBox(notchW, notchH, point), opacity: 0 };
     const { width, height } = fit(state);
-    return { box: expandedBox(width, height, notchW), opacity: 1 };
+    return { box: expandedBox(width, height, notchW, point), opacity: 1 };
   };
 
   let pose = poseFor(store.getState());
@@ -108,17 +109,18 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
     const { width, height, sides: placement } = fit(state);
     const { w, h } = p.box;
     const below = placement === 'below';
+    const point = cssPx('--pt', 1);
     shape.style.width = `${w}px`;
     shape.style.height = `${h}px`;
     shape.style.clipPath = `path('${notchPath(p.box)}')`;
     frame.dataset.sides = placement;
-    frame.style.width = `${below ? w : w + 2 * SIDE_INSET}px`;
+    frame.style.width = `${below ? w : w + 2 * SIDE_INSET * point}px`;
     frame.style.height = `${below ? h + SIDE_ROW : Math.max(h, height)}px`;
     video.style.width = `${width}px`;
     video.style.height = `${height}px`;
     const o = Math.min(1, Math.max(0, p.opacity));
     video.style.opacity = sides.style.opacity = String(o);
-    sides.style.setProperty('--sides-top', `${(below ? h : cssPx('--notch-h', 32)) + SIDE_BUTTON_GAP}px`);
+    sides.style.setProperty('--sides-top', `${(below ? h : cssPx('--notch-h', 32)) + SIDE_BUTTON_GAP * point}px`);
     const shown = o > 0 || store.getState().open;
     frame.style.visibility = shown ? 'visible' : 'hidden';
     frame.toggleAttribute('inert', !store.getState().open);

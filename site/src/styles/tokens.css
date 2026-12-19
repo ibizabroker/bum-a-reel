@@ -1,5 +1,7 @@
 /*
- * macOS realism tokens, shared by every area. Values are in CSS px, which equal macOS points.
+ * macOS realism tokens, shared by every area. The notch, menu bar, panel and side buttons are in `--pt`, one
+ * macOS point scaled to the window by src/screen.ts, so they keep the share of the screen they have on a Mac.
+ * Text, the Dock and windows are in CSS px, so they stay readable in a small window.
  *
  * Sources and confidence:
  * - Panel sizes, side button size, gap and shoulder radius come from BumAReel/Panel/NotchGeometry.swift.
@@ -11,13 +13,32 @@
  * - SF Pro is never bundled (its licence forbids web use). The system stack falls back to Helvetica Neue
  *   on non-Apple machines.
  */
+/* Registered, so scripts read the computed length instead of the calc() text. */
+@property --notch-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 185px;
+}
+@property --notch-h {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 32px;
+}
+@property --menubar-h {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 32px;
+}
+
 :root {
+  --pt: 1px;
+
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  --notch-w: 185px;
-  --notch-h: 32px;
+  --notch-w: calc(185 * var(--pt));
+  --notch-h: calc(32 * var(--pt));
   --menubar-h: var(--notch-h);
   --menubar-font-size: 13px;
   --menubar-item-pad: 8px;
@@ -29,8 +50,8 @@
   --panel-large-w: 432px;
   --panel-large-h: 768px;
   --panel-shoulder-radius: 10px;
-  --side-button-size: 40px;
-  --side-button-gap: 8px;
+  --side-button-size: calc(40 * var(--pt));
+  --side-button-gap: calc(8 * var(--pt));
   --side-inset: calc(var(--side-button-size) + 2 * var(--side-button-gap));
 
   --dock-h: 64px;
