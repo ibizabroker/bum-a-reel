@@ -120,7 +120,8 @@
 .keys-hud {
   position: fixed;
   left: 20px;
-  bottom: calc(var(--dock-bottom) + var(--dock-h) + 18px);
+  /* Clears the Dock at full magnification (52 x 1.62 pt icons), so the two never touch. */
+  bottom: calc(var(--dock-bottom) + var(--dock-h) + 40px);
   z-index: 40;
   width: 332px;
   padding: 10px 12px 12px;

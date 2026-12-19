@@ -217,7 +217,7 @@
 .desktop-icons {
   position: absolute;
   z-index: 1;
-  top: calc(var(--menubar-h-notch) + 10px + 84px);
+  top: calc(var(--menubar-h) + 6px);
   right: 14px;
   display: flex;
   flex-direction: column;
@@ -413,6 +413,8 @@
   position: absolute;
   left: 14px;
   bottom: 12px;
+  /* Wraps before it reaches the magnified Dock on narrow windows. */
+  max-width: calc(50vw - 210px);
 }
 
 @media (max-width: 1000px) {
