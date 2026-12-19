@@ -1,10 +1,6 @@
 import AppKit
 import KeyboardShortcuts
 
-extension KeyboardShortcuts.Name {
-    static let togglePanel = Self("togglePanel", initial: .init(.r, modifiers: [.control, .option]))
-}
-
 @MainActor
 final class HotkeyController {
     init(onToggle: @escaping (NSScreen) -> Void) {
