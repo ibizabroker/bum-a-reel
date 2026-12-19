@@ -84,6 +84,7 @@ check('notch is centred', near(notch.left + notch.width / 2, 720));
 const icons = await rect(page, '.desktop-icons');
 check('desktop icons sit at the top right under the menu bar', icons.top >= menubar.bottom && icons.top <= menubar.bottom + 12 && icons.right > 1400);
 await page.waitForSelector('.banner.is-shown');
+await page.waitForTimeout(600);
 const banner = await rect(page, '.banner');
 const bannerOnTop = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.banner'), {
   x: (icons.left + icons.right) / 2,
@@ -276,7 +277,7 @@ await page.context().close();
 for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 982 }]) {
   const p = await open(viewport);
   const tag = viewport.width;
-  await p.waitForTimeout(1600);
+  await p.waitForTimeout(2000);
   await shot(p, `${tag}-closed`);
   for (const [label, w, h] of [['Small', 288, 512], ['Medium', 360, 640], ['Large', 432, 768]]) {
     await setSize(p, label);
@@ -326,6 +327,9 @@ async function swipe(page, x, fromY, toY) {
 const phone = await open({ width: 390, height: 844 }, PHONE);
 const pvp = { width: 390, height: 844 };
 await phone.waitForSelector('.banner.is-shown');
+await phone.waitForTimeout(600);
+const pBanner = await rect(phone, '.banner');
+check('phone: the notification spans the width with equal margins', inside(pBanner, pvp) && near(pBanner.left, pvp.width - pBanner.right), JSON.stringify(pBanner));
 check('phone: the desktop, menu bar, notch and dock are on screen', (await visible(phone, '.desk')) && (await visible(phone, '.menubar')) && (await visible(phone, '[data-notch]')) && (await visible(phone, '.dock')));
 check('phone: the menu bar keeps the app name, status item and time', (await visible(phone, '.menu-app')) && (await visible(phone, '[data-status-item]')) && !(await visible(phone, '.menu-clock-day')) && /\d:\d\d/.test(await phone.locator('.menu-clock').innerText()));
 check('phone: the notification names the tap', (await phone.locator('.banner-line').innerText()).startsWith('Tap the notch'));
@@ -392,7 +396,10 @@ await phone.context().close();
 for (const vp of [{ width: 430, height: 932 }, { width: 375, height: 667 }, { width: 844, height: 390 }]) {
   const p = await open(vp, PHONE);
   const tag = `${vp.width}x${vp.height}`;
-  await p.waitForTimeout(1600);
+  await p.waitForSelector('.banner.is-shown');
+  await p.waitForTimeout(600);
+  const banner = await rect(p, '.banner');
+  check(`${tag}: the notification lies inside the screen`, inside(banner, vp) && (vp.width >= 760 || near(banner.left, vp.width - banner.right)), JSON.stringify(banner));
   await shot(p, `${tag}-phone-closed`);
   check(`${tag}: nothing scrolls`, await fitsScreen(p));
   check(`${tag}: the dock and desktop icons are on screen`, inside(await rect(p, '.dock'), vp) && inside(await rect(p, '.desktop-icons'), vp));
