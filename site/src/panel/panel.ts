@@ -1,4 +1,5 @@
-import { SIZES, SOURCES, type Source, type State, type Store } from '../state';
+import { SOURCES, type Source, type State, type Store } from '../state';
+import { COMPACT_QUERY, SIDE_ROW, fitPanel, type PanelFit } from '../screen';
 import { cssPx, el, glyph, isolatePointer, reducedMotion } from './dom';
 import { createFlick } from './flick';
 import type { Command } from './keymap';
@@ -71,29 +72,35 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
     { passive: false },
   );
 
+  const compact = window.matchMedia(COMPACT_QUERY);
+  const fit = (state: State): PanelFit =>
+    fitPanel(state.size, { width: window.innerWidth, height: window.innerHeight }, compact.matches);
+
   const poseFor = (state: State): Pose => {
     const notchW = cssPx('--notch-w', 185);
     const notchH = cssPx('--notch-h', 32);
     if (!state.open) return { box: collapsedBox(notchW, notchH), opacity: 0 };
-    const { width, height } = SIZES[state.size];
+    const { width, height } = fit(state);
     return { box: expandedBox(width, height, notchW), opacity: 1 };
   };
 
   let pose = poseFor(store.getState());
   let raf = 0;
   const apply = (p: Pose, state: State) => {
-    const { width, height } = SIZES[state.size];
+    const { width, height, sides: placement } = fit(state);
     const { w, h } = p.box;
+    const below = placement === 'below';
     shape.style.width = `${w}px`;
     shape.style.height = `${h}px`;
     shape.style.clipPath = `path('${notchPath(p.box)}')`;
-    frame.style.width = `${w + 2 * SIDE_INSET}px`;
-    frame.style.height = `${Math.max(h, height)}px`;
+    frame.dataset.sides = placement;
+    frame.style.width = `${below ? w : w + 2 * SIDE_INSET}px`;
+    frame.style.height = `${below ? h + SIDE_ROW : Math.max(h, height)}px`;
     video.style.width = `${width}px`;
     video.style.height = `${height}px`;
     const o = Math.min(1, Math.max(0, p.opacity));
     video.style.opacity = sides.style.opacity = String(o);
-    sides.style.setProperty('--sides-top', `${cssPx('--notch-h', 32) + SIDE_BUTTON_GAP}px`);
+    sides.style.setProperty('--sides-top', `${(below ? h : cssPx('--notch-h', 32)) + SIDE_BUTTON_GAP}px`);
     const shown = o > 0 || store.getState().open;
     frame.style.visibility = shown ? 'visible' : 'hidden';
     frame.toggleAttribute('inert', !store.getState().open);
@@ -137,6 +144,12 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
   render(store.getState());
   apply(pose, store.getState());
   store.subscribe(render);
+  // A rotation or a resize moves the target, so jump to it rather than spring from a stale box.
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(raf);
+    pose = poseFor(store.getState());
+    apply(pose, store.getState());
+  });
   return { el: frame };
 }
 

@@ -82,6 +82,10 @@
   gap: var(--side-button-gap);
 }
 
+.bar-panel[data-sides='below'] .bar-panel__col {
+  flex-direction: row;
+}
+
 .side-button {
   display: grid;
   place-items: center;
