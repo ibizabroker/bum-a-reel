@@ -9,6 +9,8 @@ struct LoginOption: Hashable, Sendable {
 struct ReelSource: Identifiable, Hashable, Sendable {
     let id: String
     let displayName: String
+    /// The name without the feed kind, for rows that already show the source glyph.
+    let shortName: String
     /// Name of the brand glyph in the asset catalog. The glyphs are Simple Icons 16.41.0 (CC0, simpleicons.org). The marks stay their owners' trademarks.
     let iconAsset: String
     let startURL: URL
@@ -52,6 +54,7 @@ extension ReelSource {
     static let instagram = ReelSource(
         id: "instagram",
         displayName: "Instagram Reels",
+        shortName: "Instagram",
         iconAsset: "SourceInstagram",
         startURL: URL(string: "https://www.instagram.com/reels/")!,
         feedPath: "/reels",
@@ -67,6 +70,7 @@ extension ReelSource {
     static let tiktok = ReelSource(
         id: "tiktok",
         displayName: "TikTok",
+        shortName: "TikTok",
         iconAsset: "SourceTikTok",
         startURL: URL(string: "https://www.tiktok.com/foryou")!,
         feedPath: "/foryou",
@@ -87,6 +91,7 @@ extension ReelSource {
     static let youtube = ReelSource(
         id: "youtube",
         displayName: "YouTube Shorts",
+        shortName: "YouTube",
         iconAsset: "SourceYouTube",
         startURL: URL(string: "https://m.youtube.com/shorts")!,
         feedPath: "/shorts",

@@ -7,13 +7,24 @@ struct SourceDataRow: View {
     @State private var confirming = false
 
     var body: some View {
-        LabeledContent(source.displayName) {
+        LabeledContent {
             Button("Log out & clear data", role: .destructive) { confirming = true }
                 .confirmationDialog("Clear \(source.displayName) data?", isPresented: $confirming) {
                     Button("Log out & clear data", role: .destructive) { Task { await clear() } }
                 } message: {
                     Text("Removes cookies and site data for this source.")
                 }
+        } label: {
+            Label {
+                Text(source.shortName)
+            } icon: {
+                Image(source.iconAsset)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 14, height: 14)
+                    .foregroundStyle(.primary)
+            }
         }
         if let message {
             Text(message).font(.caption).foregroundStyle(.secondary)
