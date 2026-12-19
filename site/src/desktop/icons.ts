@@ -23,11 +23,14 @@ export function createDesktopIcons(): HTMLElement {
     { label: 'Source code', href: release.repoUrl, tile: githubTile() },
   ];
   const wrap = el('nav', 'desktop-icons', { 'aria-label': 'Desktop' });
+  let pointerType = '';
   const anchors = items.map((item) => {
     const a = el('a', 'dicon', { href: item.href, target: '_blank', rel: 'noopener' }, item.tile, el('span', 'dicon-label', {}, item.label));
-    // A real desktop selects on a single click and opens on a double click. Keyboard Enter (detail 0) follows the link.
+    a.addEventListener('pointerdown', (e) => (pointerType = e.pointerType));
+    // A real desktop selects on a single click and opens on a double click. Keyboard Enter (detail 0) and a
+    // tap, which has no double, follow the link.
     a.addEventListener('click', (e) => {
-      if (e.detail === 0) return;
+      if (e.detail === 0 || pointerType === 'touch') return;
       e.preventDefault();
       select(a);
       if (e.detail >= 2) window.open(item.href, '_blank', 'noopener');
