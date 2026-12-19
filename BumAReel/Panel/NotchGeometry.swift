@@ -19,8 +19,8 @@ struct NotchLayout: Equatable, Sendable {
     var shapeWidth: CGFloat
     /// The collapsed shape: the notch itself, or a small pill at the top centre of a screen without one.
     var collapsedSize: CGSize
-    /// Height kept clear at the top so content never sits under the notch or menu bar.
-    var topInset: CGFloat
+    /// Height of the notch, or 0 on a screen without one. The reel runs up behind it, and the side buttons start below it.
+    var notchHeight: CGFloat
 }
 
 enum NotchGeometry {
@@ -42,13 +42,12 @@ enum NotchGeometry {
     static func layout(screenFrame: CGRect, notch: CGRect?, size: PanelSize) -> NotchLayout {
         let video = size.videoSize
         let collapsed = notch?.size ?? pillSize
-        let topInset = notch?.height ?? 0
         let contentWidth = max(video.width, collapsed.width)
         let shapeFullWidth = contentWidth + 2 * shoulderRadius
         let width = shapeFullWidth + 2 * sideInset
-        let height = topInset + video.height
+        let height = video.height
         let midX = notch?.midX ?? screenFrame.midX
         let frame = CGRect(x: midX - width / 2, y: screenFrame.maxY - height, width: width, height: height)
-        return NotchLayout(frame: frame, shapeWidth: shapeFullWidth, collapsedSize: collapsed, topInset: topInset)
+        return NotchLayout(frame: frame, shapeWidth: shapeFullWidth, collapsedSize: collapsed, notchHeight: notch?.height ?? 0)
     }
 }

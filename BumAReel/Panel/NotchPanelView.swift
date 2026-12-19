@@ -38,18 +38,15 @@ struct NotchPanelView: View {
         )
 
         ZStack(alignment: .top) {
-            VStack(spacing: 0) {
-                Color.clear.frame(height: layout.topInset)
-                ReelStack(selected: model.selectedSource, loaded: model.loadedSources).frame(width: layout.shapeWidth - 2 * shoulder, height: layout.frame.height - layout.topInset)
-            }
-            .padding(.horizontal, shoulder)
-            .frame(width: layout.shapeWidth, height: layout.frame.height)
-            .opacity(model.isExpanded ? 1 : 0)
-            .frame(width: width, height: height, alignment: .top)
-            .background(.black)
-            .clipShape(shape)
+            ReelStack(selected: model.selectedSource, loaded: model.loadedSources)
+                .frame(width: layout.shapeWidth - 2 * shoulder, height: layout.frame.height)
+                .padding(.horizontal, shoulder)
+                .opacity(model.isExpanded ? 1 : 0)
+                .frame(width: width, height: height, alignment: .top)
+                .background(.black)
+                .clipShape(shape)
             SideButtons(controller: controller)
-                .padding(.top, layout.topInset + NotchGeometry.sideButtonGap)
+                .padding(.top, layout.notchHeight + NotchGeometry.sideButtonGap)
                 .opacity(model.isExpanded ? 1 : 0)
                 .allowsHitTesting(model.isExpanded)
         }

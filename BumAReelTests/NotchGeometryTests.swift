@@ -30,9 +30,20 @@ struct NotchGeometryTests {
         #expect(layout.frame.midX == notch.midX)
         #expect(layout.shapeWidth == 360 + 2 * NotchGeometry.shoulderRadius)
         #expect(layout.frame.width == layout.shapeWidth + 2 * NotchGeometry.sideInset)
-        #expect(layout.frame.height == 33.5 + 640)
+        #expect(layout.frame.height == 640)
         #expect(layout.collapsedSize == notch.size)
-        #expect(layout.topInset == 33.5)
+        #expect(layout.notchHeight == 33.5)
+    }
+
+    @Test(arguments: PanelSize.allCases)
+    func reelRunsBehindTheNotchAndClearsYouTubesMenuButton(size: PanelSize) throws {
+        let notch = try #require(builtInNotch)
+        let layout = NotchGeometry.layout(screenFrame: builtIn, notch: notch, size: size)
+        let reelMaxX = layout.frame.midX + size.videoSize.width / 2
+        let youTubeMenuButtonWidth: CGFloat = 48
+        #expect(layout.frame.maxY == notch.maxY)
+        #expect(layout.frame.height == size.videoSize.height)
+        #expect(reelMaxX - notch.maxX >= youTubeMenuButtonWidth)
     }
 
     @Test(arguments: PanelSize.allCases)
@@ -46,6 +57,7 @@ struct NotchGeometryTests {
         #expect(layout.frame.midX == 960)
         #expect(layout.frame.maxY == 1080)
         #expect(layout.collapsedSize == NotchGeometry.pillSize)
-        #expect(layout.topInset == 0)
+        #expect(layout.notchHeight == 0)
+        #expect(layout.frame.height == PanelSize.small.videoSize.height)
     }
 }
