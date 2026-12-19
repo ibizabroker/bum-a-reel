@@ -26,6 +26,8 @@ export function appIcon(className = ''): HTMLImageElement {
   return el('img', className, {
     src: asset('icons/app/icon_256x256.png'),
     alt: '',
+    width: '256',
+    height: '256',
     draggable: 'false',
   });
 }

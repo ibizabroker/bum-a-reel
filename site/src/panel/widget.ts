@@ -15,7 +15,7 @@ const CAPS: readonly Cap[] = [
   { command: 'prev', face: 'K', name: 'K', label: 'previous', shortcut: 'k' },
   { command: 'pause', face: 'space', name: 'Space', label: 'pause', shortcut: ' ', wide: true },
   { command: 'mute', face: 'M', name: 'M', label: 'mute', shortcut: 'm' },
-  { command: 'close', face: 'esc', name: 'Escape', label: 'close', shortcut: 'Escape' },
+  { command: 'close', face: 'esc', name: 'Esc', label: 'close', shortcut: 'Escape' },
   { command: 'toggle', face: '⌃⌥R', name: 'Control Option R', label: 'toggle', shortcut: 'Control+Alt+R' },
 ];
 
