@@ -29,6 +29,8 @@ export interface State {
   readonly paused: boolean;
   readonly muted: boolean;
   readonly size: Size;
+  /** The size the panel last opened at. A change to `size` waits for the next open, as in the app. */
+  readonly panelSize: Size;
   readonly settingsOpen: boolean;
   readonly reelIndex: number;
 }
@@ -52,6 +54,7 @@ export const initialState: State = {
   paused: false,
   muted: true,
   size: 'medium',
+  panelSize: 'medium',
   settingsOpen: false,
   reelIndex: 0,
 };
@@ -62,12 +65,16 @@ function step(state: State, delta: number): State {
   return { ...state, reelIndex };
 }
 
+function opened(state: State): State {
+  return { ...state, open: true, panelSize: state.size };
+}
+
 export function reduce(state: State, action: Action): State {
   switch (action.type) {
     case 'toggle':
-      return { ...state, open: !state.open };
+      return state.open ? { ...state, open: false } : opened(state);
     case 'open':
-      return { ...state, open: true };
+      return state.open ? state : opened(state);
     case 'close':
       return { ...state, open: false };
     case 'next':

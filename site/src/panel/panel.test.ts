@@ -115,3 +115,15 @@ describe('classifyTouch', () => {
     expect(classifyTouch(140, -60)).toBeNull();
   });
 });
+
+describe('panel size', () => {
+  it('waits for the next open to apply a new size', () => {
+    const store = createStore();
+    store.dispatch({ type: 'open' });
+    store.dispatch({ type: 'setSize', size: 'large' });
+    expect(store.getState().panelSize).toBe('medium');
+    store.dispatch({ type: 'close' });
+    store.dispatch({ type: 'toggle' });
+    expect(store.getState().panelSize).toBe('large');
+  });
+});
