@@ -1,3 +1,5 @@
+import { DEFAULT_KEYS, refusal, type Keys, type Rebindable } from './keys';
+
 export const SOURCES = ['instagram', 'tiktok', 'youtube'] as const;
 export type Source = (typeof SOURCES)[number];
 
@@ -33,6 +35,8 @@ export interface State {
   readonly panelSize: Size;
   readonly settingsOpen: boolean;
   readonly reelIndex: number;
+  /** Every shortcut that can change. Lives for the visit only, so a reload returns to the defaults. */
+  readonly keys: Keys;
 }
 
 export type Action =
@@ -46,7 +50,9 @@ export type Action =
   | { type: 'setSource'; source: Source }
   | { type: 'setSize'; size: Size }
   | { type: 'openSettings' }
-  | { type: 'closeSettings' };
+  | { type: 'closeSettings' }
+  | { type: 'bind'; id: Rebindable; combo: string }
+  | { type: 'resetKeys' };
 
 export const initialState: State = {
   open: false,
@@ -57,6 +63,7 @@ export const initialState: State = {
   panelSize: 'medium',
   settingsOpen: false,
   reelIndex: 0,
+  keys: DEFAULT_KEYS,
 };
 
 function step(state: State, delta: number): State {
@@ -93,6 +100,10 @@ export function reduce(state: State, action: Action): State {
       return { ...state, settingsOpen: true };
     case 'closeSettings':
       return { ...state, settingsOpen: false };
+    case 'bind':
+      return refusal(state.keys, action.id, action.combo) ? state : { ...state, keys: { ...state.keys, [action.id]: action.combo } };
+    case 'resetKeys':
+      return state.keys === DEFAULT_KEYS ? state : { ...state, keys: DEFAULT_KEYS };
   }
 }
 

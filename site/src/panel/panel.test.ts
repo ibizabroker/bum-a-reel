@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createStore, initialState } from '../state';
 import { classifyTouch, createFlick } from './flick';
+import { DEFAULT_KEYS, shortcut, spoken } from '../keys';
 import { actionFor, identify, type KeyEventLike } from './keymap';
 import { describeChange } from './readout';
 import { collapsedBox, expandedBox, notchPath, springProgress, OPEN_SPRING, CLOSE_SPRING } from './shape';
@@ -16,27 +17,75 @@ const key = (k: string, mods: Partial<KeyEventLike> = {}): KeyEventLike => ({
 
 describe('identify', () => {
   it('maps the real keys', () => {
-    expect(identify(key('j'))).toBe('next');
-    expect(identify(key('ArrowDown'))).toBe('next');
-    expect(identify(key('K'))).toBe('prev');
-    expect(identify(key('ArrowUp'))).toBe('prev');
-    expect(identify(key(' '))).toBe('pause');
-    expect(identify(key('m'))).toBe('mute');
-    expect(identify(key('Escape'))).toBe('close');
+    expect(identify(key('j'), DEFAULT_KEYS)).toBe('next');
+    expect(identify(key('ArrowDown'), DEFAULT_KEYS)).toBe('next');
+    expect(identify(key('K'), DEFAULT_KEYS)).toBe('prev');
+    expect(identify(key('ArrowUp'), DEFAULT_KEYS)).toBe('prev');
+    expect(identify(key(' '), DEFAULT_KEYS)).toBe('pause');
+    expect(identify(key('m'), DEFAULT_KEYS)).toBe('mute');
+    expect(identify(key('Escape'), DEFAULT_KEYS)).toBe('close');
   });
 
   it('maps command digits to sources and control-option-R to toggle', () => {
-    expect(identify(key('1', { metaKey: true }))).toBe('instagram');
-    expect(identify(key('2', { metaKey: true }))).toBe('tiktok');
-    expect(identify(key('3', { metaKey: true }))).toBe('youtube');
-    expect(identify(key('®', { ctrlKey: true, altKey: true, code: 'KeyR' }))).toBe('toggle');
+    expect(identify(key('1', { metaKey: true }), DEFAULT_KEYS)).toBe('instagram');
+    expect(identify(key('2', { metaKey: true }), DEFAULT_KEYS)).toBe('tiktok');
+    expect(identify(key('3', { metaKey: true }), DEFAULT_KEYS)).toBe('youtube');
+    expect(identify(key('®', { ctrlKey: true, altKey: true, code: 'KeyR' }), DEFAULT_KEYS)).toBe('toggle');
   });
 
   it('leaves browser shortcuts and other chords alone', () => {
-    expect(identify(key('j', { metaKey: true }))).toBeNull();
-    expect(identify(key('m', { ctrlKey: true }))).toBeNull();
-    expect(identify(key('1'))).toBeNull();
-    expect(identify(key('r', { ctrlKey: true, altKey: true, code: 'KeyT' }))).toBeNull();
+    expect(identify(key('j', { metaKey: true }), DEFAULT_KEYS)).toBeNull();
+    expect(identify(key('m', { ctrlKey: true }), DEFAULT_KEYS)).toBeNull();
+    expect(identify(key('1'), DEFAULT_KEYS)).toBeNull();
+    expect(identify(key('r', { ctrlKey: true, altKey: true, code: 'KeyT' }), DEFAULT_KEYS)).toBeNull();
+  });
+});
+
+describe('rebinding', () => {
+  const bind = (id: 'next' | 'toggle', combo: string) => {
+    const store = createStore();
+    store.dispatch({ type: 'bind', id, combo });
+    return store.getState().keys;
+  };
+
+  it('moves a command to its new key and frees the old one', () => {
+    const keys = bind('next', 'N');
+    expect(identify(key('n'), keys)).toBe('next');
+    expect(identify(key('j'), keys)).toBeNull();
+  });
+
+  it('keeps arrows and escape fixed', () => {
+    const keys = bind('next', 'N');
+    expect(identify(key('ArrowDown'), keys)).toBe('next');
+    expect(identify(key('ArrowUp'), keys)).toBe('prev');
+    expect(identify(key('Escape'), keys)).toBe('close');
+  });
+
+  it('refuses a key another command holds, and a toggle without a modifier', () => {
+    expect(bind('next', 'K').next).toBe('J');
+    expect(bind('toggle', 'T').toggle).toBe('⌃⌥R');
+    expect(bind('toggle', '⌘T').toggle).toBe('⌘T');
+  });
+
+  it('matches a rebound chord by physical key', () => {
+    const keys = bind('toggle', '⌃⌥T');
+    expect(identify(key('†', { ctrlKey: true, altKey: true, code: 'KeyT' }), keys)).toBe('toggle');
+    expect(identify(key('®', { ctrlKey: true, altKey: true, code: 'KeyR' }), keys)).toBeNull();
+  });
+
+  it('returns to the defaults on reset', () => {
+    const store = createStore();
+    store.dispatch({ type: 'bind', id: 'mute', combo: 'X' });
+    store.dispatch({ type: 'resetKeys' });
+    expect(store.getState().keys).toEqual(DEFAULT_KEYS);
+  });
+});
+
+describe('key names', () => {
+  it('speaks and abbreviates a chord', () => {
+    expect(spoken('⌃⌥R')).toBe('Control Option R');
+    expect(shortcut('⌃⌥R')).toBe('Control+Alt+r');
+    expect(shortcut('Space')).toBe('Space');
   });
 });
 

@@ -8,7 +8,7 @@ export function bindKeyboard(store: Store, widget: Widget, perform: (command: Co
   window.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.isComposing || isTypingTarget(e.target)) return;
     const state = store.getState();
-    const command = identify(e);
+    const command = identify(e, state.keys);
     if (!command) return;
     // Settings owns the other keys while it is open. The global shortcut and Esc still reach the panel.
     if (state.settingsOpen && command !== 'toggle' && command !== 'close') return;
