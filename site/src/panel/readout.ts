@@ -7,7 +7,7 @@ export const SOURCE_NAMES = {
   youtube: 'YouTube Shorts',
 } as const;
 
-export const CLOSED_HINT = 'The panel is closed. Press ⌃⌥R to open it.';
+export const closedHint = (toggle: string) => `The panel is closed. Press ${toggle} to open it.`;
 
 /** What the readout says after a state change, or undefined when nothing the user sees changed. */
 export function describeChange(state: State, prev: State): string | undefined {

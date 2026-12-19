@@ -1,36 +1,18 @@
-import type { Action, Source, State } from '../state';
+import { commandFor, comboOf, type KeyEventLike, type Keys, type Rebindable } from '../keys';
+import type { Action, State } from '../state';
 
-export type Command = 'next' | 'prev' | 'pause' | 'mute' | 'close' | 'toggle' | Source;
+export type Command = Rebindable | 'close';
 
-export interface KeyEventLike {
-  readonly key: string;
-  readonly code: string;
-  readonly ctrlKey: boolean;
-  readonly altKey: boolean;
-  readonly metaKey: boolean;
-}
+export type { KeyEventLike };
 
-const SOURCE_KEYS: Readonly<Record<string, Source>> = {
-  '1': 'instagram',
-  '2': 'tiktok',
-  '3': 'youtube',
-};
-
-const PLAIN_KEYS: Readonly<Record<string, Command>> = {
-  j: 'next',
-  arrowdown: 'next',
-  k: 'prev',
-  arrowup: 'prev',
-  ' ': 'pause',
-  m: 'mute',
-  escape: 'close',
-};
-
-export function identify(e: KeyEventLike): Command | null {
-  if (e.ctrlKey && e.altKey && !e.metaKey) return e.code === 'KeyR' ? 'toggle' : null;
-  if (e.metaKey && !e.ctrlKey && !e.altKey) return SOURCE_KEYS[e.key] ?? null;
-  if (e.ctrlKey || e.altKey || e.metaKey) return null;
-  return PLAIN_KEYS[e.key.toLowerCase()] ?? null;
+/** ↑ ↓ and Esc are not rebindable. Every other key comes from the bindings in the store. */
+export function identify(e: KeyEventLike, keys: Keys): Command | null {
+  if (!e.ctrlKey && !e.altKey && !e.metaKey) {
+    if (e.key === 'ArrowDown') return 'next';
+    if (e.key === 'ArrowUp') return 'prev';
+    if (e.key === 'Escape') return 'close';
+  }
+  return commandFor(keys, comboOf(e)) ?? null;
 }
 
 export function actionFor(command: Command, state: State): Action | undefined {

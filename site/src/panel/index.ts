@@ -3,14 +3,14 @@ import type { Mount } from '../area';
 import { bindKeyboard } from './keyboard';
 import { actionFor, type Command } from './keymap';
 import { createNotchPanel } from './panel';
-import { CLOSED_HINT, describeChange, describeStep } from './readout';
+import { closedHint, describeChange, describeStep } from './readout';
 import { createWidget } from './widget';
 
 export const mount: Mount = (root, store) => {
   const perform = (command: Command): boolean => {
     const action = actionFor(command, store.getState());
     if (!action) {
-      widget.say(CLOSED_HINT);
+      widget.say(closedHint(store.getState().keys.toggle));
       return false;
     }
     store.dispatch(action);
