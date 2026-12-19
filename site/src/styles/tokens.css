@@ -3,9 +3,9 @@
  *
  * Sources and confidence:
  * - Panel sizes, side button size, gap and shoulder radius come from BumAReel/Panel/NotchGeometry.swift.
- * - Notch and menu bar numbers are the 14-inch MacBook Pro default scaled mode (1512x982 pt), read from
- *   screenshots: the notch is about 185x32 pt, and the menu bar there is about 37 pt tall. Non-notch Macs
- *   (and NSStatusBar.thickness) use 24 pt. Not measured on hardware here.
+ * - On a notched MacBook the menu bar is exactly as tall as the notch (NSScreen.safeAreaInsets.top), so one
+ *   token sets both. Measured on a 15-inch MacBook Air at 1710x1107 pt: notch 185 pt wide, notch and menu bar
+ *   33.5 pt tall. 32 pt is the 14-inch MacBook Pro default (1512x982 pt), not measured here.
  * - Traffic lights are 12 pt circles with 8 pt gaps and the Sequoia colours. Window radius is 10 pt
  *   (Sequoia) and 16 pt for Tahoe-style windows. Shadows and materials are visual matches, not Apple values.
  * - SF Pro is never bundled (its licence forbids web use). The system stack falls back to Helvetica Neue
@@ -16,16 +16,11 @@
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  --menubar-h: 24px;
-  --menubar-h-notch: 37px;
-  --menubar-font-size: 13px;
-  --menubar-item-pad: 8px;
-
   --notch-w: 185px;
   --notch-h: 32px;
-  --notch-radius-bottom: 10px;
-  --pill-w: 120px;
-  --pill-h: 24px;
+  --menubar-h: var(--notch-h);
+  --menubar-font-size: 13px;
+  --menubar-item-pad: 8px;
 
   --panel-small-w: 288px;
   --panel-small-h: 512px;

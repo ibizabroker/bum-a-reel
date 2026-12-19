@@ -21,7 +21,7 @@ export const mount: Mount = (root, store) => {
     icons,
     createNotification(store),
     createMenuBar(store),
-    createNotch(),
+    createNotch(store),
     createDock(store),
     el('p', 'legal legal-desk', {}, 'Not affiliated with Instagram, TikTok or YouTube.'),
   );
