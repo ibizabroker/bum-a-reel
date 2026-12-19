@@ -205,6 +205,23 @@ const focusInSettings = () => page.evaluate(() => document.querySelector('.sw').
 check('Settings takes focus', await focusInSettings());
 for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
 check('Settings keeps Tab inside', await focusInSettings());
+const settingsText = await page.locator('.sw').innerText();
+check('Settings titled like the app', (await page.locator('.sw-title').innerText()) === 'Bum a Reel Settings');
+for (const text of ['Panel size', 'Applied the next time the panel opens.', 'Toggle panel', 'Launch at login', 'Check for updates automatically', 'Sources', 'Instagram', 'TikTok', 'YouTube'])
+  check(`Settings shows "${text}"`, settingsText.includes(text));
+check('Settings drops the version row and the live-resize caption', !/Version|Check for Updates|right away/.test(settingsText));
+check('Settings has a log out button per source', (await page.getByRole('button', { name: /Log out and clear data/ }).count()) === 3);
+const logout = page.getByRole('button', { name: /Log out and clear data for Instagram/ });
+await logout.click();
+check('log out button is a harmless press', await settingsOpen(page));
+const login = page.getByRole('switch', { name: 'Launch at login' });
+const wasOn = (await login.getAttribute('aria-checked')) === 'true';
+await login.click();
+check('switch toggles', (await login.getAttribute('aria-checked')) === String(!wasOn));
+await login.focus();
+await page.keyboard.press('Space');
+check('switch toggles back with the keyboard', (await login.getAttribute('aria-checked')) === String(wasOn));
+check('update switch is a labelled switch', (await page.getByRole('switch', { name: 'Check for updates automatically' }).count()) === 1);
 await page.getByRole('radio', { name: 'Medium' }).focus();
 await page.keyboard.press('ArrowRight');
 check('arrow keys move the size control', (await page.getByRole('radio', { name: 'Large' }).getAttribute('aria-checked')) === 'true');
@@ -230,12 +247,19 @@ await page.mouse.up();
 await status.click();
 await settle(page);
 check('status item opens the panel while Settings is open', await isOpen(page));
-for (const [label, w, h] of [['Small', 288, 512], ['Large', 432, 768], ['Medium', 360, 640]]) {
+const panelBox = async () => {
+  const video = await rect(page, '.bar-panel__video');
+  return `${video.width}x${video.height}`;
+};
+for (const [label, now, next] of [['Small', '360x640', '288x512'], ['Large', '288x512', '432x768'], ['Medium', '432x768', '360x640']]) {
   await page.getByRole('radio', { name: label }).click();
   await settle(page);
-  const video = await rect(page, '.bar-panel__video');
-  const shape = await rect(page, '.bar-panel__shape');
-  check(`${label} resizes the open panel to ${w}x${h}`, video.width === w && video.height === h && shape.width === w + 20 && shape.height === h, `${video.width}x${video.height}, shape ${shape.width}x${shape.height}`);
+  check(`${label} leaves the open panel at ${now}`, (await panelBox()) === now, await panelBox());
+  await page.keyboard.press('Escape');
+  await settle(page);
+  await page.keyboard.press('Control+Alt+KeyR');
+  await settle(page);
+  check(`${label} applies at ${next} on the next open`, (await panelBox()) === next, await panelBox());
 }
 check('clicks in Settings keep the panel open', await isOpen(page));
 await page.keyboard.press('Escape');
