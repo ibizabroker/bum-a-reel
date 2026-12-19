@@ -1,5 +1,6 @@
 import { SOURCES, type Size, type Store } from '../state';
 import { buildForm, type Form } from './form';
+import { createTabs } from './tabs';
 import { clamp, makeDraggable } from './drag';
 import { trapFocus } from './focus';
 
@@ -27,7 +28,15 @@ export function createWindow(root: HTMLElement, store: Store): void {
 
   const titlebar = el.querySelector<HTMLElement>('.sw-titlebar')!;
   const body = el.querySelector<HTMLElement>('.sw-body')!;
-  const form: Form = buildForm(body, {
+  const tabs = createTabs(
+    [
+      { id: 'general', label: 'General' },
+      { id: 'controls', label: 'Controls' },
+    ],
+    () => place(x, y),
+  );
+  body.append(tabs.list, ...Object.values(tabs.panels));
+  const form: Form = buildForm(tabs.panels['general']!, {
     sizes: SIZE_LABELS,
     sources: SOURCES,
     onSize: (size) => store.dispatch({ type: 'setSize', size }),

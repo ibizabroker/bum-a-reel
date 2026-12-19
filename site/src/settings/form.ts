@@ -12,7 +12,6 @@ export interface Form {
 
 const SOURCE_NAMES: Record<Source, string> = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
 const ICON = (name: string) => `${import.meta.env.BASE_URL}icons/sources/${name}.svg`;
-const CLEAR = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="#3a3a3c" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 
 function toggle(id: string, label: string, on: boolean): string {
   return `<div class="sw-row">
@@ -35,10 +34,6 @@ export function buildForm(body: HTMLElement, o: FormOptions): Form {
         </div>
       </div>
       <p class="sw-row sw-caption">Applied the next time the panel opens.</p>
-      <div class="sw-row">
-        <span class="sw-label">Toggle panel</span>
-        <span class="sw-recorder" role="img" aria-label="Shortcut: Control Option R"><span aria-hidden="true">&#8963;&#8997;R</span>${CLEAR}</span>
-      </div>
       ${toggle('sw-login', 'Launch at login', true)}
       ${toggle('sw-updates', 'Check for updates automatically', true)}
     </section>

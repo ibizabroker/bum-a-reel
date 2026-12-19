@@ -3,7 +3,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 /** Traps Tab inside `el`, moves focus in, and returns a function that restores the previous focus. */
 export function trapFocus(el: HTMLElement): () => void {
   const previous = document.activeElement as HTMLElement | null;
-  const items = () => [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((n) => n.tabIndex >= 0);
+  const items = () => [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((n) => n.tabIndex >= 0 && n.getClientRects().length > 0);
   el.focus();
 
   const onKey = (e: KeyboardEvent) => {
