@@ -308,18 +308,6 @@ check('800 wide: the legal line never runs under the dock', narrowDock.every((d)
 await shot(narrow, '800-dock-magnified');
 await narrow.context().close();
 
-const phone = await open({ width: 390, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
-check('phone shows the phone page', (await visible(phone, '.phone')) && !(await visible(phone, '.desk')));
-check('phone hides the panel, keys widget and Settings', !(await visible(phone, '.bar-panel')) && !(await visible(phone, '.keys-hud')) && !(await visible(phone, '.sw')));
-await phone.keyboard.press('Control+Alt+KeyR');
-check('phone ignores the panel shortcut', !(await visible(phone, '.bar-panel')));
-check('phone download links to the release', (await phone.locator('.phone-btn-primary').getAttribute('href')) === DOWNLOAD);
-await shot(phone, '390-phone');
-await phone.locator('.phone-btn', { hasText: 'GitHub' }).click();
-await phone.waitForURL(REPO);
-check('phone GitHub link navigates', phone.url() === REPO);
-await phone.context().close();
-
 const calm = await open({ width: 1440, height: 900 }, { reducedMotion: 'reduce' });
 check('reduced motion marks the page', (await calm.locator('html').getAttribute('class'))?.includes('reduce-motion'));
 await calm.keyboard.press('Control+Alt+KeyR');

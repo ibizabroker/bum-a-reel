@@ -201,11 +201,3 @@
     transition: none;
   }
 }
-
-/* The phone page has no desktop, so nothing drops out of a notch. */
-@media (max-width: 759.98px) {
-  .bar-panel,
-  .keys-hud {
-    display: none;
-  }
-}

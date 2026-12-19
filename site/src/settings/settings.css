@@ -18,7 +18,6 @@
   color-scheme: dark;
 }
 .sw[hidden] { display: none; }
-@media (max-width: 759.98px) { .sw { display: none; } }
 .sw-dragging { box-shadow: var(--window-shadow); cursor: default; }
 
 .sw-titlebar {
