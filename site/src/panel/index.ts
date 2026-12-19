@@ -19,7 +19,7 @@ export const mount: Mount = (root, store) => {
     return true;
   };
 
-  const widget = createWidget(perform);
+  const widget = createWidget(store, perform);
   const panel = createNotchPanel(store, perform);
   store.subscribe((state, prev) => {
     const message = describeChange(state, prev);
