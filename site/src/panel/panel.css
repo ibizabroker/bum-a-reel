@@ -209,6 +209,13 @@
   color: var(--text-primary);
 }
 
+/* Touch has no keys to try, and a phone has no room for the card. The panel shows each swipe itself. */
+@media (max-width: 759.98px), (max-height: 499.98px) {
+  .keys-hud {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .keycap,
   .side-button,

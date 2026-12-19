@@ -16,7 +16,13 @@ export function createNotification(store: Store): HTMLElement {
       'banner-text',
       {},
       el('div', 'banner-title', {}, 'Bum a Reel is running'),
-      el('div', 'banner-line', {}, 'Click the notch or press ⌃⌥R.'),
+      el(
+        'div',
+        'banner-line',
+        {},
+        el('span', 'on-pointer', {}, 'Click the notch or press ⌃⌥R.'),
+        el('span', 'on-touch', {}, 'Tap the notch to open it.'),
+      ),
     ),
     el('div', 'banner-time', {}, 'now'),
   );

@@ -57,7 +57,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 10px;
+  padding: 0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));
   font-size: var(--menubar-font-size);
   color: #fff;
   text-shadow: 0 0 1px rgb(0 0 0 / 0.25);
@@ -131,7 +131,7 @@
   position: absolute;
   z-index: 4;
   top: calc(var(--menubar-h) + 10px);
-  right: 12px;
+  right: calc(12px + env(safe-area-inset-right));
   width: 344px;
   border-radius: 18px;
   background: rgb(46 46 50 / 0.68);
@@ -212,7 +212,7 @@
   position: absolute;
   z-index: 1;
   top: calc(var(--menubar-h) + 6px);
-  right: 14px;
+  right: calc(14px + env(safe-area-inset-right));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -289,7 +289,7 @@
   position: absolute;
   z-index: 3;
   left: 50%;
-  bottom: var(--dock-bottom);
+  bottom: calc(var(--dock-bottom) + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   height: var(--dock-h);
   display: flex;
@@ -414,5 +414,43 @@
 @media (max-width: 1000px) {
   .menu-app ~ .menu-item {
     display: none;
+  }
+}
+
+.banner-line .on-touch {
+  display: none;
+}
+
+/* Touch has no hover: no Dock tooltips, and the banner names the gesture instead of the shortcut. */
+@media (hover: none) {
+  .banner-line .on-pointer,
+  .dock-tip {
+    display: none;
+  }
+  .banner-line .on-touch {
+    display: inline;
+  }
+}
+
+/* A phone keeps the menu bar to the app name, its status item and the time, as a narrow Mac would. */
+@media (max-width: 759.98px) {
+  .menubar-right > .menu-item:not(.status-item, .menu-clock),
+  .menu-clock-day {
+    display: none;
+  }
+  .banner {
+    left: calc(8px + env(safe-area-inset-left));
+    right: calc(8px + env(safe-area-inset-right));
+    width: auto;
+  }
+}
+
+@media (max-width: 759.98px), (max-height: 499.98px) {
+  .legal-desk {
+    left: 0;
+    right: 0;
+    bottom: calc(var(--dock-bottom) + var(--dock-h) + 10px + env(safe-area-inset-bottom));
+    max-width: none;
+    text-align: center;
   }
 }
