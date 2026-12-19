@@ -25,3 +25,15 @@ export function createFlick(threshold = 40, idleMs = 200): Flick {
     },
   };
 }
+
+export type TouchGesture = 'next' | 'prev' | 'pause';
+
+/**
+ * A finger lifted off the panel. Moving up past `threshold` is a flick to the next reel, as in every reel
+ * feed, moving down goes back, and barely moving is a tap. Anything else (a sideways drag) does nothing.
+ */
+export function classifyTouch(dx: number, dy: number, threshold = 40, slop = 10): TouchGesture | null {
+  if (Math.hypot(dx, dy) < slop) return 'pause';
+  if (Math.abs(dy) < threshold || Math.abs(dy) < Math.abs(dx)) return null;
+  return dy < 0 ? 'next' : 'prev';
+}

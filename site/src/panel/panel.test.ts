@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createStore, initialState } from '../state';
-import { createFlick } from './flick';
+import { classifyTouch, createFlick } from './flick';
 import { actionFor, identify, type KeyEventLike } from './keymap';
 import { describeChange } from './readout';
 import { collapsedBox, expandedBox, notchPath, springProgress, OPEN_SPRING, CLOSE_SPRING } from './shape';
@@ -97,5 +97,21 @@ describe('shape', () => {
     expect(peak).toBeGreaterThan(1);
     const critical = Math.max(...Array.from({ length: 60 }, (_, i) => springProgress(i / 100, CLOSE_SPRING)));
     expect(critical).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('classifyTouch', () => {
+  it('reads a swipe up as next and down as previous', () => {
+    expect(classifyTouch(4, -120)).toBe('next');
+    expect(classifyTouch(-6, 90)).toBe('prev');
+  });
+
+  it('reads a still finger as a tap that pauses', () => {
+    expect(classifyTouch(3, 4)).toBe('pause');
+  });
+
+  it('ignores short drags and sideways swipes', () => {
+    expect(classifyTouch(0, 25)).toBeNull();
+    expect(classifyTouch(140, -60)).toBeNull();
   });
 });
