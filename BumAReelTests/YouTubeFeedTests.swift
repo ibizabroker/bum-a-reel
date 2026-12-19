@@ -76,7 +76,7 @@ struct YouTubeFeedTests {
         for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!webView.isLoading, "the test page never finished loading")
         let source = try Self.source()
-        for script in [source.styleScript] + source.pageScripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
+        for script in [source.styleScript] + source.pageScripts() { _ = try await webView.evaluateJavaScript(script + "; 0") }
         return (webView, window)
     }
 

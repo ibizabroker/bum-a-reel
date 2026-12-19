@@ -15,7 +15,7 @@ struct ReelSourceTests {
 
     @Test(arguments: ReelSource.all)
     func feedScriptsAreBundled(_ source: ReelSource) {
-        #expect(source.pageScripts.joined().contains("window.bumAReel"))
+        #expect(source.pageScripts().joined().contains("window.bumAReel"))
     }
 
     @Test func instagramHidesItsChrome() {

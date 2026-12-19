@@ -2,9 +2,9 @@ import WebKit
 
 extension ReelSource {
     /// The shared feed script, then the source's own page script. Run in this order.
-    var pageScripts: [String] {
+    func pageScripts(feedKeys: FeedKeys = .defaults) -> [String] {
         let feedPath = Self.javaScriptLiteral(feedPath)
-        return ["(feedPath => {\n\(Self.feedJS)\n})(\(feedPath));", injectedJS].filter { !$0.isEmpty }
+        return ["((feedPath, keys) => {\n\(Self.feedJS)\n})(\(feedPath), \(feedKeys.json));", injectedJS].filter { !$0.isEmpty }
     }
 
     var styleScript: String {
@@ -21,18 +21,21 @@ extension ReelSource {
         return literal
     }
 
+    /// The scripts every page of the source loads with, in the order they run.
     @MainActor
-    func makeWebViewConfiguration() -> WKWebViewConfiguration {
+    func userScripts(feedKeys: FeedKeys) -> [WKUserScript] {
+        ((injectedCSS.isEmpty ? [] : [styleScript]) + pageScripts(feedKeys: feedKeys)).map {
+            WKUserScript(source: $0, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+        }
+    }
+
+    @MainActor
+    func makeWebViewConfiguration(feedKeys: FeedKeys) -> WKWebViewConfiguration {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: dataStoreID)
         configuration.mediaTypesRequiringUserActionForPlayback = []
 
-        let scripts = (injectedCSS.isEmpty ? [] : [styleScript]) + pageScripts
-        for script in scripts {
-            configuration.userContentController.addUserScript(
-                WKUserScript(source: script, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
-            )
-        }
+        userScripts(feedKeys: feedKeys).forEach(configuration.userContentController.addUserScript)
         return configuration
     }
 }

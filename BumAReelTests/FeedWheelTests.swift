@@ -15,7 +15,7 @@ struct FeedWheelTests {
         """, baseURL: ReelSource.instagram.startURL)
         for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!webView.isLoading, "the test page never finished loading")
-        _ = try await webView.evaluateJavaScript(ReelSource.instagram.pageScripts[0] + "; 0")
+        _ = try await webView.evaluateJavaScript(ReelSource.instagram.pageScripts()[0] + "; 0")
         _ = try await webView.evaluateJavaScript("window.steps = []; window.bumAReel.step = (direction) => steps.push(direction); 0")
         return webView
     }

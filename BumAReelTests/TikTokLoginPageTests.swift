@@ -38,7 +38,7 @@ struct TikTokLoginPageTests {
         webView.loadHTMLString(Self.loginPage, baseURL: ReelSource.tiktok.startURL)
         for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!webView.isLoading, "the test page never finished loading")
-        let scripts = [ReelSource.tiktok.styleScript] + ReelSource.tiktok.pageScripts
+        let scripts = [ReelSource.tiktok.styleScript] + ReelSource.tiktok.pageScripts()
         for script in scripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
         return webView
     }
