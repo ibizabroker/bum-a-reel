@@ -1,0 +1,20 @@
+import './styles/tokens.css';
+import { createStore } from './state';
+import { mount as mountDesktop } from './desktop';
+import { mount as mountPanel } from './panel';
+import { mount as mountSettings } from './settings';
+import type { Mount } from './area';
+
+const store = createStore();
+
+const slots: Record<string, Mount> = {
+  desktop: mountDesktop,
+  panel: mountPanel,
+  settings: mountSettings,
+};
+
+for (const [name, mount] of Object.entries(slots)) {
+  const root = document.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+  if (!root) throw new Error(`missing slot: ${name}`);
+  mount(root, store);
+}
