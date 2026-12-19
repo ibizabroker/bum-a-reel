@@ -23,7 +23,7 @@ The user's real accounts live in this app. Breaking one of these rules costs the
 - Never leave a dev build registered as a login item. Builds under `/Build/Products/` skip the first-launch default. Do not turn on "Launch at login" in Settings; `drive press` refuses it.
 - Never run `sfltool dumpbtm`. It hangs.
 - Run one copy at a time. All copies share the bundle id `com.ibizabroker.bumareel`, its settings, and the hotkey ⌃⌥R. `launch` quits other dev builds and refuses while the user's installed copy runs. One verifier per machine at a time.
-- Quit the app when done unless told to leave it running. `quit` also restores the snapshot of `panelSize`, `selectedSource` and `muted` that `launch` took.
+- Quit the app when done unless told to leave it running. `quit` also restores the snapshot of `panelSize`, `selectedSource`, `muted`, `shortcutBindings` and the global shortcut that `launch` took.
 
 ## Launch
 
@@ -47,7 +47,7 @@ Run `$V doctor` first, and again whenever anything looks off. It fails unless ex
 | `drive status-click` | Click the menu bar icon (toggles the panel). |
 | `drive menu "Settings…"` / `"Check for Updates…"` | Right-click the menu bar icon and choose an item. |
 | `drive focus` | Click the shown source's side button, which changes nothing. Run it before keys. |
-| `drive key j` / `k` / `up` / `down` / `space` / `m` / `esc` / `cmd+1` / `cmd+2` / `cmd+3` | Press a key. |
+| `drive key j` / `up` / `space` / `esc` / `cmd+1` / `ctrl+opt+u` and so on | Press a letter, digit, comma, space, esc, an arrow, tab or return, with `cmd+`, `ctrl+`, `opt+` or `shift+` in front. |
 | `drive flick next` / `prev` `[count]` | Flick two fingers on the trackpad over the video. |
 | `drive press "<label>"` | Click a native control through Accessibility: `Instagram Reels`, `TikTok`, `YouTube Shorts`, `Log in`, `Settings`. |
 | `drive click X Y` | Click a point in global top-left coordinates. |
@@ -62,7 +62,8 @@ Run `$V doctor` first, and again whenever anything looks off. It fails unless ex
 How input really reaches the app:
 
 - Posted keys go to the key window. The panel is a non-activating panel, so it can take keys while another app stays frontmost. Run `drive focus` before `drive key` whenever something else may have been clicked since the panel opened.
-- Feed keys work only on a feed page with focus outside text fields. ⌘1, ⌘2 and ⌘3 switch sources. Bare digits do not.
+- Feed keys work only on a feed page with focus outside text fields. They are the bindings in Settings, Controls: J, K, Space and M by default, and ↑ ↓ always. ⌘1, ⌘2 and ⌘3 switch sources by default. Bare digits never do.
+- Posted keys reach the frontmost app. The panel takes them without activating the app, but the Settings window does not, so click its title bar first.
 - A flick is a phased, continuous scroll with a momentum tail. A plain wheel event does not reproduce a trackpad, so never prove flick behavior with one.
 - Any click outside the panel closes it, including `drive menu` and `drive status-click`.
 - When a posted click on a side button seems to do nothing, use `drive press`.
