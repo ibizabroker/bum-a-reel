@@ -52,13 +52,15 @@
 .bar-panel__step {
   top: 50%;
   left: 50%;
-  width: 64px;
-  height: 64px;
-  margin: -32px 0 0 -32px;
+  width: calc(64 * var(--pt));
+  height: calc(64 * var(--pt));
+  margin: calc(-32 * var(--pt)) 0 0 calc(-32 * var(--pt));
   border-radius: 50%;
 }
 
 .bar-panel__muted {
+  /* The app has no such badge, so it stays full size, where its icon is readable. */
+  --pt: 1px;
   right: 14px;
   bottom: 14px;
   width: 28px;
@@ -134,6 +136,8 @@
 }
 
 .keys-hud {
+  /* The card belongs to the page, not to the Mac it imitates, so it stays full size. */
+  --pt: 1px;
   position: fixed;
   left: 20px;
   /* Clears the Dock at full magnification (52 x 1.62 pt icons), so the two never touch. */

@@ -5,24 +5,32 @@ export interface Box {
   readonly w: number;
   readonly h: number;
   readonly r: number;
+  readonly shoulder: number;
 }
 
-export function expandedBox(videoW: number, videoH: number, notchW: number): Box {
-  return { w: Math.max(videoW, notchW) + 2 * SHOULDER, h: videoH, r: EXPANDED_BOTTOM_RADIUS };
+export function expandedBox(videoW: number, videoH: number, notchW: number, point = 1): Box {
+  const shoulder = SHOULDER * point;
+  return { w: Math.max(videoW, notchW) + 2 * shoulder, h: videoH, r: EXPANDED_BOTTOM_RADIUS * point, shoulder };
 }
 
-export function collapsedBox(notchW: number, notchH: number): Box {
-  return { w: notchW + 2 * SHOULDER, h: notchH, r: notchH / 3 };
+export function collapsedBox(notchW: number, notchH: number, point = 1): Box {
+  const shoulder = SHOULDER * point;
+  return { w: notchW + 2 * shoulder, h: notchH, r: notchH / 3, shoulder };
 }
 
 export function lerpBox(a: Box, b: Box, t: number): Box {
-  return { w: a.w + (b.w - a.w) * t, h: a.h + (b.h - a.h) * t, r: a.r + (b.r - a.r) * t };
+  return {
+    w: a.w + (b.w - a.w) * t,
+    h: a.h + (b.h - a.h) * t,
+    r: a.r + (b.r - a.r) * t,
+    shoulder: a.shoulder + (b.shoulder - a.shoulder) * t,
+  };
 }
 
 const f = (n: number) => +n.toFixed(2);
 
 /** The same outline as NotchShape.swift: concave shoulders on top, rounded bottom corners. */
-export function notchPath({ w, h, r }: Box, shoulder = SHOULDER): string {
+export function notchPath({ w, h, r, shoulder }: Box): string {
   const s = Math.max(0, Math.min(shoulder, w / 2, h));
   const b = Math.max(0, Math.min(r, (w - 2 * s) / 2, h - s));
   const l = s;

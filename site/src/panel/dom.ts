@@ -11,11 +11,11 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-/** A glyph painted with the current text colour through a CSS mask, so one SVG serves every state. */
+/** A glyph painted with the current text colour through a CSS mask, so one SVG serves every state. `size` is in points. */
 export function glyph(path: string, size: number): HTMLSpanElement {
   const node = el('span', 'glyph', { 'aria-hidden': 'true' });
   node.style.setProperty('--glyph', `url(${base}icons/${path})`);
-  node.style.width = node.style.height = `${size}px`;
+  node.style.width = node.style.height = `calc(${size} * var(--pt))`;
   return node;
 }
 
