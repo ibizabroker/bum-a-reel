@@ -64,7 +64,9 @@ export function createWindow(root: HTMLElement, store: Store): void {
   el.querySelector('.sw-close')!.addEventListener('click', () => store.dispatch({ type: 'closeSettings' }));
   document.addEventListener('keydown', (e) => {
     const s = store.getState();
-    if (e.key === 'Escape' && s.settingsOpen && !s.open) store.dispatch({ type: 'closeSettings' });
+    if (e.key !== 'Escape' || !s.settingsOpen || s.open) return;
+    e.preventDefault();
+    store.dispatch({ type: 'closeSettings' });
   });
 
   store.subscribe((s, prev) => {
