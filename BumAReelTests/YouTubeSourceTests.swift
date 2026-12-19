@@ -86,7 +86,7 @@ struct YouTubeSourceTests {
         let harness = PanelHarness(sources: ReelSource.all)
         harness.controller.toggle(on: PanelHarness.laptop)
 
-        let used = harness.controller.switchSource(characters: "3", modifiers: .command)
+        let used = harness.controller.perform(KeyChord("3", .command))
 
         #expect(used)
         #expect(harness.controller.model.selectedSource == .youtube)
