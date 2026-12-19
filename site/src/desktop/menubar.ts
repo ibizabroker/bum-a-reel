@@ -6,8 +6,6 @@ const APP_MENUS = ['File', 'Edit', 'View', 'Window', 'Help'];
 
 export function createMenuBar(store: Store): HTMLElement {
   const left = el('div', 'menubar-side');
-  // U+F8FF is the Apple logo only in Apple's system fonts; elsewhere it would draw a missing-glyph box.
-  if (/Mac|iPhone|iPad/.test(navigator.userAgent)) left.append(el('span', 'menu-item menu-apple', { 'aria-hidden': 'true' }, '\uF8FF'));
   left.append(el('span', 'menu-item menu-app', { 'aria-hidden': 'true' }, 'Bum a Reel'));
   for (const name of APP_MENUS) left.append(el('span', 'menu-item', { 'aria-hidden': 'true' }, name));
 
