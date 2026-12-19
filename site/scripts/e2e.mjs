@@ -32,6 +32,10 @@ const check = (name, ok, detail = '') => {
   if (!ok) failed++;
 };
 const near = (a, b, tolerance = 0.5) => Math.abs(a - b) <= tolerance;
+// The app's sizes in points, and the MacBook screen they were measured on.
+const APP = { Small: [288, 512], Medium: [360, 640], Large: [432, 768] };
+const pointIn = ({ width, height }) => Math.min(1, width / 1710, height / 1107);
+const sizeIn = (viewport, label) => APP[label].map((n) => Math.round(n * pointIn(viewport))).join('x');
 const problems = [];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -66,7 +70,9 @@ async function setSize(page, label) {
   await page.locator('.sw-close').click();
 }
 
-const page = await open({ width: 1440, height: 900 });
+const desktop = { width: 1440, height: 900 };
+const pt = pointIn(desktop);
+const page = await open(desktop);
 const loadedAt = Date.now();
 
 const clock = await page.locator('.menu-clock').innerText();
@@ -79,8 +85,8 @@ check('clock shows the local day, date and time', clock.replace(/\s+/g, ' ') ===
 
 const menubar = await rect(page, '.menubar');
 const notch = await rect(page, '[data-notch]');
-check('notch is as tall as the menu bar', near(notch.height, menubar.height) && near(menubar.height, 32), `${notch.height} / ${menubar.height}`);
-check('notch is 185 wide between its shoulders', near(notch.width, 185 + 20));
+check('notch is as tall as the menu bar', near(notch.height, menubar.height) && near(menubar.height, 32 * pt), `${notch.height} / ${menubar.height}`);
+check('notch is 185 points wide between its shoulders', near(notch.width, (185 + 20) * pt));
 check('notch is centred', near(notch.left + notch.width / 2, 720));
 
 const icons = await rect(page, '.desktop-icons');
@@ -101,7 +107,7 @@ check('clicking the notch opens the panel', await isOpen(page));
 const shapeOpen = await rect(page, '.bar-panel__shape');
 check('panel drops from the top edge', shapeOpen.top === 0 && near(shapeOpen.left + shapeOpen.width / 2, 720));
 const sidesTop = await rect(page, '.side-button');
-check('side buttons start one gap below the notch', near(sidesTop.top, 32 + 8));
+check('side buttons start one gap below the notch', near(sidesTop.top, (32 + 8) * pt));
 
 await page.keyboard.press('Escape');
 await settle(page);
@@ -192,7 +198,7 @@ await page.locator('.bar-panel .side-button[aria-label="Settings"]').click();
 await settle(page);
 check('panel gear closes the panel and opens Settings', !(await isOpen(page)) && (await settingsOpen(page)));
 const settingsBox = await rect(page, '.sw');
-const centredPanel = { left: 720 - 190, right: 720 + 190, top: 0, bottom: 640 };
+const centredPanel = { left: 720 - 190 * pt, right: 720 + 190 * pt, top: 0, bottom: 640 * pt };
 check('Settings opens over the panel area', overlaps(settingsBox, centredPanel));
 await shot(page, '1440-settings');
 await page.locator('.sw-close').click();
@@ -327,10 +333,10 @@ await page.mouse.move(dragged.left + 200, dragged.top + 10);
 await page.mouse.down();
 await page.mouse.move(dragged.left + 200, -200, { steps: 4 });
 await page.mouse.up();
-check('Settings never drags under the menu bar', near((await rect(page, '.sw')).top, 32, 1));
-await page.mouse.move(dragged.left + 200, 52);
+check('Settings never drags under the menu bar', near((await rect(page, '.sw')).top, menubar.height, 1));
+await page.mouse.move(dragged.left + 200, menubar.height + 20);
 await page.mouse.down();
-await page.mouse.move(dragged.left + 200, 52 + 300, { steps: 4 });
+await page.mouse.move(dragged.left + 200, menubar.height + 20 + 300, { steps: 4 });
 await page.mouse.up();
 
 await status.click();
@@ -340,7 +346,9 @@ const panelBox = async () => {
   const video = await rect(page, '.bar-panel__video');
   return `${video.width}x${video.height}`;
 };
-for (const [label, now, next] of [['Small', '360x640', '288x512'], ['Large', '288x512', '432x768'], ['Medium', '432x768', '360x640']]) {
+for (const [label, before] of [['Small', 'Medium'], ['Large', 'Small'], ['Medium', 'Large']]) {
+  const now = sizeIn(desktop, before);
+  const next = sizeIn(desktop, label);
   await page.getByRole('radio', { name: label }).click();
   await settle(page);
   check(`${label} leaves the open panel at ${now}`, (await panelBox()) === now, await panelBox());
@@ -387,17 +395,21 @@ await page.waitForTimeout(Math.max(0, loadedAt + 11_000 - Date.now()));
 check('notification dismisses itself', !(await page.locator('.banner').evaluate((n) => n.classList.contains('is-shown'))));
 await page.context().close();
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 982 }]) {
+for (const [width, height] of [[1280, 720], [1440, 790], [1512, 860], [1728, 1000], [1920, 1080]]) {
+  const viewport = { width, height };
   const p = await open(viewport);
   const tag = viewport.width;
   await p.waitForTimeout(2000);
   await shot(p, `${tag}-closed`);
-  for (const [label, w, h] of [['Small', 288, 512], ['Medium', 360, 640], ['Large', 432, 768]]) {
+  for (const label of ['Small', 'Medium', 'Large']) {
     await setSize(p, label);
     await p.keyboard.press('Control+Alt+KeyR');
     await settle(p);
     const video = await rect(p, '.bar-panel__video');
-    check(`${tag}: ${label} opens at ${w}x${h}`, video.width === w && video.height === h);
+    const barHeight = (await rect(p, '.menubar')).height;
+    const [share, appShare] = [video.height / height, APP[label][1] / 1107];
+    check(`${tag}: ${label} covers the app's share of the screen height`, near(share, appShare, 0.002), `${share} vs ${appShare}`);
+    check(`${tag}: ${label} keeps the app's ratio to the menu bar`, near(video.height / barHeight, APP[label][1] / 32, 0.1));
     await shot(p, `${tag}-open-${label.toLowerCase()}`);
     await p.keyboard.press('Escape');
     await settle(p);
@@ -410,6 +422,15 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1512, height: 982
   await shot(p, `${tag}-dock-magnified`);
   await p.context().close();
 }
+
+const resized = await open({ width: 1920, height: 1080 });
+await resized.keyboard.press('Control+Alt+KeyR');
+await settle(resized);
+await resized.setViewportSize({ width: 1280, height: 720 });
+const after = await rect(resized, '.bar-panel__video');
+const followed = [after.height / 720, (await rect(resized, '.menubar')).height / 720, (await rect(resized, '[data-notch]')).height / 720];
+check('resizing the window rescales the open panel, menu bar and notch', [640, 32, 32].every((n, i) => near(followed[i], n / 1107, 0.002)), followed.join());
+await resized.context().close();
 
 const narrow = await open({ width: 800, height: 640 });
 await narrow.locator('.dock-item').first().hover();
@@ -548,7 +569,7 @@ await calm.evaluate(() => new Promise(requestAnimationFrame));
 await calm.keyboard.press('Control+Alt+KeyR');
 await calm.waitForTimeout(50);
 const calmHeight = (await rect(calm, '.bar-panel__shape')).height;
-check('reduced motion opens the panel at once', calmHeight === 640, String(calmHeight));
+check('reduced motion opens the panel at once', calmHeight === Math.round(640 * pt), String(calmHeight));
 await calm.locator('.dock-item').first().hover();
 await calm.waitForTimeout(100);
 check('reduced motion keeps the dock still', (await rect(calm, '.dock-item')).width === 52);
