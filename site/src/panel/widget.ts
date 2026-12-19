@@ -1,23 +1,30 @@
 import { el, glyph, isolatePointer } from './dom';
+import { shortcut, spoken, type Keys } from '../keys';
+import type { Store } from '../state';
 import type { Command } from './keymap';
 
 interface Cap {
   readonly command: Command;
-  readonly face: string;
-  readonly name: string;
   readonly label: string;
-  readonly shortcut: string;
-  readonly wide?: boolean;
 }
 
 const CAPS: readonly Cap[] = [
-  { command: 'next', face: 'J', name: 'J', label: 'next', shortcut: 'j' },
-  { command: 'prev', face: 'K', name: 'K', label: 'previous', shortcut: 'k' },
-  { command: 'pause', face: 'space', name: 'Space', label: 'pause', shortcut: ' ', wide: true },
-  { command: 'mute', face: 'M', name: 'M', label: 'mute', shortcut: 'm' },
-  { command: 'close', face: 'esc', name: 'Esc', label: 'close', shortcut: 'Escape' },
-  { command: 'toggle', face: '⌃⌥R', name: 'Control Option R', label: 'toggle', shortcut: 'Control+Alt+R' },
+  { command: 'next', label: 'next' },
+  { command: 'prev', label: 'previous' },
+  { command: 'pause', label: 'pause' },
+  { command: 'mute', label: 'mute' },
+  { command: 'close', label: 'close' },
+  { command: 'toggle', label: 'toggle' },
 ];
+
+/** Esc is fixed. Every other keycap shows whatever the store currently binds. */
+function comboFor(command: Command, keys: Keys): string {
+  return command === 'close' ? 'Esc' : keys[command];
+}
+
+function face(combo: string): string {
+  return combo === 'Space' ? 'space' : combo === 'Esc' ? 'esc' : combo;
+}
 
 export interface Widget {
   readonly el: HTMLElement;
@@ -26,7 +33,7 @@ export interface Widget {
   release(command: Command): void;
 }
 
-export function createWidget(perform: (command: Command) => boolean): Widget {
+export function createWidget(store: Store, perform: (command: Command) => boolean): Widget {
   const root = el('section', 'keys-hud', { 'aria-label': 'Try the keys' });
   const title = el('header', 'keys-hud__title');
   title.append(glyph('ui/keyboard.svg', 13));
@@ -38,12 +45,7 @@ export function createWidget(perform: (command: Command) => boolean): Widget {
   const caps = new Map<Command, HTMLButtonElement>();
   for (const cap of CAPS) {
     const cell = el('div', 'keys-hud__cell');
-    const button = el('button', `keycap${cap.wide ? ' keycap--wide' : ''}`, {
-      type: 'button',
-      'aria-label': `${cap.name}, ${cap.label}`,
-      'aria-keyshortcuts': cap.shortcut,
-    });
-    button.textContent = cap.face;
+    const button = el('button', 'keycap', { type: 'button' });
     const caption = el('span', 'keys-hud__caption', { 'aria-hidden': 'true' });
     caption.textContent = cap.label;
     button.addEventListener('mousedown', (e) => e.preventDefault());
@@ -55,6 +57,20 @@ export function createWidget(perform: (command: Command) => boolean): Widget {
     row.append(cell);
     caps.set(cap.command, button);
   }
+
+  const labelled = (keys: Keys) =>
+    CAPS.forEach((cap) => {
+      const button = caps.get(cap.command)!;
+      const combo = comboFor(cap.command, keys);
+      button.textContent = face(combo);
+      button.classList.toggle('keycap--wide', face(combo).length > 3);
+      button.setAttribute('aria-label', `${spoken(combo)}, ${cap.label}`);
+      button.setAttribute('aria-keyshortcuts', cap.command === 'close' ? 'Escape' : shortcut(combo));
+    });
+  labelled(store.getState().keys);
+  store.subscribe((state, prev) => {
+    if (state.keys !== prev.keys) labelled(state.keys);
+  });
 
   const readout = el('p', 'keys-hud__readout', { role: 'status', 'aria-live': 'polite' });
   readout.textContent = 'Press a key, or click one.';

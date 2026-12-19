@@ -20,12 +20,20 @@ export function createNotification(store: Store): HTMLElement {
         'div',
         'banner-line',
         {},
-        el('span', 'on-pointer', {}, 'Click the notch or press ⌃⌥R.'),
+        el('span', 'on-pointer', {}, ''),
         el('span', 'on-touch', {}, 'Tap the notch to open it.'),
       ),
     ),
     el('div', 'banner-time', {}, 'now'),
   );
+  const hint = body.querySelector<HTMLElement>('.on-pointer')!;
+  const say = (toggle: string) => {
+    hint.textContent = `Click the notch or press ${toggle}.`;
+  };
+  say(store.getState().keys.toggle);
+  store.subscribe((state, prev) => {
+    if (state.keys.toggle !== prev.keys.toggle) say(state.keys.toggle);
+  });
   const banner = el('aside', 'banner', { 'aria-label': 'Notification' }, close, body);
 
   let hideTimer = 0;
