@@ -8,6 +8,7 @@ npm run dev        # http://localhost:5173/bum-a-reel/
 npm run build      # typecheck, then vite build into dist/
 npm run preview
 npm run typecheck
+npm run e2e          # builds with the latest release URL, serves it and drives the whole desktop in Chromium
 npm run release:env  # prints VITE_RELEASE_* from the latest GitHub release (needs gh and jq)
 ```
 
@@ -40,7 +41,7 @@ Actions: `toggle`, `open`, `close`, `next`, `prev`, `togglePause`, `toggleMute`,
 
 ## Tokens and icons
 
-`src/styles/tokens.css` has the macOS measurements, materials and their sources. Icons and licences are in `public/icons/README.md`. Reference assets with `import.meta.env.BASE_URL + 'icons/...'`, never an absolute `/icons`.
+`src/styles/tokens.css` has the macOS measurements, materials and their sources. `--notch-w` and `--notch-h` are the one source for the notch, and the menu bar is as tall as the notch. The desktop notch and the panel's closed shape draw the same `notchPath` from `src/panel/shape.ts`. Icons and licences are in `public/icons/README.md`. Reference assets with `import.meta.env.BASE_URL + 'icons/...'`, never an absolute `/icons`.
 
 ## Download link
 
@@ -50,5 +51,5 @@ Actions: `toggle`, `open`, `close`, `next`, `prev`, `togglePause`, `toggleMute`,
 
 - **Reduced motion.** `src/settings/motion.css` collapses every transition and animation under `prefers-reduced-motion: reduce`. Add `.keep-motion` to opt an element out. `prefersReducedMotion()` from `src/settings/motion.ts` answers the same question in JS, and `<html>` carries a `reduce-motion` class while it applies.
 - **Colour scheme.** The site is dark only (`<meta name="color-scheme" content="dark">`). Light tokens in `tokens.css` are unused.
-- **Settings window.** Opened by `openSettings`, closed by `closeSettings`, the red light or Esc (ignored while the panel is open). It sits at `z-index: 40`. `scripts/verify-settings.mjs` drives it in a browser.
+- **Settings window.** Opened by `openSettings`, closed by `closeSettings`, the red light or Esc. While the panel is open, Esc closes the panel first. It sits at `z-index: 40`, under the panel.
 - **Head.** `index.html` holds the meta, Open Graph and JSON-LD. `downloadUrl` in the JSON-LD and the `noscript` link come from `VITE_RELEASE_DMG_URL` at build time through `vite.config.ts`. Regenerate `public/og.png` with `scripts/og/generate.mjs`.
