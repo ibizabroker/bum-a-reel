@@ -1,7 +1,8 @@
-// Shared by every source. Runs as the body of a function that gets the source's feedPath.
+// Shared by every source. Runs as the body of a function that gets the source's feedPath and its key bindings.
 if (window.bumAReel) return;
 
 const root = document.documentElement;
+let feedKeys = keys;
 let muted = true;
 let wasPlaying = false;
 // Set while the app has paused this feed. The page may start a reel by itself, which is paused again.
@@ -118,25 +119,33 @@ window.bumAReel = {
     setMuted,
     isMuted: () => muted,
     beginWheelGesture,
+    // Only the app sets the bindings. Nothing the page sends reaches them.
+    setKeys: (next) => { feedKeys = next; },
 };
 
-const keyActions = {
-    arrowdown: window.bumAReel.next,
-    j: window.bumAReel.next,
-    arrowup: window.bumAReel.previous,
-    k: window.bumAReel.previous,
-    ' ': window.bumAReel.togglePlay,
-    m: window.bumAReel.toggleMute,
+const heldModifiers = (event) => [
+    event.ctrlKey && 'control', event.altKey && 'option', event.shiftKey && 'shift', event.metaKey && 'command',
+].filter(Boolean);
+// Option rewrites the typed character (⌥J types ∆), so the physical key names it as well.
+const keyNames = (event) => {
+    const names = [event.key === ' ' ? 'space' : event.key.toLowerCase()];
+    const physical = /^(?:Key|Digit)(.)$/.exec(event.code);
+    if (event.altKey && physical) names.push(physical[1].toLowerCase());
+    return names;
 };
+const matches = (chord, names, held) =>
+    names.includes(chord.key) && chord.modifiers.length === held.length && chord.modifiers.every((name) => held.includes(name));
+
 // Captured before the page sees the key. Typing into the login form passes through untouched.
 document.addEventListener('keydown', (event) => {
     if (!isOnFeed()) return;
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
     const target = event.target;
     if (target.isContentEditable || target.closest?.('input, textarea, select')) return;
-    const action = keyActions[event.key.toLowerCase()];
+    const names = keyNames(event);
+    const held = heldModifiers(event);
+    const action = Object.keys(feedKeys).find((name) => feedKeys[name].some((chord) => matches(chord, names, held)));
     if (!action) return;
     event.preventDefault();
     event.stopPropagation();
-    action();
+    window.bumAReel[action]();
 }, true);

@@ -5,6 +5,7 @@ import WebKit
 @Observable
 final class ReelController: NSObject {
     let source: ReelSource
+    let shortcuts: ShortcutStore
     private(set) var loginState: LoginState = .unknown
     @ObservationIgnored private weak var webView: WKWebView?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
@@ -12,8 +13,11 @@ final class ReelController: NSObject {
     /// Called when the session cookie appears after the user was logged out.
     @ObservationIgnored var onLoginFinished: (() -> Void)?
 
-    init(source: ReelSource) {
+    init(source: ReelSource, shortcuts: ShortcutStore = .shared) {
         self.source = source
+        self.shortcuts = shortcuts
+        super.init()
+        shortcuts.onChange { [weak self] in self?.applyShortcuts() }
     }
 
     private static var controllers: [ReelSource.ID: ReelController] = [:]
@@ -39,6 +43,15 @@ final class ReelController: NSObject {
 
     func send(_ command: ReelCommand) {
         webView?.evaluateJavaScript(command.javaScript, completionHandler: nil)
+    }
+
+    /// Hands the live page the new keys, and the pages it loads next, without a reload.
+    private func applyShortcuts() {
+        let keys = shortcuts.feedKeys
+        send(.setKeys(keys))
+        guard let userContentController = webView?.configuration.userContentController else { return }
+        userContentController.removeAllUserScripts()
+        source.userScripts(feedKeys: keys).forEach(userContentController.addUserScript)
     }
 
     func showLogin(_ login: LoginOption) {

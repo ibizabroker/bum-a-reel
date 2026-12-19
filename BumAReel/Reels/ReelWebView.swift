@@ -21,7 +21,7 @@ struct ReelWebView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> FeedWebView {
         let source = controller.source
-        let webView = FeedWebView(frame: .zero, configuration: source.makeWebViewConfiguration())
+        let webView = FeedWebView(frame: .zero, configuration: source.makeWebViewConfiguration(feedKeys: controller.shortcuts.feedKeys))
         webView.isShown = isShown
         webView.customUserAgent = source.userAgent
         webView.navigationDelegate = context.coordinator

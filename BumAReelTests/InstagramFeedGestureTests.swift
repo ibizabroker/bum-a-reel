@@ -9,7 +9,7 @@ struct InstagramFeedGestureTests {
         webView.loadHTMLString("<body style='margin:0'><div style='height:100vh'><video></video></div></body>", baseURL: ReelSource.instagram.startURL)
         for _ in 0..<250 where webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
         try #require(!webView.isLoading, "the test page never finished loading")
-        for script in ReelSource.instagram.pageScripts { _ = try await webView.evaluateJavaScript(script + "; 0") }
+        for script in ReelSource.instagram.pageScripts() { _ = try await webView.evaluateJavaScript(script + "; 0") }
         _ = try await webView.evaluateJavaScript("""
         window.drags = [];
         let start = null, last = null;
