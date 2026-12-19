@@ -1,5 +1,4 @@
 import { SOURCES, type Size, type Store } from '../state';
-import { release } from '../release';
 import { buildForm, type Form } from './form';
 import { clamp, makeDraggable } from './drag';
 import { trapFocus } from './focus';
@@ -21,7 +20,7 @@ export function createWindow(root: HTMLElement, store: Store): void {
         <span class="sw-light sw-off" aria-hidden="true"></span>
         <span class="sw-light sw-off" aria-hidden="true"></span>
       </div>
-      <h1 class="sw-title" id="sw-title">Settings</h1>
+      <h1 class="sw-title" id="sw-title">Bum a Reel Settings</h1>
     </header>
     <div class="sw-body"></div>`;
   root.append(el);
@@ -31,8 +30,6 @@ export function createWindow(root: HTMLElement, store: Store): void {
   const form: Form = buildForm(body, {
     sizes: SIZE_LABELS,
     sources: SOURCES,
-    version: release.version,
-    updatesUrl: release.releasesUrl,
     onSize: (size) => store.dispatch({ type: 'setSize', size }),
   });
 
