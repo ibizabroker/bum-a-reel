@@ -1,0 +1,123 @@
+export const SOURCES = ['instagram', 'tiktok', 'youtube'] as const;
+export type Source = (typeof SOURCES)[number];
+
+export const SIZES = {
+  small: { width: 288, height: 512 },
+  medium: { width: 360, height: 640 },
+  large: { width: 432, height: 768 },
+} as const;
+export type Size = keyof typeof SIZES;
+const SIZE_ORDER: readonly Size[] = ['small', 'medium', 'large'];
+
+export interface Reel {
+  readonly id: string;
+  readonly src?: string;
+  readonly poster?: string;
+  readonly caption?: string;
+}
+
+// Intentionally empty: the panel renders a blank dark reel until content is decided.
+export const REELS: Readonly<Record<Source, readonly Reel[]>> = {
+  instagram: [],
+  tiktok: [],
+  youtube: [],
+};
+
+export interface State {
+  readonly open: boolean;
+  readonly source: Source;
+  readonly paused: boolean;
+  readonly muted: boolean;
+  readonly size: Size;
+  readonly settingsOpen: boolean;
+  readonly reelIndex: number;
+}
+
+export type Action =
+  | { type: 'toggle' }
+  | { type: 'open' }
+  | { type: 'close' }
+  | { type: 'next' }
+  | { type: 'prev' }
+  | { type: 'togglePause' }
+  | { type: 'toggleMute' }
+  | { type: 'setSource'; source: Source }
+  | { type: 'setSize'; size: Size }
+  | { type: 'openSettings' }
+  | { type: 'closeSettings' };
+
+export const initialState: State = {
+  open: false,
+  source: 'instagram',
+  paused: false,
+  muted: true,
+  size: 'medium',
+  settingsOpen: false,
+  reelIndex: 0,
+};
+
+function step(state: State, delta: number): State {
+  const count = REELS[state.source].length;
+  const reelIndex = count === 0 ? 0 : (state.reelIndex + delta + count) % count;
+  return { ...state, reelIndex };
+}
+
+export function reduce(state: State, action: Action): State {
+  switch (action.type) {
+    case 'toggle':
+      return { ...state, open: !state.open };
+    case 'open':
+      return { ...state, open: true };
+    case 'close':
+      return { ...state, open: false };
+    case 'next':
+      return step(state, 1);
+    case 'prev':
+      return step(state, -1);
+    case 'togglePause':
+      return { ...state, paused: !state.paused };
+    case 'toggleMute':
+      return { ...state, muted: !state.muted };
+    case 'setSource':
+      return { ...state, source: action.source, reelIndex: 0 };
+    case 'setSize':
+      return { ...state, size: action.size };
+    case 'openSettings':
+      return { ...state, settingsOpen: true };
+    case 'closeSettings':
+      return { ...state, settingsOpen: false };
+  }
+}
+
+export type Listener = (state: State, prev: State) => void;
+
+export interface Store {
+  getState(): State;
+  dispatch(action: Action): void;
+  subscribe(listener: Listener): () => void;
+}
+
+export function createStore(initial: State = initialState): Store {
+  let state = initial;
+  const listeners = new Set<Listener>();
+  return {
+    getState: () => state,
+    dispatch(action) {
+      const prev = state;
+      state = reduce(prev, action);
+      if (state !== prev) listeners.forEach((l) => l(state, prev));
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+export function currentReel(state: State): Reel | undefined {
+  return REELS[state.source][state.reelIndex];
+}
+
+export function nextSize(size: Size): Size {
+  return SIZE_ORDER[(SIZE_ORDER.indexOf(size) + 1) % SIZE_ORDER.length] ?? size;
+}
