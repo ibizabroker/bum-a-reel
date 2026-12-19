@@ -7,7 +7,7 @@ DD="$ROOT/build/TestDD"
 APP="$DD/Build/Products/Release/Bum a Reel.app"
 BIN="$APP/Contents/MacOS/Bum a Reel"
 DOMAIN=com.ibizabroker.bumareel
-STATE_KEYS=(panelSize selectedSource muted)
+STATE_KEYS=(panelSize selectedSource muted shortcutBindings KeyboardShortcuts_togglePanel)
 STATE_FILE="$HOME/Library/Caches/bum-a-reel-verify/state"
 TMP=${TMPDIR:-/tmp}
 OUT="${VERIFY_OUT:-${TMP%/}/bum-a-reel-verify}"
@@ -42,16 +42,23 @@ save_state() {
     [[ -f $STATE_FILE ]] && return
     mkdir -p "$(dirname "$STATE_FILE")"
     for key in "${STATE_KEYS[@]}"; do
-        printf '%s\t%s\n' "$key" "$(defaults read "$DOMAIN" "$key" 2>/dev/null || echo -)"
+        if defaults read "$DOMAIN" "$key" >/dev/null 2>&1; then
+            printf '%s\t%s\t%s\n' "$key" "$(defaults read-type "$DOMAIN" "$key" | awk '{print $NF}')" "$(defaults read "$DOMAIN" "$key")"
+        else
+            printf '%s\t-\t-\n' "$key"
+        fi
     done >"$STATE_FILE"
 }
 
 restore_state() {
     [[ -f $STATE_FILE ]] || return 0
-    while IFS=$'\t' read -r key value; do
-        if [[ $value == - ]]; then defaults delete "$DOMAIN" "$key" 2>/dev/null || true
-        elif [[ $key == muted ]]; then defaults write "$DOMAIN" "$key" -bool "$([[ $value == 1 ]] && echo true || echo false)"
-        else defaults write "$DOMAIN" "$key" "$value"; fi
+    while IFS=$'\t' read -r key type value; do
+        case $type in
+            -) defaults delete "$DOMAIN" "$key" 2>/dev/null || true ;;
+            boolean) defaults write "$DOMAIN" "$key" -bool "$([[ $value == 1 ]] && echo true || echo false)" ;;
+            integer) defaults write "$DOMAIN" "$key" -int "$value" ;;
+            *) defaults write "$DOMAIN" "$key" -string "$value" ;;
+        esac
     done <"$STATE_FILE"
     rm "$STATE_FILE"
     echo "restored $(defaults read "$DOMAIN" 2>/dev/null | grep -E "$(IFS='|'; echo "${STATE_KEYS[*]}")" | tr -s ' \n' ' ')"

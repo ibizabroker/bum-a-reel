@@ -4,7 +4,7 @@ The feed shows one reel or video at a time. Keys and trackpad flicks step throug
 
 ## Sub-features
 
-- `feed-keys` steps with J or Down (next) and K or Up (previous), toggles play with Space, and toggles mute with M.
+- `feed-keys` steps with J or Down (next) and K or Up (previous), toggles play with Space, and toggles mute with M. J, K, Space and M are the defaults, and Settings, Controls can change them. Down and Up never change.
 - `feed-flick` moves exactly one item per trackpad flick, on Instagram and on TikTok.
 - `feed-load-more` keeps Instagram, and TikTok while logged in, going past the first ten or so videos.
 - `feed-tiktok-desktop` loads TikTok's desktop site under a desktop Safari user agent, which has no two video cap. Logged out, TikTok still shows its own login wall, and the app leaves it alone.
