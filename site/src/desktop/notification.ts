@@ -9,7 +9,7 @@ export function createNotification(store: Store): HTMLElement {
   const body = el(
     'div',
     'banner-body',
-    { role: 'button', tabindex: '0', 'aria-label': 'Bum a Reel is running. Open Bum a Reel' },
+    { role: 'button', tabindex: '0' },
     appIcon('banner-icon'),
     el(
       'div',
