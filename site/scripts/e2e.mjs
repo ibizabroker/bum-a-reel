@@ -308,11 +308,116 @@ check('800 wide: the legal line never runs under the dock', narrowDock.every((d)
 await shot(narrow, '800-dock-magnified');
 await narrow.context().close();
 
+const PHONE = { isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
+const said = (page) => page.locator('.keys-hud__readout').textContent();
+const inside = (box, vp) => box.left >= 0 && box.top >= 0 && box.right <= vp.width + 0.5 && box.bottom <= vp.height + 0.5;
+const fitsScreen = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight);
+
+async function swipe(page, x, fromY, toY) {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x, y }] });
+  await touch('touchStart', fromY);
+  for (let i = 1; i <= 6; i++) await touch('touchMove', fromY + ((toY - fromY) * i) / 6);
+  await touch('touchEnd');
+  await cdp.detach();
+}
+
+const phone = await open({ width: 390, height: 844 }, PHONE);
+const pvp = { width: 390, height: 844 };
+await phone.waitForSelector('.banner.is-shown');
+check('phone: the desktop, menu bar, notch and dock are on screen', (await visible(phone, '.desk')) && (await visible(phone, '.menubar')) && (await visible(phone, '[data-notch]')) && (await visible(phone, '.dock')));
+check('phone: the menu bar keeps the app name, status item and time', (await visible(phone, '.menu-app')) && (await visible(phone, '[data-status-item]')) && !(await visible(phone, '.menu-clock-day')) && /\d:\d\d/.test(await phone.locator('.menu-clock').innerText()));
+check('phone: the notification names the tap', (await phone.locator('.banner-line').innerText()).startsWith('Tap the notch'));
+check('phone: the keys widget is hidden', !(await visible(phone, '.keys-hud')));
+check('phone: nothing scrolls', await fitsScreen(phone));
+await shot(phone, '390-phone-closed');
+
+await phone.locator('[data-notch]').tap();
+await settle(phone);
+check('phone: tapping the notch opens the panel', await isOpen(phone));
+const pShape = await rect(phone, '.bar-panel__shape');
+const pSides = await phone.locator('.bar-panel .side-button').evaluateAll((n) => n.map((b) => b.getBoundingClientRect().toJSON()));
+check('phone: the panel fits the screen', inside(pShape, pvp) && pShape.top === 0, JSON.stringify(pShape));
+check('phone: the side buttons sit in a row under the panel', pSides.every((b) => inside(b, pvp) && b.top >= pShape.bottom));
+const pVideo = await rect(phone, '.bar-panel__video');
+check('phone: the reel keeps the 9:16 shape', Math.abs(pVideo.width / pVideo.height - 9 / 16) < 0.01);
+await shot(phone, '390-phone-open');
+
+const mid = pShape.left + pShape.width / 2;
+await swipe(phone, mid, 420, 260);
+check('phone: swiping up steps to the next reel', (await said(phone)) === 'Next reel');
+await phone.waitForTimeout(250);
+await swipe(phone, mid, 260, 420);
+check('phone: swiping down steps back', (await said(phone)) === 'Previous reel');
+await phone.waitForTimeout(250);
+await phone.touchscreen.tap(mid, 300);
+check('phone: tapping the panel pauses', (await phone.locator('.bar-panel__video.is-paused').count()) === 1);
+await phone.touchscreen.tap(mid, 300);
+check('phone: tapping again plays', (await phone.locator('.bar-panel__video.is-paused').count()) === 0 && (await isOpen(phone)));
+await phone.getByRole('button', { name: 'TikTok', exact: true }).tap();
+check('phone: tapping a source button selects it', (await phone.getByRole('button', { name: 'TikTok', exact: true }).getAttribute('aria-pressed')) === 'true');
+await phone.touchscreen.tap(30, 700);
+await settle(phone);
+check('phone: tapping outside closes the panel', !(await isOpen(phone)));
+
+await phone.locator('.dock-item', { hasText: 'Settings' }).tap();
+await settle(phone);
+check('phone: the dock gear opens Settings on screen', (await settingsOpen(phone)) && inside(await rect(phone, '.sw'), pvp));
+await shot(phone, '390-phone-settings');
+await phone.getByRole('radio', { name: 'Large' }).tap();
+await phone.locator('.sw-close').tap();
+check('phone: the red light closes Settings', !(await settingsOpen(phone)));
+await phone.locator('[data-notch]').tap();
+await settle(phone);
+const pLarge = await rect(phone, '.bar-panel__video');
+check('phone: Large opens a bigger panel that still fits', pLarge.height > pVideo.height && inside(await rect(phone, '.bar-panel__shape'), pvp), `${pLarge.height} vs ${pVideo.height}`);
+await shot(phone, '390-phone-open-large');
+await phone.touchscreen.tap(30, 760);
+await settle(phone);
+
+const pDownload = phone.locator('.dicon', { hasText: 'Download' });
+check('phone: the download icon links to the latest release', (await pDownload.getAttribute('href')) === DOWNLOAD);
+check('phone: the dock download links to the latest release', (await phone.locator('.dock-item', { hasText: 'Download' }).getAttribute('href')) === DOWNLOAD);
+check('phone: the dock GitHub links to the repo', (await phone.locator('.dock-item', { hasText: 'GitHub' }).getAttribute('href')) === REPO);
+await phone.waitForFunction(() => !document.querySelector('.banner').classList.contains('is-shown'), null, { timeout: 15_000 });
+let tab = phone.waitForEvent('popup');
+await pDownload.tap();
+check('phone: one tap on the download icon opens the release', (await (await tab).url()) === DOWNLOAD);
+tab = phone.waitForEvent('popup');
+await phone.locator('.dicon', { hasText: 'Source code' }).tap();
+check('phone: one tap on the source code icon opens GitHub', (await (await tab).url()).startsWith(REPO));
+await phone.context().close();
+
+for (const vp of [{ width: 430, height: 932 }, { width: 375, height: 667 }, { width: 844, height: 390 }]) {
+  const p = await open(vp, PHONE);
+  const tag = `${vp.width}x${vp.height}`;
+  await p.waitForTimeout(1600);
+  await shot(p, `${tag}-phone-closed`);
+  check(`${tag}: nothing scrolls`, await fitsScreen(p));
+  check(`${tag}: the dock and desktop icons are on screen`, inside(await rect(p, '.dock'), vp) && inside(await rect(p, '.desktop-icons'), vp));
+  await p.locator('[data-notch]').tap();
+  await settle(p);
+  const sides = await p.locator('.bar-panel .side-button').evaluateAll((n) => n.map((b) => b.getBoundingClientRect().toJSON()));
+  check(`${tag}: the panel and its buttons fit the screen`, (await isOpen(p)) && inside(await rect(p, '.bar-panel__shape'), vp) && sides.every((b) => inside(b, vp)));
+  await swipe(p, vp.width / 2, vp.height * 0.6, vp.height * 0.3);
+  check(`${tag}: a swipe steps`, (await said(p)) === 'Next reel');
+  await shot(p, `${tag}-phone-open`);
+  await p.locator('.bar-panel .side-button[aria-label="Settings"]').tap();
+  await settle(p);
+  check(`${tag}: Settings fits the screen`, (await settingsOpen(p)) && inside(await rect(p, '.sw'), vp));
+  await shot(p, `${tag}-phone-settings`);
+  await p.context().close();
+}
+
 const calm = await open({ width: 1440, height: 900 }, { reducedMotion: 'reduce' });
 check('reduced motion marks the page', (await calm.locator('html').getAttribute('class'))?.includes('reduce-motion'));
+// A key pressed in the same tick as load was sometimes dropped; one painted frame makes the press land.
+await calm.evaluate(() => new Promise(requestAnimationFrame));
 await calm.keyboard.press('Control+Alt+KeyR');
 await calm.waitForTimeout(50);
-check('reduced motion opens the panel at once', (await rect(calm, '.bar-panel__shape')).height === 640);
+const calmHeight = (await rect(calm, '.bar-panel__shape')).height;
+check('reduced motion opens the panel at once', calmHeight === 640, String(calmHeight));
 await calm.locator('.dock-item').first().hover();
 await calm.waitForTimeout(100);
 check('reduced motion keeps the dock still', (await rect(calm, '.dock-item')).width === 52);
