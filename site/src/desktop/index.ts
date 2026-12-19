@@ -9,7 +9,9 @@ import { createDock } from './dock';
 import { createPhonePage } from './phone';
 import './desktop.css';
 
-const KEEP = '.menubar, .banner, .dock, .dicon, .notch';
+// Controls that open or toggle the panel themselves. Any other click is outside the panel and closes it, as
+// the app's global mouse monitor does.
+const OPENERS = '[data-status-item], [data-notch], .banner, .dock-item[data-running]';
 
 export const mount: Mount = (root, store) => {
   const icons = createDesktopIcons();
@@ -26,9 +28,9 @@ export const mount: Mount = (root, store) => {
     el('p', 'legal legal-desk', {}, 'Not affiliated with Instagram, TikTok or YouTube.'),
   );
   desk.addEventListener('click', (e) => {
-    if ((e.target as Element).closest(KEEP)) return;
-    icons.dispatchEvent(new Event('deselect'));
-    store.dispatch({ type: 'close' });
+    const target = e.target as Element;
+    if (!target.closest('.dicon')) icons.dispatchEvent(new Event('deselect'));
+    if (!target.closest(OPENERS)) store.dispatch({ type: 'close' });
   });
   root.replaceChildren(desk, createPhonePage());
 };
