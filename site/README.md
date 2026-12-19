@@ -45,3 +45,10 @@ Actions: `toggle`, `open`, `close`, `next`, `prev`, `togglePause`, `toggleMute`,
 ## Download link
 
 `src/release.ts` exports `release` with `version`, `downloadUrl`, `brewTap` and `brewInstall`. The Pages workflow runs `scripts/release-env.sh` before the build, which sets `VITE_RELEASE_VERSION` and `VITE_RELEASE_DMG_URL` from the latest release. Without them `downloadUrl` is `https://github.com/ibizabroker/bum-a-reel/releases/latest`. A new release redeploys the site through the `workflow_run` trigger in `.github/workflows/pages.yml`.
+
+## Shared polish
+
+- **Reduced motion.** `src/settings/motion.css` collapses every transition and animation under `prefers-reduced-motion: reduce`. Add `.keep-motion` to opt an element out. `prefersReducedMotion()` from `src/settings/motion.ts` answers the same question in JS, and `<html>` carries a `reduce-motion` class while it applies.
+- **Colour scheme.** The site is dark only (`<meta name="color-scheme" content="dark">`). Light tokens in `tokens.css` are unused.
+- **Settings window.** Opened by `openSettings`, closed by `closeSettings`, the red light or Esc (ignored while the panel is open). It sits at `z-index: 40`. `scripts/verify-settings.mjs` drives it in a browser.
+- **Head.** `index.html` holds the meta, Open Graph and JSON-LD. `downloadUrl` in the JSON-LD and the `noscript` link come from `VITE_RELEASE_DMG_URL` at build time through `vite.config.ts`. Regenerate `public/og.png` with `scripts/og/generate.mjs`.
