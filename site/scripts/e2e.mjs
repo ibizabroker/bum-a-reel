@@ -159,6 +159,16 @@ await page.keyboard.press('Space');
 check('space resumes', (await readout(page)) === 'Playing');
 await page.keyboard.press('m');
 check('m unmutes', (await readout(page)) === 'Sound on');
+for (const id of ['launch', 'bean', 'cone', 'humans']) {
+  const playing = await page
+    .waitForFunction((want) => {
+      const v = document.querySelector('.bar-panel__reel');
+      return v.currentSrc.endsWith(`/${want}.mp4`) && !v.muted && !v.paused && v.webkitAudioDecodedByteCount > 0;
+    }, id, { timeout: 5000 })
+    .then(() => true, () => false);
+  check(`${id} plays with sound once unmuted`, playing);
+  await page.keyboard.press('j');
+}
 await page.keyboard.press('m');
 check('m mutes', (await readout(page)) === 'Muted');
 await page.keyboard.down('j');
