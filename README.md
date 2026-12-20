@@ -32,8 +32,9 @@ Requires macOS 15 or later on Apple Silicon.
 With Homebrew:
 
 ```sh
-brew tap ibizabroker/bum-a-reel https://github.com/ibizabroker/bum-a-reel
-brew install --cask ibizabroker/bum-a-reel/bum-a-reel
+brew tap ibizabroker/tap
+brew trust ibizabroker/tap
+brew install --cask bum-a-reel
 ```
 
 Or download the latest `BumAReel-<version>.dmg` from the [Releases page](https://github.com/ibizabroker/bum-a-reel/releases), open it and drag Bum a Reel to Applications.

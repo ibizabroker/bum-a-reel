@@ -45,7 +45,7 @@ Actions: `toggle`, `open`, `close`, `next`, `prev`, `togglePause`, `toggleMute`,
 
 ## Download link
 
-`src/release.ts` exports `release` with `version`, `downloadUrl`, `brewTap` and `brewInstall`. The Pages workflow runs `scripts/release-env.sh` before the build, which sets `VITE_RELEASE_VERSION` and `VITE_RELEASE_DMG_URL` from the latest release. Without them `downloadUrl` is `https://github.com/ibizabroker/bum-a-reel/releases/latest`. A new release redeploys the site through the `workflow_run` trigger in `.github/workflows/pages.yml`.
+`src/release.ts` exports `release` with `version`, `downloadUrl`, `releasesUrl` and `repoUrl`. The Pages workflow runs `scripts/release-env.sh` before the build, which sets `VITE_RELEASE_VERSION` and `VITE_RELEASE_DMG_URL` from the latest release. Without them `downloadUrl` is `https://github.com/ibizabroker/bum-a-reel/releases/latest`. A new release redeploys the site through the `workflow_run` trigger in `.github/workflows/pages.yml`.
 
 ## Shared polish
 
