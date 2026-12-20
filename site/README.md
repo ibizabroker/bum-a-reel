@@ -1,6 +1,6 @@
 # Bum a Reel site
 
-A live macOS desktop in the browser, with Bum a Reel running in the menu bar. Reels are blank for now.
+A live macOS desktop in the browser, with Bum a Reel running in the menu bar. Its panel plays the launch film and a few short reels in each feed.
 
 ```
 npm ci
@@ -37,7 +37,7 @@ store.getState();
 
 State: `open`, `source` (`instagram | tiktok | youtube`), `paused`, `muted`, `size` (`small | medium | large`), `settingsOpen`, `reelIndex`.
 Actions: `toggle`, `open`, `close`, `next`, `prev`, `togglePause`, `toggleMute`, `setSource`, `setSize`, `openSettings`, `closeSettings`.
-`SIZES` holds the video dimensions: 288x512, 360x640, 432x768. `REELS` is the per-source reel list, empty on purpose. `currentReel(state)` returns `undefined` until it has content, and the panel renders a blank dark area.
+`SIZES` holds the video dimensions: 288x512, 360x640, 432x768. `REELS` is the per-source reel list, and every feed opens on the launch film. `currentReel(state)` returns the reel on screen. The panel's `player.ts` plays it in one `<video>` that stays empty until the panel first opens. Reel files live in `public/reels/` (`<id>.mp4` and `<id>.jpg`, 540x960 H.264 without sound, except `launch.mp4`, 720x1280 with sound) and the panel starts paused under `prefers-reduced-motion`.
 
 ## Tokens and icons
 
