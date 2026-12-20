@@ -18,11 +18,20 @@ export interface Reel {
   readonly caption?: string;
 }
 
-// Intentionally empty: the panel renders a blank dark reel until content is decided.
+const reel = (id: string, caption: string): Reel => ({
+  id,
+  src: `reels/${id}.mp4`,
+  poster: `reels/${id}.jpg`,
+  caption,
+});
+
+/** The launch film, the only reel with sound. Every feed opens on it. */
+const LAUNCH = reel('launch', 'The Bum a Reel launch film');
+
 export const REELS: Readonly<Record<Source, readonly Reel[]>> = {
-  instagram: [],
-  tiktok: [],
-  youtube: [],
+  instagram: [LAUNCH, reel('bean', 'Bean'), reel('cone', 'Cone'), reel('humans', 'Humans')],
+  tiktok: [LAUNCH, reel('kaiju', 'Daily standup'), reel('toast', 'Go little guy')],
+  youtube: [LAUNCH, reel('stapler', 'He is late'), reel('turkey', 'He has a mortgage')],
 };
 
 export interface State {
