@@ -1,5 +1,6 @@
 import './panel.css';
 import type { Mount } from '../area';
+import { reducedMotion } from './dom';
 import { bindKeyboard } from './keyboard';
 import { actionFor, type Command } from './keymap';
 import { createNotchPanel } from './panel';
@@ -7,6 +8,8 @@ import { closedHint, describeChange, describeStep } from './readout';
 import { createWidget } from './widget';
 
 export const mount: Mount = (root, store) => {
+  // Moving pictures start only when the visitor asks. The poster shows and Space plays.
+  if (reducedMotion()) store.dispatch({ type: 'togglePause' });
   const perform = (command: Command): boolean => {
     const action = actionFor(command, store.getState());
     if (!action) {
