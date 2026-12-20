@@ -74,3 +74,28 @@ struct ReelControllerTests {
         try await waitFor(.loggedIn, on: controller)
     }
 }
+
+@MainActor
+struct ReelControllerWithoutWebViewTests {
+    /// Only the controller holds the store, as with a source whose panel never loaded.
+    private func controller(withSessionCookie: Bool) async -> ReelController {
+        let store = WKWebsiteDataStore.nonPersistent()
+        if withSessionCookie {
+            await store.httpCookieStore.setCookie(HTTPCookie(properties: [
+                .name: "LOGIN_INFO", .value: "abc", .domain: ".youtube.com", .path: "/",
+            ])!)
+        }
+        return ReelController(source: .youtube, dataStore: store)
+    }
+
+    @Test(arguments: [(cookie: true, state: LoginState.loggedIn), (cookie: false, state: .loggedOut)])
+    func readsLoginStateFromTheSourceDataStore(cookie: Bool, state: LoginState) async throws {
+        let controller = await controller(withSessionCookie: cookie)
+
+        controller.refreshLoginState()
+        for _ in 0..<100 where controller.loginState != state {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(controller.loginState == state)
+    }
+}

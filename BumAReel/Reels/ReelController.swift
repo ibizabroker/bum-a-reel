@@ -8,15 +8,19 @@ final class ReelController: NSObject {
     let shortcuts: ShortcutStore
     private(set) var loginState: LoginState = .unknown
     @ObservationIgnored private weak var webView: WKWebView?
+    /// The source's store, read before a web view loads. A cookie store reads empty once its data store is freed, so the controller keeps it.
+    @ObservationIgnored private lazy var dataStore = WKWebsiteDataStore(forIdentifier: source.dataStoreID)
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
     @ObservationIgnored private var urlObservation: NSKeyValueObservation?
     /// Called when the session cookie appears after the user was logged out.
     @ObservationIgnored var onLoginFinished: (() -> Void)?
 
-    init(source: ReelSource, shortcuts: ShortcutStore = .shared) {
+    /// `dataStore` replaces the source's persistent store, which is read before a web view loads.
+    init(source: ReelSource, shortcuts: ShortcutStore = .shared, dataStore: WKWebsiteDataStore? = nil) {
         self.source = source
         self.shortcuts = shortcuts
         super.init()
+        if let dataStore { self.dataStore = dataStore }
         shortcuts.onChange { [weak self] in self?.applyShortcuts() }
     }
 
@@ -80,8 +84,9 @@ final class ReelController: NSObject {
     }
 
     /// WebKit on macOS 26 can skip the cookie change notice, so page loads and URL changes read the cookie too.
+    /// Settings reads it for sources whose web view has not loaded yet.
     func refreshLoginState() {
-        guard let cookieStore = webView?.configuration.websiteDataStore.httpCookieStore else { return }
+        let cookieStore = (webView?.configuration.websiteDataStore ?? dataStore).httpCookieStore
         // Instagram rewrites many cookies at once, so a burst of changes becomes one read.
         refreshTask?.cancel()
         refreshTask = Task {
