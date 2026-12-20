@@ -47,7 +47,11 @@ async function open(viewport, options = {}) {
   const page = await context.newPage();
   page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-  page.on('requestfailed', (r) => problems.push(`requestfailed: ${r.url()}`));
+  // Chromium cancels a video's range request once it has buffered enough, so an aborted reel is not a failure.
+  page.on('requestfailed', (r) => {
+    if (r.resourceType() === 'media' && r.failure()?.errorText === 'net::ERR_ABORTED') return;
+    problems.push(`requestfailed: ${r.url()}`);
+  });
   page.on('response', (r) => r.status() >= 400 && problems.push(`http ${r.status()}: ${r.url()}`));
   await page.goto(url);
   return page;
@@ -141,11 +145,14 @@ check('j while closed explains how to open', (await readout(page)).includes('clo
 await page.keyboard.press('Control+Alt+KeyR');
 await settle(page);
 check('control-option-R opens the panel', await isOpen(page));
+const reelSrc = () => page.locator('.bar-panel__reel').getAttribute('src');
+check('the panel loads the launch film on first open', (await reelSrc()).endsWith('reels/launch.mp4'));
 
 for (const [key, text] of [['j', 'Next reel'], ['ArrowDown', 'Next reel'], ['k', 'Previous reel'], ['ArrowUp', 'Previous reel']]) {
   await page.keyboard.press(key);
   check(`${key} steps`, (await readout(page)) === text);
 }
+check('stepping next then back lands on the launch film again', (await reelSrc()).endsWith('reels/launch.mp4'));
 await page.keyboard.press('Space');
 check('space pauses', (await readout(page)) === 'Paused' && (await page.locator('.bar-panel__video.is-paused').count()) === 1);
 await page.keyboard.press('Space');
