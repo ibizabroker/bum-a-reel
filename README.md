@@ -5,11 +5,12 @@
 <h1 align="center">Bum a Reel</h1>
 
 <p align="center">
-  Instagram Reels in a panel that drops out of the MacBook notch.<br>
+  Instagram Reels, TikTok and YouTube Shorts in a panel that drops out of the MacBook notch.<br>
   Press ⌃⌥R to open it.
 </p>
 
 <p align="center">
+  <a href="https://ibizabroker.github.io/bum-a-reel/">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#privacy">Privacy</a> ·
@@ -23,7 +24,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ibizabroker/bum-a-reel" alt="License: MIT"></a>
 </p>
 
-Bum a Reel is a macOS menu bar app that opens Instagram Reels in a black panel growing out of the MacBook notch.
+Bum a Reel is a macOS menu bar app that plays Instagram Reels, TikTok and YouTube Shorts in a black panel growing out of the MacBook notch. Try a demo on the [website](https://ibizabroker.github.io/bum-a-reel/).
 
 Requires macOS 15 or later on Apple Silicon.
 
@@ -49,10 +50,12 @@ Sparkle installs later updates without this step.
 
 ## Features
 
-- Press ⌃⌥R to open or close the panel on the screen under the pointer. To pick another shortcut, open Settings.
+- Watch Instagram Reels, TikTok or YouTube Shorts. Switch between them with the buttons beside the panel, or press ⌘1, ⌘2 or ⌘3.
+- Press ⌃⌥R to open or close the panel on the screen under the pointer.
 - Press J or ↓ for the next reel and K or ↑ for the previous one.
 - Press Space to pause or play, and M to mute. The app remembers the mute choice.
 - Press Escape or click outside the panel to close it.
+- Change any of these keys, except Escape and the arrows, under **Controls** in Settings.
 - Choose a Small, Medium or Large panel in Settings.
 - The app starts when you log in to your Mac. To stop that, turn off **Launch at login** in Settings.
 - After the panel stays closed for 15 minutes, the app unloads the feed to free its memory.
@@ -60,11 +63,11 @@ Sparkle installs later updates without this step.
 
 ## Privacy
 
-- Bum a Reel is not affiliated with Instagram.
+- Bum a Reel is not affiliated with Instagram, TikTok or YouTube.
 - The app has no analytics, telemetry or crash reporting.
 - The app runs in the macOS App Sandbox.
-- You log in on Instagram's own login page inside the panel. Your session stays in a WebKit data store on your Mac that only the Instagram feed uses. To remove it, open Settings and click **Log out & clear data**.
-- The panel stays on instagram.com. Links to other sites open in your default browser.
+- You log in on each service's own login page inside the panel. YouTube uses Google's login page. Each source keeps its session in its own WebKit data store on your Mac, which no other source can read. To remove a session, open Settings and click **Log out & clear data** next to that source.
+- Each source stays on its own sites: instagram.com, tiktok.com, or youtube.com and google.com. Links to other sites open in your default browser.
 - Sparkle reads the update feed from this repository's GitHub releases.
 
 ## Build from source
@@ -80,9 +83,9 @@ Or build a release with `scripts/build-release.sh`. It writes `build/BumAReel-<v
 ## Release
 
 1. Raise `MARKETING_VERSION` in `project.yml` and merge it to `main`.
-2. Push the tag `v<version>`. The release workflow tests, builds, publishes the DMG, the zip and `appcast.xml`, and opens a PR that bumps the cask.
+2. Push the tag `v<version>`. The release workflow tests, builds, publishes the DMG, the zip and `appcast.xml`, and updates the cask in [ibizabroker/homebrew-tap](https://github.com/ibizabroker/homebrew-tap).
 
-The workflow signs the appcast with the `SPARKLE_ED_PRIVATE_KEY` repository secret. To build a release locally, run `scripts/build-release.sh`, which signs with the key in your login keychain.
+The workflow signs the appcast with the `SPARKLE_ED_PRIVATE_KEY` repository secret and pushes to the tap with the `TAP_DEPLOY_KEY` deploy key. To build a release locally, run `scripts/build-release.sh`, which signs with the key in your login keychain.
 
 ## License
 
