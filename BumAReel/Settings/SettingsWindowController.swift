@@ -21,6 +21,8 @@ final class SettingsWindowController {
     }()
 
     func show() {
+        // The window outlives each opening, so a login or logout since the last one needs a fresh read.
+        ReelSource.all.forEach { ReelController.shared(for: $0).refreshLoginState() }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
