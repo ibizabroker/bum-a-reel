@@ -1,6 +1,6 @@
 name: Release
 
-# A v* tag builds, publishes and opens a cask bump PR.
+# A v* tag builds, publishes and bumps the cask in ibizabroker/homebrew-tap.
 # A pull request that touches the release path runs the build only, with a throwaway Sparkle key.
 on:
   push:
@@ -85,28 +85,19 @@ jobs:
   bump-cask:
     needs: publish
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
-      - name: Open a pull request that bumps the cask
+          repository: ibizabroker/homebrew-tap
+          ssh-key: ${{ secrets.TAP_DEPLOY_KEY }}
+      - name: Bump the cask in the tap
         run: |
           version="${GITHUB_REF_NAME#v}"
           curl -fsSL -o "$RUNNER_TEMP/release.dmg" "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/BumAReel-$version.dmg"
           sha256="$(sha256sum "$RUNNER_TEMP/release.dmg" | cut -d' ' -f1)"
           sed -i -e "s/^  version \".*\"/  version \"$version\"/" -e "s/^  sha256 \".*\"/  sha256 \"$sha256\"/" Casks/bum-a-reel.rb
           if git diff --quiet; then echo "cask is already at $version"; exit 0; fi
-          branch="chore/cask-$version"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$branch"
           git commit -am "chore(cask): bump bum-a-reel to $version"
-          git push --force origin "$branch"
-          gh pr create --base main --head "$branch" --title "chore(cask): bump bum-a-reel to $version" \
-            --label skip-release-notes \
-            --body "Sets the cask to the $GITHUB_REF_NAME release DMG."
+          git push origin HEAD:main

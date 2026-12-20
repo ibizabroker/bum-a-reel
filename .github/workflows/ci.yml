@@ -10,7 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       app: ${{ steps.filter.outputs.app }}
-      cask: ${{ steps.filter.outputs.cask }}
     steps:
       - id: filter
         env:
@@ -32,7 +31,6 @@ jobs:
           echo "$files"
           match() { grep -qE "^(ALL$|\.github/workflows/ci\.yml$|$1)" <<< "$files" && echo true || echo false; }
           echo "app=$(match 'BumAReel/|BumAReelTests/|project\.yml$|scripts/')" >> "$GITHUB_OUTPUT"
-          echo "cask=$(match 'Casks/')" >> "$GITHUB_OUTPUT"
 
   build-and-test:
     needs: changes
@@ -71,18 +69,3 @@ jobs:
           -project BumAReel.xcodeproj
           -scheme BumAReel
           -destination 'platform=macOS'
-
-  cask:
-    needs: changes
-    if: needs.changes.outputs.cask == 'true'
-    runs-on: xcode-27
-    steps:
-      - uses: actions/checkout@v7
-      - name: Tap this repo
-        run: |
-          brew tap ibizabroker/bum-a-reel "$GITHUB_WORKSPACE"
-          brew trust ibizabroker/bum-a-reel
-      - name: Audit the cask
-        run: brew audit --cask --tap ibizabroker/bum-a-reel
-      - name: Style the cask
-        run: brew style --cask ibizabroker/bum-a-reel/bum-a-reel
