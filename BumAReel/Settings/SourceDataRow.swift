@@ -8,12 +8,19 @@ struct SourceDataRow: View {
 
     var body: some View {
         LabeledContent {
-            Button("Log out & clear data", role: .destructive) { confirming = true }
-                .confirmationDialog("Clear \(source.displayName) data?", isPresented: $confirming) {
-                    Button("Log out & clear data", role: .destructive) { Task { await clear() } }
-                } message: {
-                    Text("Removes cookies and site data for this source.")
-                }
+            switch ReelController.shared(for: source).loginState {
+            case .loggedIn:
+                Button("Log out & clear data", role: .destructive) { confirming = true }
+                    .confirmationDialog("Clear \(source.displayName) data?", isPresented: $confirming) {
+                        Button("Log out & clear data", role: .destructive) { Task { await clear() } }
+                    } message: {
+                        Text("Removes cookies and site data for this source.")
+                    }
+            case .loggedOut:
+                Text("Not logged in").foregroundStyle(.secondary)
+            case .unknown:
+                EmptyView()
+            }
         } label: {
             Label {
                 Text(source.shortName)
@@ -36,7 +43,9 @@ struct SourceDataRow: View {
     private func clear() async {
         let store = WKWebsiteDataStore(forIdentifier: source.dataStoreID)
         await store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
-        ReelController.shared(for: source).reload()
+        let controller = ReelController.shared(for: source)
+        controller.reload()
+        controller.refreshLoginState()
         message = "Cleared."
     }
 }
