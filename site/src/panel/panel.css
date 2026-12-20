@@ -36,6 +36,15 @@
   background: var(--reel-bg);
 }
 
+.bar-panel__reel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
 .bar-panel__paused,
 .bar-panel__muted,
 .bar-panel__step {
