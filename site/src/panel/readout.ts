@@ -18,7 +18,7 @@ export function describeChange(state: State, prev: State): string | undefined {
   return undefined;
 }
 
-/** Commands that move no state while reels are blank still get an answer. */
+/** A step changes only the reel index, which `describeChange` does not track, so the command answers for it. */
 export function describeStep(command: Command): string | undefined {
   if (command === 'next') return 'Next reel';
   if (command === 'prev') return 'Previous reel';

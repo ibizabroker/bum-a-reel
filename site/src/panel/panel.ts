@@ -3,6 +3,7 @@ import { COMPACT_QUERY, SIDE_ROW, fitPanel, type PanelFit } from '../screen';
 import { cssPx, el, glyph, isolatePointer, reducedMotion } from './dom';
 import { classifyTouch, createFlick } from './flick';
 import type { Command } from './keymap';
+import { createPlayer } from './player';
 import { SOURCE_NAMES } from './readout';
 import {
   CLOSE_SPRING,
@@ -39,7 +40,7 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
   const stepMarks = { next: el('div', 'bar-panel__step'), prev: el('div', 'bar-panel__step') };
   stepMarks.next.append(glyph('ui/chevron-up.svg', 26));
   stepMarks.prev.append(glyph('ui/chevron-down.svg', 26));
-  video.append(pausedMark, mutedBadge, stepMarks.next, stepMarks.prev);
+  video.append(createPlayer(store), pausedMark, mutedBadge, stepMarks.next, stepMarks.prev);
   shape.append(video);
 
   const sides = el('div', 'bar-panel__sides');
@@ -79,7 +80,7 @@ export function createNotchPanel(store: Store, perform: (command: Command) => bo
   const fit = (state: State): PanelFit =>
     fitPanel(state.panelSize, { width: window.innerWidth, height: window.innerHeight }, compact.matches);
 
-  // Touch stands in for the trackpad and the keys. The reels are blank, so a step flashes its arrow.
+  // Touch stands in for the trackpad and the keys. A step flashes its arrow.
   let touchStart: { x: number; y: number } | null = null;
   shape.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch' && e.isPrimary) touchStart = { x: e.clientX, y: e.clientY };
