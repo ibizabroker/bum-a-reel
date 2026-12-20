@@ -25,7 +25,7 @@ const reel = (id: string, caption: string): Reel => ({
   caption,
 });
 
-/** The launch film, the only reel with sound. Every feed opens on it. */
+/** The launch film. Every feed opens on it. */
 const LAUNCH = reel('launch', 'The Bum a Reel launch film');
 
 export const REELS: Readonly<Record<Source, readonly Reel[]>> = {
