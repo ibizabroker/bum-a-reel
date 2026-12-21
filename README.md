@@ -46,6 +46,10 @@ The app is ad-hoc signed, not notarized, so macOS blocks the first launch. Eithe
 xattr -dr com.apple.quarantine "/Applications/Bum a Reel.app"
 ```
 
+<p align="center">
+  <img src=".github/assets/open-anyway.png" width="496" alt="Privacy & Security settings with the Bum a Reel was blocked message and its Open Anyway button highlighted">
+</p>
+
 Sparkle installs later updates without this step.
 
 ## Features
