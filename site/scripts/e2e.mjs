@@ -159,7 +159,7 @@ await page.keyboard.press('Space');
 check('space resumes', (await readout(page)) === 'Playing');
 await page.keyboard.press('m');
 check('m unmutes', (await readout(page)) === 'Sound on');
-for (const id of ['launch', 'bean', 'cone', 'humans']) {
+for (const id of ['launch', 'phone-jail', 'behind-you', 'screen-share', 'fifteen-minutes', 'bean', 'cone', 'humans']) {
   const playing = await page
     .waitForFunction((want) => {
       const v = document.querySelector('.bar-panel__reel');

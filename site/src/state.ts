@@ -25,13 +25,19 @@ const reel = (id: string, caption: string): Reel => ({
   caption,
 });
 
-/** The launch film. Every feed opens on it. */
-const LAUNCH = reel('launch', 'The Bum a Reel launch film');
+/** The launch film, then the office series in episode order. Every feed opens with these. */
+const FILMS = [
+  reel('launch', 'The Bum a Reel launch film'),
+  reel('phone-jail', 'Episode 1: Phone Jail'),
+  reel('behind-you', 'Episode 2: Behind You'),
+  reel('screen-share', 'Episode 3: Screen Share'),
+  reel('fifteen-minutes', 'Episode 4: Fifteen Minutes'),
+];
 
 export const REELS: Readonly<Record<Source, readonly Reel[]>> = {
-  instagram: [LAUNCH, reel('bean', 'Bean'), reel('cone', 'Cone'), reel('humans', 'Humans')],
-  tiktok: [LAUNCH, reel('kaiju', 'Daily standup'), reel('toast', 'Go little guy')],
-  youtube: [LAUNCH, reel('stapler', 'He is late'), reel('turkey', 'He has a mortgage')],
+  instagram: [...FILMS, reel('bean', 'Bean'), reel('cone', 'Cone'), reel('humans', 'Humans')],
+  tiktok: [...FILMS, reel('kaiju', 'Daily standup'), reel('toast', 'Go little guy')],
+  youtube: [...FILMS, reel('stapler', 'He is late'), reel('turkey', 'He has a mortgage')],
 };
 
 export interface State {
