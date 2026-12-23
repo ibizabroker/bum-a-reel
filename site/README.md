@@ -37,7 +37,7 @@ store.getState();
 
 State: `open`, `source` (`instagram | tiktok | youtube`), `paused`, `muted`, `size` (`small | medium | large`), `settingsOpen`, `reelIndex`.
 Actions: `toggle`, `open`, `close`, `next`, `prev`, `togglePause`, `toggleMute`, `setSource`, `setSize`, `openSettings`, `closeSettings`.
-`SIZES` holds the video dimensions: 288x512, 360x640, 432x768. `REELS` is the per-source reel list, and every feed opens on the launch film. `currentReel(state)` returns the reel on screen. The panel's `player.ts` plays it in one `<video>` that stays empty until the panel first opens. Reel files live in `public/reels/` (`<id>.mp4` and `<id>.jpg`, 540x960 H.264 with an AAC track, except `launch.mp4`, 720x1280; every reel has sound, at about the same loudness) and the panel starts paused under `prefers-reduced-motion`.
+`SIZES` holds the video dimensions: 288x512, 360x640, 432x768. `REELS` is the per-source reel list, and every feed opens on the launch film, then the four office episodes in order. `currentReel(state)` returns the reel on screen. The panel's `player.ts` plays it in one `<video>` that stays empty until the panel first opens. Reel files live in `public/reels/` (`<id>.mp4` and `<id>.jpg`, 540x960 H.264 with an AAC track, except the launch film and the four episodes, 720x1280; every reel has sound, at about the same loudness) and the panel starts paused under `prefers-reduced-motion`.
 
 ## Tokens and icons
 
