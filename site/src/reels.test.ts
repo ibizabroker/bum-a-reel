@@ -11,11 +11,14 @@ describe('REELS', () => {
     }
   });
 
-  it('opens every feed on the launch film', () => {
+  it('opens every feed on the launch film, then the episodes in order', () => {
     for (const source of SOURCES) {
       const store = createStore();
       store.dispatch({ type: 'setSource', source });
-      expect(currentReel(store.getState())?.id).toBe('launch');
+      for (const id of ['launch', 'phone-jail', 'behind-you', 'screen-share', 'fifteen-minutes']) {
+        expect(currentReel(store.getState())?.id).toBe(id);
+        store.dispatch({ type: 'next' });
+      }
     }
   });
 
@@ -27,6 +30,6 @@ describe('REELS', () => {
     store.dispatch({ type: 'next' });
     expect(ids()).toBe('launch');
     store.dispatch({ type: 'next' });
-    expect(ids()).toBe('bean');
+    expect(ids()).toBe('phone-jail');
   });
 });
